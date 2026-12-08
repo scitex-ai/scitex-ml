@@ -111,14 +111,9 @@ def test_request_above_available_warning_mentions_requested_value():
     available = _actual_gpu_count()
     requested = available + 7
 
-    # Act
-    with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always")
+    # Act and assert
+    with pytest.warns(UserWarning, match=rf"N_GPUS \({requested}\)"):
         verify_n_gpus(requested)
-    message = str(captured[0].message)
-
-    # Assert
-    assert f"N_GPUS ({requested})" in message
 
 
 def test_request_above_available_warning_mentions_available_count():
@@ -127,14 +122,9 @@ def test_request_above_available_warning_mentions_available_count():
     available = _actual_gpu_count()
     requested = available + 7
 
-    # Act
-    with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always")
+    # Act and assert
+    with pytest.warns(UserWarning, match=rf"= {available}\b"):
         verify_n_gpus(requested)
-    message = str(captured[0].message)
-
-    # Assert
-    assert f"= {available}" in message
 
 
 def test_request_above_available_warning_mentions_cuda_visible_devices():
@@ -143,14 +133,9 @@ def test_request_above_available_warning_mentions_cuda_visible_devices():
     available = _actual_gpu_count()
     requested = available + 7
 
-    # Act
-    with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always")
+    # Act and assert
+    with pytest.warns(UserWarning, match=r"\$CUDA_VISIBLE_DEVICES"):
         verify_n_gpus(requested)
-    message = str(captured[0].message)
-
-    # Assert
-    assert "$CUDA_VISIBLE_DEVICES" in message
 
 
 def test_request_one_million_clamps_to_available_count():
