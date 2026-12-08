@@ -3,6 +3,8 @@
 # Time-stamp: "2024-11-07 18:53:03 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/loss/_L1L2Losses.py
 
+from itertools import chain
+
 from scitex_ml._optional import missing_optional_dependency
 
 try:
@@ -11,20 +13,24 @@ except ImportError as _exc:
     raise missing_optional_dependency("scitex_ml.loss", _exc) from _exc
 
 
+def _sum_penalties(model, penalty):
+    parameters = iter(model.parameters())
+    first = next(parameters, None)
+    if first is None:
+        return torch.zeros(())
+
+    total = torch.zeros((), device=first.device)
+    for parameter in chain((first,), parameters):
+        total += penalty(parameter)
+    return total
+
+
 def l1(model, lambda_l1=0.01):
-    lambda_l1 = torch.tensor(lambda_l1)
-    l1 = torch.tensor(0.0).cuda()
-    for param in model.parameters():  # fixme; is this OK?
-        l1 += torch.abs(param).sum()
-    return l1
+    return _sum_penalties(model, lambda parameter: parameter.abs().sum())
 
 
 def l2(model, lambda_l2=0.01):
-    lambda_l2 = torch.tensor(lambda_l2)
-    l2 = torch.tensor(0.0).cuda()
-    for param in model.parameters():  # fixme; is this OK?
-        l2 += torch.norm(param).sum()
-    return l2
+    return _sum_penalties(model, torch.norm)
 
 
 def elastic(model, alpha=1.0, l1_ratio=0.5):
