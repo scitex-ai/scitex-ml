@@ -113,12 +113,11 @@ def test_request_above_available_warning_mentions_requested_value():
 
     # Act
     with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always")
+        warnings.simplefilter("always", UserWarning)
         verify_n_gpus(requested)
-    message = str(captured[0].message)
 
     # Assert
-    assert f"N_GPUS ({requested})" in message
+    assert any(f"N_GPUS ({requested})" in str(entry.message) for entry in captured)
 
 
 def test_request_above_available_warning_mentions_available_count():
@@ -129,12 +128,11 @@ def test_request_above_available_warning_mentions_available_count():
 
     # Act
     with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always")
+        warnings.simplefilter("always", UserWarning)
         verify_n_gpus(requested)
-    message = str(captured[0].message)
 
     # Assert
-    assert f"= {available}" in message
+    assert any(f"= {available}" in str(entry.message) for entry in captured)
 
 
 def test_request_above_available_warning_mentions_cuda_visible_devices():
@@ -145,12 +143,11 @@ def test_request_above_available_warning_mentions_cuda_visible_devices():
 
     # Act
     with warnings.catch_warnings(record=True) as captured:
-        warnings.simplefilter("always")
+        warnings.simplefilter("always", UserWarning)
         verify_n_gpus(requested)
-    message = str(captured[0].message)
 
     # Assert
-    assert "$CUDA_VISIBLE_DEVICES" in message
+    assert any("$CUDA_VISIBLE_DEVICES" in str(entry.message) for entry in captured)
 
 
 def test_request_one_million_clamps_to_available_count():
