@@ -235,13 +235,14 @@ def test_gb_pipeline_clone_preserves_step_count():
 def sample_sktime_data():
     """Create sample data in sktime format."""
     n_samples, n_dims, n_timepoints = 10, 2, 20
+    rng = np.random.default_rng(42)
     data_list = []
     for _ in range(n_samples):
-        sample_data = [pd.Series(np.random.randn(n_timepoints), name=f"dim_{d}")
+        sample_data = [pd.Series(rng.standard_normal(n_timepoints), name=f"dim_{d}")
                        for d in range(n_dims)]
         data_list.append(pd.Series(sample_data))
     X = pd.DataFrame(data_list)
-    y = np.random.randint(0, 2, size=n_samples)
+    y = np.arange(n_samples) % 2
     return X, y
 
 

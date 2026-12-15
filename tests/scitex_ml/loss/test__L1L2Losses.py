@@ -1,8 +1,4 @@
-"""Tests for scitex_ml.loss._L1L2Losses module.
-
-NOTE: The current implementation requires CUDA as it hardcodes .cuda() calls.
-All tests will skip if CUDA is not available.
-"""
+"""Tests for scitex_ml.loss._L1L2Losses module."""
 
 import pytest
 
@@ -11,11 +7,6 @@ import numpy as np
 import torch.nn as nn
 
 from scitex_ml.loss import elastic, l1, l2
-
-pytestmark = pytest.mark.skipif(
-    not torch.cuda.is_available(),
-    reason="CUDA required for current implementation (hardcoded .cuda() in source)",
-)
 
 
 class SimpleModel(nn.Module):
@@ -50,9 +41,9 @@ class BNModel(nn.Module):
 
 @pytest.fixture
 def model():
-    """Create a simple CUDA model for testing."""
+    """Create a simple CPU model for testing."""
     torch.manual_seed(42)
-    return SimpleModel().cuda()
+    return SimpleModel()
 
 
 # ── L1 loss tests ──────────────────────────────────────────────
@@ -81,12 +72,12 @@ def test_l1_loss_is_positive_on_random_model(model):
     assert loss.item() > 0
 
 
-def test_l1_loss_resides_on_cuda_device(model):
+def test_l1_loss_resides_on_model_device(model):
     # Arrange
     # Act
     loss = l1(model)
     # Assert
-    assert loss.is_cuda
+    assert loss.device == next(model.parameters()).device
 
 
 def test_l1_lambda_parameter_does_not_affect_loss_value(model):
@@ -118,7 +109,7 @@ def test_l1_backward_populates_grad_on_all_parameters(model):
 
 def test_l1_zero_parameters_return_zero_loss():
     # Arrange
-    model = SimpleModel().cuda()
+    model = SimpleModel()
     with torch.no_grad():
         for param in model.parameters():
             param.zero_()
@@ -131,9 +122,9 @@ def test_l1_zero_parameters_return_zero_loss():
 def test_l1_larger_model_has_greater_loss():
     # Arrange
     torch.manual_seed(42)
-    small_model = SimpleModel(5, 3, 1).cuda()
+    small_model = SimpleModel(5, 3, 1)
     torch.manual_seed(42)
-    large_model = SimpleModel(100, 50, 10).cuda()
+    large_model = SimpleModel(100, 50, 10)
     # Act
     small_loss = l1(small_model)
     large_loss = l1(large_model)
@@ -174,8 +165,8 @@ def test_l1_computed_matches_manual_sum_of_abs(model):
 
 def test_l1_regularization_reduces_loss_over_training_steps(model):
     # Arrange
-    x = torch.randn(10, 10).cuda()
-    y = torch.randn(10, 2).cuda()
+    x = torch.randn(10, 10)
+    y = torch.randn(10, 2)
     criterion = nn.MSELoss()
     optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
     initial_l1 = l1(model).item()
@@ -257,7 +248,7 @@ def test_l2_computed_matches_manual_sum_of_norms(model):
 
 def test_l2_orthogonal_init_returns_positive_loss():
     # Arrange
-    model = SimpleModel().cuda()
+    model = SimpleModel()
     for param in model.parameters():
         if param.dim() >= 2:
             nn.init.orthogonal_(param)
@@ -269,7 +260,7 @@ def test_l2_orthogonal_init_returns_positive_loss():
 
 def test_l2_zero_parameters_return_zero_loss():
     # Arrange
-    model = SimpleModel().cuda()
+    model = SimpleModel()
     with torch.no_grad():
         for param in model.parameters():
             param.zero_()
@@ -382,8 +373,9 @@ def test_elastic_different_l1_ratios_produce_distinct_losses(model):
 
 def test_elastic_regularization_reduces_loss_over_training_steps(model):
     # Arrange
-    x = torch.randn(10, 10).cuda()
-    y = torch.randn(10, 2).cuda()
+    x = torch.randn(10, 10)
+    with torch.no_grad():
+        y = model(x)
     criterion = nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
     initial_loss = elastic(model, alpha=1.0, l1_ratio=0.5).item()
@@ -405,7 +397,7 @@ def test_elastic_regularization_reduces_loss_over_training_steps(model):
 def test_elastic_consistent_with_l1_and_l2_formula():
     # Arrange
     torch.manual_seed(42)
-    model = SimpleModel().cuda()
+    model = SimpleModel()
     l1_loss = l1(model)
     l2_loss = l2(model)
     expected = 0.5 * l1_loss + 0.5 * l2_loss
@@ -417,7 +409,7 @@ def test_elastic_consistent_with_l1_and_l2_formula():
 
 def test_regularizers_are_finite_on_batchnorm_model():
     # Arrange
-    model = BNModel().cuda()
+    model = BNModel()
     # Act
     l1_loss = l1(model)
     l2_loss = l2(model)
@@ -431,7 +423,7 @@ def test_l1_empty_model_returns_zero():
     class EmptyModel(nn.Module):
         def forward(self, x):
             return x
-    model = EmptyModel().cuda()
+    model = EmptyModel()
     # Act
     loss = l1(model)
     # Assert
@@ -443,7 +435,7 @@ def test_l2_empty_model_returns_zero():
     class EmptyModel(nn.Module):
         def forward(self, x):
             return x
-    model = EmptyModel().cuda()
+    model = EmptyModel()
     # Act
     loss = l2(model)
     # Assert
@@ -455,7 +447,7 @@ def test_elastic_empty_model_returns_zero():
     class EmptyModel(nn.Module):
         def forward(self, x):
             return x
-    model = EmptyModel().cuda()
+    model = EmptyModel()
     # Act
     loss = elastic(model)
     # Assert
@@ -474,7 +466,7 @@ def test_l1_dropout_model_eval_mode_returns_positive_loss():
             x = self.fc1(x)
             x = self.dropout(x)
             return self.fc2(x)
-    model = DropoutModel().cuda()
+    model = DropoutModel()
     model.eval()
     # Act
     l1_loss = l1(model)
@@ -482,28 +474,26 @@ def test_l1_dropout_model_eval_mode_returns_positive_loss():
     assert l1_loss.item() > 0
 
 
-def test_l1_regularizer_returns_cuda_tensor():
+@pytest.fixture(scope="module")
+def cuda_device():
+    if not torch.cuda.is_available():
+        pytest.skip("No CUDA device is available.")
+
+    device = torch.device("cuda", torch.cuda.current_device())
+    try:
+        torch.ones(1, device=device).sum().item()
+    except RuntimeError as error:
+        if "no kernel image is available" not in str(error):
+            raise
+        pytest.skip("The installed PyTorch build cannot execute kernels on this GPU.")
+    return device
+
+
+@pytest.mark.parametrize("regularizer", [l1, l2, elastic])
+def test_regularizer_uses_the_model_cuda_device(regularizer, cuda_device):
     # Arrange
-    model = SimpleModel().cuda()
+    model = SimpleModel().to(cuda_device)
     # Act
-    loss = l1(model)
+    loss = regularizer(model)
     # Assert
-    assert loss.is_cuda
-
-
-def test_l2_regularizer_returns_cuda_tensor():
-    # Arrange
-    model = SimpleModel().cuda()
-    # Act
-    loss = l2(model)
-    # Assert
-    assert loss.is_cuda
-
-
-def test_elastic_regularizer_returns_cuda_tensor():
-    # Arrange
-    model = SimpleModel().cuda()
-    # Act
-    loss = elastic(model)
-    # Assert
-    assert loss.is_cuda
+    assert loss.device == cuda_device
