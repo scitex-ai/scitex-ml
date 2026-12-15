@@ -1,2 +1,4 @@
 # Sphinx-generated docs bundle — exclude from GitHub language stats.
 src/*/_sphinx_html/** linguist-generated
+docs/_build/** linguist-generated
+docs/build/** linguist-generated
