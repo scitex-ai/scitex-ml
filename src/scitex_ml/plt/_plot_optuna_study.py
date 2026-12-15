@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 
 import scitex_io
+
+from scitex_ml._optional import missing_optional_dependency
 from scitex_dev import try_import_optional
 
 # `figrecipe` is the underlying impl that the umbrella exposes as
@@ -54,6 +57,25 @@ import scitex_logging as logging
 logger = logging.getLogger(__name__)
 
 
+#: A storage URL's scheme (``<scheme>://``) names the engine Optuna talks to
+#: and says nothing about where OUR figures go, so it is stripped rather than
+#: matched: any engine Optuna supports lands in the same output layout.
+_STORAGE_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:/*")
+
+
+def _sdir_for_storage(storage: str) -> str:
+    """Derive the output directory from an Optuna storage URL or path.
+
+    ``…/optuna_study.db`` becomes ``./optuna_study/`` — the study's own name
+    as a directory next to it. A storage URL with no file suffix (a server
+    engine) keeps its trailing component instead, and the trailing separator
+    is always added: callers build paths by concatenation, so a missing one
+    silently renames every output file rather than placing it.
+    """
+    sdir = _STORAGE_SCHEME.sub("./", storage).replace(".db", "/")
+    return sdir if sdir.endswith("/") else sdir + "/"
+
+
 def plot_optuna_study(lpath, value_str, sort=False):
     """
     Loads an Optuna study and generates various visualizations for each target metric.
@@ -69,8 +91,14 @@ def plot_optuna_study(lpath, value_str, sort=False):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import optuna
     import pandas as pd
+
+    try:
+        import optuna
+    except ImportError as exc:
+        raise missing_optional_dependency(
+            "scitex_ml.plt.plot_optuna_study", exc
+        ) from exc
 
     plt, CC = _umbrella_plt.configure_mpl(plt, fig_scale=3)
 
@@ -78,14 +106,14 @@ def plot_optuna_study(lpath, value_str, sort=False):
 
     study = optuna.load_study(study_name=None, storage=lpath)
 
-    sdir = lpath.replace("sqlite:///", "./").replace(".db", "/")
+    sdir = _sdir_for_storage(lpath)
 
     # To get the best trial:
     best_trial = study.best_trial
-    print(f"Best trial number: {best_trial.number}")
-    print(f"Best trial value: {best_trial.value}")
-    print(f"Best trial parameters: {best_trial.params}")
-    print(f"Best trial user attributes: {best_trial.user_attrs}")
+    logger.info(f"Best trial number: {best_trial.number}")
+    logger.info(f"Best trial value: {best_trial.value}")
+    logger.info(f"Best trial parameters: {best_trial.params}")
+    logger.info(f"Best trial user attributes: {best_trial.user_attrs}")
 
     # Merge the user attributes into the study history DataFrame
     study_history = study.trials_dataframe().rename(columns={"value": value_str})
@@ -124,9 +152,9 @@ def plot_optuna_study(lpath, value_str, sort=False):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.symlink_to(best_trial_dir)
     except Exception as e:
-        print(e)
+        logger.warning(e)
     scitex_io.save(study_history, sdir + "study_history.csv", use_caller_path=True)
-    print(study_history)
+    logger.info(study_history)
 
     # To visualize the optimization history:
     fig = optuna.visualization.plot_optimization_history(study, target_name=value_str)
@@ -173,7 +201,7 @@ def main(args):
     # Example: Would require actual Optuna study database
     logger.info("This script requires an existing Optuna study database.")
     logger.info("Usage example:")
-    logger.info('  lpath = "sqlite:///path/to/optuna_study.db"')
+    logger.info('  lpath = "postgresql://localhost/optuna_study"')
     logger.info('  plot_optuna_study(lpath, "Validation bACC", sort=True)')
 
     return 0
@@ -186,7 +214,7 @@ def parse_args() -> argparse.Namespace:
         "--lpath",
         type=str,
         default=None,
-        help="Path to Optuna study database (e.g., sqlite:///study.db)",
+        help="Optuna storage URL (e.g., postgresql://localhost/study)",
     )
     parser.add_argument(
         "--value_str",

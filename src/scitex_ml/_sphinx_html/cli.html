@@ -1,0 +1,448 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLI Reference &mdash; SciTeX ML v0.2.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="MCP Server" href="mcp.html" />
+    <link rel="prev" title="Quickstart" href="quickstart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            SciTeX ML
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Interfaces</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">CLI Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#commands">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#analysis-verbs">Analysis verbs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#introspection">Introspection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#shell-completion">Shell completion</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="mcp.html">MCP Server</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#starting-the-server">Starting the server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#mcp-host-configuration">MCP host configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#available-tools">Available tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#parity">Parity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#diagnostics">Diagnostics</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.classification.html">scitex_ml.classification</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.__init__"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.calculate_metrics"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.calculate_metrics()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.save"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.save()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.get_summary"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.get_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.save_summary"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.save_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.save_feature_importance"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.save_feature_importance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.save_feature_importance_summary"><code class="docutils literal notranslate"><span class="pre">ClassificationReporter.save_feature_importance_summary()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter"><code class="docutils literal notranslate"><span class="pre">SingleTaskClassificationReporter</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter.__init__"><code class="docutils literal notranslate"><span class="pre">SingleTaskClassificationReporter.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter.set_session_config"><code class="docutils literal notranslate"><span class="pre">SingleTaskClassificationReporter.set_session_config()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter.save_summary"><code class="docutils literal notranslate"><span class="pre">SingleTaskClassificationReporter.save_summary()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.Classifier"><code class="docutils literal notranslate"><span class="pre">Classifier</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.Classifier.__init__"><code class="docutils literal notranslate"><span class="pre">Classifier.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.Classifier.list"><code class="docutils literal notranslate"><span class="pre">Classifier.list</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment.__init__"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment.set_hyperparameters"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment.set_hyperparameters()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment.describe_dataset"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment.describe_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment.run"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment.run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment.get_summary"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment.get_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CrossValidationExperiment.get_validation_report"><code class="docutils literal notranslate"><span class="pre">CrossValidationExperiment.get_validation_report()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.CVExperiment"><code class="docutils literal notranslate"><span class="pre">CVExperiment</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.quick_experiment"><code class="docutils literal notranslate"><span class="pre">quick_experiment()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit.__init__"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit.split"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit.split()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit.split_with_val"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit.split_with_val()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit.get_n_splits"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit.get_n_splits()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit.plot_splits"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit.plot_splits()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStratifiedSplit.set_split_request"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStratifiedSplit.set_split_request()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.__init__"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.split"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit.split()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.split_with_val"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit.split_with_val()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.get_n_splits"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit.get_n_splits()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.plot_splits"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit.plot_splits()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.set_split_request"><code class="docutils literal notranslate"><span class="pre">TimeSeriesBlockingSplit.set_split_request()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesSlidingWindowSplit"><code class="docutils literal notranslate"><span class="pre">TimeSeriesSlidingWindowSplit</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesSlidingWindowSplit.__init__"><code class="docutils literal notranslate"><span class="pre">TimeSeriesSlidingWindowSplit.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesSlidingWindowSplit.set_split_request"><code class="docutils literal notranslate"><span class="pre">TimeSeriesSlidingWindowSplit.set_split_request()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit.__init__"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit.split"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit.split()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit.split_with_val"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit.split_with_val()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit.get_n_splits"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit.get_n_splits()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit.plot_splits"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit.plot_splits()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesCalendarSplit.set_split_request"><code class="docutils literal notranslate"><span class="pre">TimeSeriesCalendarSplit.set_split_request()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.STRATIFIED"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.STRATIFIED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.BLOCKING"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.BLOCKING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.SLIDING"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.SLIDING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.EXPANDING"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.EXPANDING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.FIXED"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.FIXED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id0"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.STRATIFIED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id1"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.BLOCKING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id2"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.SLIDING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id3"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.EXPANDING</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id4"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.FIXED</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.from_string"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.from_string()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.get_description"><code class="docutils literal notranslate"><span class="pre">TimeSeriesStrategy.get_description()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.n_samples"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.n_samples</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.n_features"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.n_features</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.n_classes"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.n_classes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.has_groups"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.has_groups</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.group_sizes"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.group_sizes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.time_range"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.time_range</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.sampling_rate"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.sampling_rate</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.has_gaps"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.has_gaps</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.max_gap_size"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.max_gap_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.is_balanced"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.is_balanced</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.class_distribution"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.class_distribution</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id5"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.n_samples</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id6"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.n_features</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id7"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.n_classes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id8"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.has_groups</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id9"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.group_sizes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id10"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.time_range</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id11"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.sampling_rate</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id12"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.has_gaps</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id13"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.max_gap_size</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id14"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.is_balanced</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#id15"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.class_distribution</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.get_summary"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.get_summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.suggest_strategy"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.suggest_strategy()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.__init__"><code class="docutils literal notranslate"><span class="pre">TimeSeriesMetadata.__init__()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.clustering.html">scitex_ml.clustering</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.clustering.html#scitex_ml.clustering.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.clustering.html#scitex_ml.clustering.pca"><code class="docutils literal notranslate"><span class="pre">pca()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.clustering.html#scitex_ml.clustering.umap"><code class="docutils literal notranslate"><span class="pre">umap()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.feature_extraction.html">scitex_ml.feature_extraction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.feature_selection.html">scitex_ml.feature_selection</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.feature_selection.html#scitex_ml.feature_selection.extract_feature_importance"><code class="docutils literal notranslate"><span class="pre">extract_feature_importance()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.feature_selection.html#scitex_ml.feature_selection.select_features_univariate"><code class="docutils literal notranslate"><span class="pre">select_features_univariate()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.feature_selection.html#scitex_ml.feature_selection.analyze_feature_consistency"><code class="docutils literal notranslate"><span class="pre">analyze_feature_consistency()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.feature_selection.html#scitex_ml.feature_selection.aggregate_feature_importances"><code class="docutils literal notranslate"><span class="pre">aggregate_feature_importances()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.feature_selection.html#scitex_ml.feature_selection.create_feature_importance_dataframe"><code class="docutils literal notranslate"><span class="pre">create_feature_importance_dataframe()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.loss.html">scitex_ml.loss</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.loss.html#scitex_ml.loss.elastic"><code class="docutils literal notranslate"><span class="pre">elastic()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.loss.html#scitex_ml.loss.l1"><code class="docutils literal notranslate"><span class="pre">l1()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.loss.html#scitex_ml.loss.l2"><code class="docutils literal notranslate"><span class="pre">l2()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.loss.html#scitex_ml.loss.MultiTaskLoss"><code class="docutils literal notranslate"><span class="pre">MultiTaskLoss</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.loss.html#scitex_ml.loss.MultiTaskLoss.__init__"><code class="docutils literal notranslate"><span class="pre">MultiTaskLoss.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.loss.html#scitex_ml.loss.MultiTaskLoss.forward"><code class="docutils literal notranslate"><span class="pre">MultiTaskLoss.forward()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.metrics.html">scitex_ml.metrics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_bacc"><code class="docutils literal notranslate"><span class="pre">calc_bacc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_mcc"><code class="docutils literal notranslate"><span class="pre">calc_mcc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_conf_mat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_clf_report"><code class="docutils literal notranslate"><span class="pre">calc_clf_report()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_roc_auc"><code class="docutils literal notranslate"><span class="pre">calc_roc_auc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_pre_rec_auc"><code class="docutils literal notranslate"><span class="pre">calc_pre_rec_auc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_seizure_window_prediction_metrics"><code class="docutils literal notranslate"><span class="pre">calc_seizure_window_prediction_metrics()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_seizure_event_prediction_metrics"><code class="docutils literal notranslate"><span class="pre">calc_seizure_event_prediction_metrics()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_seizure_prediction_metrics"><code class="docutils literal notranslate"><span class="pre">calc_seizure_prediction_metrics()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_score_slow"><code class="docutils literal notranslate"><span class="pre">calc_silhouette_score_slow()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_samples_slow"><code class="docutils literal notranslate"><span class="pre">calc_silhouette_samples_slow()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_score_block"><code class="docutils literal notranslate"><span class="pre">calc_silhouette_score_block()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_samples_block"><code class="docutils literal notranslate"><span class="pre">calc_silhouette_samples_block()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_feature_importance"><code class="docutils literal notranslate"><span class="pre">calc_feature_importance()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_permutation_importance"><code class="docutils literal notranslate"><span class="pre">calc_permutation_importance()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.optim.html">scitex_ml.optim</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.optim.html#scitex_ml.optim.get"><code class="docutils literal notranslate"><span class="pre">get()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.optim.html#scitex_ml.optim.get_optimizer"><code class="docutils literal notranslate"><span class="pre">get_optimizer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.optim.html#scitex_ml.optim.set"><code class="docutils literal notranslate"><span class="pre">set()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.optim.html#scitex_ml.optim.set_optimizer"><code class="docutils literal notranslate"><span class="pre">set_optimizer()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.plt.html">scitex_ml.plt</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.stx_conf_mat"><code class="docutils literal notranslate"><span class="pre">stx_conf_mat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.conf_mat"><code class="docutils literal notranslate"><span class="pre">conf_mat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_learning_curve"><code class="docutils literal notranslate"><span class="pre">plot_learning_curve()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.learning_curve"><code class="docutils literal notranslate"><span class="pre">learning_curve()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.optuna_study"><code class="docutils literal notranslate"><span class="pre">optuna_study()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_optuna_study"><code class="docutils literal notranslate"><span class="pre">plot_optuna_study()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_roc_curve"><code class="docutils literal notranslate"><span class="pre">plot_roc_curve()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_pre_rec_curve"><code class="docutils literal notranslate"><span class="pre">plot_pre_rec_curve()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_feature_importance"><code class="docutils literal notranslate"><span class="pre">plot_feature_importance()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_feature_importance_cv_summary"><code class="docutils literal notranslate"><span class="pre">plot_feature_importance_cv_summary()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.plot_tra"><code class="docutils literal notranslate"><span class="pre">plot_tra()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.process_i_global"><code class="docutils literal notranslate"><span class="pre">process_i_global()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.scatter_tes"><code class="docutils literal notranslate"><span class="pre">scatter_tes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.scatter_val"><code class="docutils literal notranslate"><span class="pre">scatter_val()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.select_ticks"><code class="docutils literal notranslate"><span class="pre">select_ticks()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.set_yaxis_for_acc"><code class="docutils literal notranslate"><span class="pre">set_yaxis_for_acc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.vline_at_epochs"><code class="docutils literal notranslate"><span class="pre">vline_at_epochs()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bACC_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bACC_from_conf_mat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping.__init__"><code class="docutils literal notranslate"><span class="pre">EarlyStopping.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping.is_best"><code class="docutils literal notranslate"><span class="pre">EarlyStopping.is_best()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping.save"><code class="docutils literal notranslate"><span class="pre">EarlyStopping.save()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.__init__"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.dfs"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger.dfs</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.to_metrics_df"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger.to_metrics_df()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.plot_learning_curves"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger.plot_learning_curves()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.get_x_of_i_epoch"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger.get_x_of_i_epoch()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.print"><code class="docutils literal notranslate"><span class="pre">LearningCurveLogger.print()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="_generated/scitex_ml.utils.html">scitex_ml.utils</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.DefaultDataset"><code class="docutils literal notranslate"><span class="pre">DefaultDataset</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.DefaultDataset.__init__"><code class="docutils literal notranslate"><span class="pre">DefaultDataset.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder"><code class="docutils literal notranslate"><span class="pre">LabelEncoder</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.classes_"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.classes_</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.__init__"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.transform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.inverse_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.inverse_transform()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.check_params"><code class="docutils literal notranslate"><span class="pre">check_params()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.format_samples_for_sktime"><code class="docutils literal notranslate"><span class="pre">format_samples_for_sktime()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.merge_labels"><code class="docutils literal notranslate"><span class="pre">merge_labels()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.sliding_window_data_augmentation"><code class="docutils literal notranslate"><span class="pre">sliding_window_data_augmentation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.under_sample"><code class="docutils literal notranslate"><span class="pre">under_sample()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="_generated/scitex_ml.utils.html#scitex_ml.utils.verify_n_gpus"><code class="docutils literal notranslate"><span class="pre">verify_n_gpus()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">SciTeX ML</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CLI Reference</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/ywatanabe1989/scitex-ml/blob/main/docs/sphinx/cli.rst" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="cli-reference">
+<h1>CLI Reference<a class="headerlink" href="#cli-reference" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span></code> exposes the stateless analysis surface from the terminal. Run
+<code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">--help</span></code> for the live command list, or <code class="docutils literal notranslate"><span class="pre">scitex-ml</span>
+<span class="pre">--help-recursive</span></code> to dump help for every subcommand at once.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-ml<span class="w"> </span>--version<span class="w">            </span><span class="c1"># scitex-ml/X.Y.Z</span>
+scitex-ml<span class="w"> </span>--help-recursive<span class="w">     </span><span class="c1"># all commands + subcommands</span>
+</pre></div>
+</div>
+<section id="commands">
+<h2>Commands<a class="headerlink" href="#commands" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 32.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Category</p></th>
+<th class="head"><p>Command</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Analysis</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">compute-metrics</span></code></p></td>
+<td><p>Balanced accuracy, MCC, confusion matrix, ROC/PR-AUC from a predictions table</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Analysis</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">generate-report</span></code></p></td>
+<td><p>Full ClassificationReporter report (summary + plots) into a directory</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Analysis</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">reduce-dimensions</span></code></p></td>
+<td><p>PCA / UMAP 2-D projection figure from a feature matrix</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Introspection</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">list-python-apis</span></code></p></td>
+<td><p>List the public Python API (<code class="docutils literal notranslate"><span class="pre">-v</span></code> signatures, <code class="docutils literal notranslate"><span class="pre">-vv</span></code> docstrings, <code class="docutils literal notranslate"><span class="pre">--json</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Integration</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">mcp</span></code></p></td>
+<td><p>MCP server management (<code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">doctor</span></code>, <code class="docutils literal notranslate"><span class="pre">list-tools</span></code>, <code class="docutils literal notranslate"><span class="pre">install</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Integration</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">skills</span></code></p></td>
+<td><p>List / get / install the bundled agent-facing skill pages</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Utility</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scitex-ml</span> <span class="pre">install-shell-completion</span></code></p></td>
+<td><p>Wire up <code class="docutils literal notranslate"><span class="pre">&lt;TAB&gt;</span></code> completion in the user’s shell rc</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="analysis-verbs">
+<h2>Analysis verbs<a class="headerlink" href="#analysis-verbs" title="Link to this heading"></a></h2>
+<p>Each verb is file-in → JSON/artifact-out and mirrors an MCP tool exactly (same
+name, same JSON — see <a class="reference internal" href="mcp.html"><span class="doc">MCP Server</span></a>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Metrics from a saved predictions table (columns: y_true, y_pred[, y_proba])</span>
+scitex-ml<span class="w"> </span>compute-metrics<span class="w"> </span>preds.csv
+scitex-ml<span class="w"> </span>compute-metrics<span class="w"> </span>preds.csv<span class="w"> </span>--label<span class="w"> </span>neg<span class="w"> </span>--label<span class="w"> </span>pos<span class="w"> </span>--json
+
+<span class="c1"># Full report (summary.json + plots) under ./report</span>
+scitex-ml<span class="w"> </span>generate-report<span class="w"> </span>preds.csv<span class="w"> </span>-o<span class="w"> </span>./report
+
+<span class="c1"># PCA / UMAP figure coloured by a label column</span>
+scitex-ml<span class="w"> </span>reduce-dimensions<span class="w"> </span>features.csv<span class="w"> </span>-o<span class="w"> </span>pca.png<span class="w"> </span>--label-col<span class="w"> </span>target
+scitex-ml<span class="w"> </span>reduce-dimensions<span class="w"> </span>features.csv<span class="w"> </span>-o<span class="w"> </span>umap.png<span class="w"> </span>--method<span class="w"> </span>umap<span class="w"> </span>--supervised
+</pre></div>
+</div>
+</section>
+<section id="introspection">
+<h2>Introspection<a class="headerlink" href="#introspection" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-ml<span class="w"> </span>list-python-apis<span class="w">          </span><span class="c1"># names</span>
+scitex-ml<span class="w"> </span>list-python-apis<span class="w"> </span>-vv<span class="w">      </span><span class="c1"># + signatures + docstrings</span>
+scitex-ml<span class="w"> </span>list-python-apis<span class="w"> </span>--json
+</pre></div>
+</div>
+</section>
+<section id="shell-completion">
+<h2>Shell completion<a class="headerlink" href="#shell-completion" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-ml<span class="w"> </span>install-shell-completion<span class="w"> </span>--shell<span class="w"> </span>bash
+<span class="nb">eval</span><span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>scitex-ml<span class="w"> </span>print-shell-completion<span class="w"> </span>--shell<span class="w"> </span>bash<span class="k">)</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="quickstart.html" class="btn btn-neutral float-left" title="Quickstart" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="mcp.html" class="btn btn-neutral float-right" title="MCP Server" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
