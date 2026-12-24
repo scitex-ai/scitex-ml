@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The cross-validation summary curves no longer stop when no fold stored its AUC. The time series
+  demonstration uses the current splitters. A test checks every import of the package's own names.
 - `CrossValidationExperiment.run()` and `quick_experiment()` work again. They called
   methods of the reporter that no longer exist and always ended in `AttributeError`. The
   result has `fold_metrics`, and `CrossValidationExperiment` is offered by `scitex_ml`.
