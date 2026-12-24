@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   methods of the reporter that no longer exist and always ended in `AttributeError`. The
   result has `fold_metrics`, and `CrossValidationExperiment` is offered by `scitex_ml`.
 - `scitex_ml.sampling.undersample(X, y)` can be called. The subpackage had no `__init__.py`.
+- `TimeSeriesCalendarSplit` reads times as text correctly: a time zone or AM/PM after a fraction
+  of a second was dropped without a word ("01:15:00.5 PM" became 01:15), and a time zone
+  without a fraction was refused (#47).
 - `umap(add_super_imposed=True)` works without `hues_colors`, and a class has the same color in
   every panel. `hues_colors` takes color names too.
 - `pca()` and `umap()` give the separate legend figures with `use_independent_legend=True`.
