@@ -80,13 +80,21 @@ def test_l1_loss_resides_on_model_device(model):
     assert loss.device == next(model.parameters()).device
 
 
-def test_l1_lambda_parameter_does_not_affect_loss_value(model):
+def test_l1_lambda_scales_the_penalty(model):
+    # Arrange
+    unscaled = l1(model)
+    # Act
+    loss = l1(model, lambda_l1=0.1)
+    # Assert
+    assert torch.allclose(loss, 0.1 * unscaled)
+
+
+def test_l1_lambda_zero_switches_the_penalty_off(model):
     # Arrange
     # Act
-    loss1 = l1(model, lambda_l1=0.01)
-    loss2 = l1(model, lambda_l1=0.1)
+    loss = l1(model, lambda_l1=0)
     # Assert
-    assert torch.allclose(loss1, loss2)
+    assert loss.item() == 0
 
 
 def test_l1_loss_requires_grad(model):
@@ -208,13 +216,21 @@ def test_l2_loss_is_positive_on_random_model(model):
     assert loss.item() > 0
 
 
-def test_l2_lambda_parameter_does_not_affect_loss_value(model):
+def test_l2_lambda_scales_the_penalty(model):
+    # Arrange
+    unscaled = l2(model)
+    # Act
+    loss = l2(model, lambda_l2=0.1)
+    # Assert
+    assert torch.allclose(loss, 0.1 * unscaled)
+
+
+def test_l2_lambda_zero_switches_the_penalty_off(model):
     # Arrange
     # Act
-    loss1 = l2(model, lambda_l2=0.01)
-    loss2 = l2(model, lambda_l2=0.1)
+    loss = l2(model, lambda_l2=0)
     # Assert
-    assert torch.allclose(loss1, loss2)
+    assert loss.item() == 0
 
 
 def test_l2_loss_requires_grad(model):

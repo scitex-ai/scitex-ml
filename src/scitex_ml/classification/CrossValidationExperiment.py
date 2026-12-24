@@ -99,6 +99,7 @@ class CrossValidationExperiment:
         # Results storage
         self.fold_times = []
         self.models = []
+        self.fold_metrics: List[Dict[str, Any]] = []
 
     def set_hyperparameters(self, **kwargs) -> None:
         """
@@ -112,7 +113,7 @@ class CrossValidationExperiment:
         self.metadata["hyperparameters"] = kwargs
 
         # Save hyperparameters
-        self.reporter.add(kwargs, "experiment/hyperparameters.json")
+        self.reporter.save(kwargs, "experiment/hyperparameters.json")
 
     def describe_dataset(
         self,
@@ -145,7 +146,9 @@ class CrossValidationExperiment:
         }
 
         # Save dataset info
-        self.reporter.add(self.metadata["dataset_info"], "experiment/dataset_info.json")
+        self.reporter.save(
+            self.metadata["dataset_info"], "experiment/dataset_info.json"
+        )
 
     def run(
         self,
@@ -169,13 +172,19 @@ class CrossValidationExperiment:
         class_names : List[str], optional
             Class names
         calculate_curves : bool
-            Whether to calculate and plot ROC/PR curves
+            Whether to draw the plots of each fold and of the summary.
+            The AUC values are calculated either way.
 
         Returns
         -------
         Dict[str, Any]
-            Experiment results and paths
+            ``paths`` (``output_dir``, ``summary``), ``fold_metrics`` (one dict of
+            numbers per fold), ``metadata``, ``timing`` and ``models``
         """
+        # A second run starts anew instead of adding to the first one
+        self.fold_times, self.models, self.fold_metrics = [], [], []
+        self.reporter._single_reporter.plotter.enabled &= calculate_curves
+
         # Record start time
         self.metadata["start_time"] = datetime.now()
         start_time = time.time()
@@ -231,20 +240,21 @@ class CrossValidationExperiment:
                     y_proba = self._softmax(decision)
 
             # Calculate all metrics
-            metrics = self.reporter.calculate_all_metrics(
+            calculated = self.reporter.calculate_metrics(
                 y_true=y_test,
                 y_pred=y_pred,
                 y_proba=y_proba,
                 labels=class_names,
                 fold=fold,
-                save=True,
-                plot=calculate_curves,
+                verbose=self.verbose,
             )
+            metrics = {"fold": fold, **self._scalar_metrics(calculated)}
+            self.fold_metrics.append(metrics)
 
             # Save model if requested
             if self.save_models:
                 model_path = f"models/fold_{fold:02d}_model.pkl"
-                self.reporter.add(model, model_path)
+                self.reporter.save(model, model_path)
                 self.models.append(model)
 
             # Track timing
@@ -254,13 +264,13 @@ class CrossValidationExperiment:
             if self.verbose:
                 logger.info(f"  Fold {fold} completed in {fold_time:.2f}s")
                 logger.info(
-                    f"  BA: {metrics.get('balanced_accuracy', 0):.3f}, "
-                    f"MCC: {metrics.get('mcc', 0):.3f}"
+                    f"  BA: {metrics['balanced_accuracy']:.3f}, "
+                    f"MCC: {metrics['mcc']:.3f}"
                 )
                 if "roc_auc" in metrics:
                     logger.info(
                         f"  ROC: {metrics['roc_auc']:.3f}, "
-                        f"PR: {metrics.get('pr_auc', 0):.3f}"
+                        f"PR: {metrics['pr_auc']:.3f}"
                     )
 
         # Record end time
@@ -273,7 +283,7 @@ class CrossValidationExperiment:
             "mean_fold_time": np.mean(self.fold_times),
             "fold_times": self.fold_times,
         }
-        self.reporter.add(timing_info, "experiment/timing.json")
+        self.reporter.save(timing_info, "experiment/timing.json")
 
         if self.verbose:
             logger.info(f"\n{'=' * 70}")
@@ -282,15 +292,30 @@ class CrossValidationExperiment:
             logger.info(f"{'=' * 70}\n")
 
         # Generate final reports
-        result_paths = self.reporter.save()
+        result_paths = {
+            "output_dir": self.reporter.output_dir,
+            "summary": self.reporter.save_summary(verbose=self.verbose),
+        }
 
         # Return results
         return {
             "paths": result_paths,
             "metadata": self.metadata,
             "timing": timing_info,
+            "fold_metrics": self.fold_metrics,
             "models": self.models if self.save_models else None,
         }
+
+    @staticmethod
+    def _scalar_metrics(calculated: Dict[str, Any]) -> Dict[str, float]:
+        """Pick the single numbers out of what the reporter calculated."""
+        scalars = {}
+        for name in ("balanced-accuracy", "mcc", "roc-auc", "pr-auc"):
+            if name in calculated:
+                value = calculated[name]
+                value = value["value"] if isinstance(value, dict) else value
+                scalars[name.replace("-", "_")] = value
+        return scalars
 
     def _softmax(self, x: np.ndarray) -> np.ndarray:
         """Apply softmax to decision values."""
@@ -298,12 +323,28 @@ class CrossValidationExperiment:
         return exp_x / np.sum(exp_x, axis=1, keepdims=True)
 
     def get_summary(self) -> pd.DataFrame:
-        """Get summary statistics across folds."""
-        return self.reporter.create_summary()
+        """Get the metrics as a table with one row per fold."""
+        return pd.DataFrame(self.fold_metrics).set_index("fold")
 
     def get_validation_report(self) -> Dict[str, Any]:
-        """Get validation report."""
-        return self.reporter.validate_completeness()
+        """Say for every fold which metrics could not be calculated.
+
+        Returns
+        -------
+        Dict[str, Any]
+            ``complete`` (bool), ``n_folds`` and ``missing`` ({fold: [names]})
+        """
+        expected = ("balanced_accuracy", "mcc", "roc_auc", "pr_auc")
+        missing = {
+            metrics["fold"]: names
+            for metrics in self.fold_metrics
+            if (names := [name for name in expected if name not in metrics])
+        }
+        return {
+            "complete": bool(self.fold_metrics) and not missing,
+            "n_folds": len(self.fold_metrics),
+            "missing": missing,
+        }
 
 
 def quick_experiment(
@@ -343,7 +384,7 @@ def quick_experiment(
     --------
     >>> from sklearn.svm import SVC
     >>> results = quick_experiment(X, y, SVC(), name="svm_test")
-    >>> logger.info(f"Report saved to: {results['paths']['final_report']}")
+    >>> logger.info(f"Report saved to: {results['paths']['summary']}")
     """
     # Create model function if needed
     if callable(model) and not hasattr(model, "fit"):
