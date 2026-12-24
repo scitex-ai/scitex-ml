@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Configure subprocess coverage declaratively via coverage `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
 
+### Fixed
+
+- The release job runs on every runner. Before, it stopped on all runners outside the
+  university cluster, because it made its scratch folder under `/data/gpfs`. It now
+  uses the folder of the job and checks the image against its known digest.
+
 ## [0.2.0] — 2026-05-27
 
 ### Added
