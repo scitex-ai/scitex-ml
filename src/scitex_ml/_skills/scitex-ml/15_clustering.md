@@ -103,7 +103,7 @@ def umap(
 - `data` — List of data arrays; first is used to fit UMAP
 - `labels` — List of label arrays
 - `hues` — Optional list of custom hue arrays (overrides labels for coloring)
-- `hues_colors` — Optional list of color arrays matching `hues`
+- `hues_colors` — Optional list of color arrays, one per dataset with one color per point. Default: the color cycle of matplotlib
 - `axes` — Existing matplotlib axes to plot into
 - `supervised` — Use supervised UMAP (labels used in fitting). Default: `False`
 - `umap_model` — Pre-fitted UMAP model; if provided, skips fitting

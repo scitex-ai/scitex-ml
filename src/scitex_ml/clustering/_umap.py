@@ -181,6 +181,16 @@ def _plot(
     fig.supylabel("UMAP 2")
     fig.suptitle(title)
 
+    # One color per class, the same in every panel
+    classes = natsorted(
+        {
+            hue
+            for labels, hues in zip(labels_all, hues_all)
+            for hue in np.unique(le.inverse_transform(labels) if hues is None else hues)
+        }
+    )
+    default_colors = {hue: f"C{i}" for i, hue in enumerate(classes)}
+
     for ii, (data, labels, hues, hues_colors) in enumerate(
         zip(data_all, labels_all, hues_all, hues_colors_all)
     ):
@@ -196,11 +206,11 @@ def _plot(
         for hue in np.unique(_hues):
             indi = hue == np.array(_hues)
 
-            if hues_colors:
+            if hues_colors is not None:
                 colors = np.vstack(hues_colors)[indi]
-                colors = [colors[ii] for ii in range(len(colors))]
+                colors = list(colors)
             else:
-                colors = None
+                colors = default_colors[hue]
             ax.scatter(
                 x=embedding[:, 0][indi],
                 y=embedding[:, 1][indi],
@@ -221,11 +231,15 @@ def _plot(
             _hues = le.inverse_transform(labels) if hues is None else hues
             for hue in np.unique(_hues):
                 indi = hue == np.array(_hues)
+                if hues_colors is not None:
+                    colors = list(np.vstack(hues_colors)[indi])
+                else:
+                    colors = default_colors[hue]
                 ax.scatter(
                     x=embedding[:, 0][indi],
                     y=embedding[:, 1][indi],
                     label=hue,
-                    c=np.vstack(hues_colors)[indi][0],
+                    c=colors,
                     s=s,
                     alpha=alpha,
                 )

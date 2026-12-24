@@ -70,6 +70,17 @@ class CategorizedGroup(click.Group):
                 formatter.write_dl(rows)
 
 
+def _json_defaults(group) -> dict:
+    """Click ``default_map`` that switches on --json in every subcommand with one."""
+    defaults = {}
+    for name, cmd in group.commands.items():
+        if isinstance(cmd, click.Group):
+            defaults[name] = _json_defaults(cmd)
+        elif any(param.name == "as_json" for param in cmd.params):
+            defaults[name] = {"as_json": True}
+    return defaults
+
+
 def _print_help_recursive(ctx) -> None:
     """Dump help for the root group and every subcommand."""
     click.echo(ctx.get_help())
@@ -117,6 +128,8 @@ def main(ctx, help_recursive, as_json):
     """
     ctx.ensure_object(dict)
     ctx.obj["as_json"] = as_json
+    if as_json:
+        ctx.default_map = _json_defaults(ctx.command)
     if help_recursive:
         _print_help_recursive(ctx)
         ctx.exit(0)

@@ -20,7 +20,7 @@ help for every subcommand at once.
 scitex-ml --version            # scitex-ml/X.Y.Z
 scitex-ml --help               # categorized command list
 scitex-ml --help-recursive     # all commands + subcommands
-scitex-ml --json compute-metrics preds.csv   # propagate JSON intent
+scitex-ml --json compute-metrics preds.csv   # same as: compute-metrics preds.csv --json
 ```
 
 ## Analysis verbs
@@ -72,7 +72,7 @@ scitex-ml skills install --claude-symlink
 ## Shell completion
 
 ```bash
-scitex-ml install-shell-completion --shell bash   # writes the rc source line
+scitex-ml install-shell-completion --shell bash   # writes a drop-in file, never edits an rc file
 scitex-ml print-shell-completion --shell bash     # print without writing
 ```
 

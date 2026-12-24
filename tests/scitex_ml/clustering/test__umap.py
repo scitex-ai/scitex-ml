@@ -267,7 +267,6 @@ def test_umap_with_independent_legend_returns_non_null_figure(sample_data):
     plt.close("all")
 
 
-@pytest.mark.skipif(True, reason="Source code has bug with add_super_imposed (hues_colors vstack issue)")
 def test_umap_with_superimposed_returns_non_null_figure():
     """Test UMAP with superimposed plot returns a non-null figure."""
     # Arrange
@@ -288,7 +287,6 @@ def test_umap_with_superimposed_returns_non_null_figure():
     plt.close("all")
 
 
-@pytest.mark.skipif(True, reason="Source code has bug with add_super_imposed (hues_colors vstack issue)")
 def test_umap_with_superimposed_has_three_axes():
     """Test UMAP with superimposed plot adds extra axis for overlay."""
     # Arrange
@@ -478,3 +476,17 @@ if __name__ == "__main__":
     import pytest
 
     pytest.main([os.path.abspath(__file__)])
+
+
+def test_umap_superimposed_gives_every_class_its_own_color():
+    # Arrange
+    rng = np.random.default_rng(42)
+    data = [rng.normal(size=(40, 10)), rng.normal(size=(40, 10))]
+    labels = [np.repeat(["A", "B"], 20), np.repeat(["C", "D"], 20)]
+    # Act
+    fig, _, _ = umap(data=data, labels=labels, add_super_imposed=True)
+    superimposed = (fig.fig if hasattr(fig, "fig") else fig).get_axes()[0]
+    colors = {tuple(c.get_facecolor()[0]) for c in superimposed.collections}
+    plt.close("all")
+    # Assert
+    assert len(colors) == 4

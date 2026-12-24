@@ -7,8 +7,8 @@ tags: [scitex-ml-python-api]
 
 # Python API
 
-All public symbols are importable from the top-level `scitex_ml`
-package (or, via the umbrella, `scitex.ml`).
+The most used names are importable from the top-level `scitex_ml` package
+(or, via the umbrella, `scitex.ml`), the others from the subpackages below.
 
 ## Classification
 
@@ -89,6 +89,21 @@ from scitex_ml.metrics import (
 ```
 
 Deep dive: [16_metrics.md](16_metrics.md), [17_metrics_1_curves-and-silhouette.md](17_metrics_1_curves-and-silhouette.md).
+
+## Plotting
+
+```python
+from scitex_ml.plt import (
+    stx_conf_mat, plot_roc_curve, plot_pre_rec_curve,
+    plot_learning_curve, plot_feature_importance,
+    plot_feature_importance_cv_summary, plot_optuna_study,
+)
+
+stx_conf_mat(y_true=y_true, y_pred=y_pred, labels=["Neg", "Pos"], spath="cm.png")
+plot_roc_curve(y_true, y_proba, labels=["Neg", "Pos"], spath="roc.png")
+```
+
+`plot_learning_curve` is described in [12_training.md](12_training.md).
 
 ## Sampling
 

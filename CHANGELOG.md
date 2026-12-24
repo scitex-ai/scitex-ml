@@ -9,8 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Configure subprocess coverage declaratively via coverage `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
 
+### Changed
+
+- `l1()` and `l2()` multiply the penalty by `lambda_l1` / `lambda_l2`. Before, the value
+  was ignored. **Training that passes a lambda gives other results now.** The default is
+  1.0 (it said 0.01), so calls without a lambda give the same value as before.
+- `MultiTaskLoss(reduction="sum")` and `"mean"` return one scalar. Before, `reduction` was
+  ignored and always gave the list of losses. Other values raise `ValueError`.
+
 ### Fixed
 
+- `CrossValidationExperiment.run()` and `quick_experiment()` work again. They called
+  methods of the reporter that no longer exist and always ended in `AttributeError`. The
+  result has `fold_metrics`, and `CrossValidationExperiment` is offered by `scitex_ml`.
+- `scitex_ml.sampling.undersample(X, y)` can be called. The subpackage had no `__init__.py`.
+- `umap(add_super_imposed=True)` works without `hues_colors`.
+- `scitex-ml --json <command>` gives JSON, as its help says.
+- The skill pages agree with the code (22 places), and list the plotting functions.
 - The release job runs on every runner. Before, it stopped on all runners outside the
   university cluster, because it made its scratch folder under `/data/gpfs`. It now
   uses the folder of the job and checks the image against its known digest.
