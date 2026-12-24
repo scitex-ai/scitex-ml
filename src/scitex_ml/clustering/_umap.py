@@ -27,8 +27,11 @@ import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import to_rgba_array
 from natsort import natsorted
 from sklearn.preprocessing import LabelEncoder
+
+from ._legends import detach_legends
 
 # `umap` (umap-learn) eagerly imports tensorflow via parametric_umap. Defer
 # the import to call time so the broader scitex_ml.clustering package can
@@ -190,6 +193,7 @@ def _plot(
         }
     )
     default_colors = {hue: f"C{i}" for i, hue in enumerate(classes)}
+    superimposed = set()  # classes that are in the merged legend already
 
     for ii, (data, labels, hues, hues_colors) in enumerate(
         zip(data_all, labels_all, hues_all, hues_colors_all)
@@ -207,8 +211,7 @@ def _plot(
             indi = hue == np.array(_hues)
 
             if hues_colors is not None:
-                colors = np.vstack(hues_colors)[indi]
-                colors = list(colors)
+                colors = to_rgba_array(hues_colors)[indi]
             else:
                 colors = default_colors[hue]
             ax.scatter(
@@ -232,17 +235,19 @@ def _plot(
             for hue in np.unique(_hues):
                 indi = hue == np.array(_hues)
                 if hues_colors is not None:
-                    colors = list(np.vstack(hues_colors)[indi])
+                    colors = to_rgba_array(hues_colors)[indi]
                 else:
                     colors = default_colors[hue]
                 ax.scatter(
                     x=embedding[:, 0][indi],
                     y=embedding[:, 1][indi],
-                    label=hue,
+                    label=None if hue in superimposed else hue,
                     c=colors,
                     s=s,
                     alpha=alpha,
                 )
+
+            superimposed.update(np.unique(_hues))
 
             ax.set_title("Superimposed")
             ax.set_box_aspect(1)
@@ -267,53 +272,7 @@ def _plot(
             ax.legend(loc="upper left")
         return fig, None
 
-    elif use_independent_legend:
-        legend_figs = []
-        for i, ax in enumerate(axes):
-            legend = ax.get_legend()
-            if legend:
-                legend_fig = plt.figure(figsize=(3, 2))
-
-                new_legend = legend_fig.gca().legend(
-                    handles=legend.get_lines(),
-                    labels=[t.get_text() for t in legend.texts],
-                    loc="center",
-                )
-
-                # new_legend = legend_fig.gca().legend(
-                #     handles=legend.legendHandles,
-                #     labels=legend.texts,
-                #     loc="center",
-                # )
-
-                # legend_fig.canvas.draw()
-                legend_figs.append(legend_fig)
-                ax.get_legend().remove()
-
-        for ax in axes:
-            ax.legend_ = None
-
-        # elif use_independent_legend:
-        #     legend_figs = []
-        #     for i, ax in enumerate(axes):
-        #         legend = ax.get_legend()
-        #         if legend:
-        #             legend_fig = plt.figure(figsize=(3, 2))
-        #             new_legend = legend_fig.gca().legend(
-        #                 handles=legend.legendHandles,
-        #                 labels=legend.texts,
-        #                 loc="center",
-        #             )
-        #             legend_fig.canvas.draw()
-        #             legend_filename = f"legend_{i}.png"
-        #             legend_fig.savefig(legend_filename, bbox_inches="tight")
-        #             legend_figs.append(legend_fig)
-        #             plt.close(legend_fig)
-
-        #     for ax in axes:
-        #         ax.legend_ = None
-
-    return fig, legend_figs
+    return fig, detach_legends(axes)
 
 
 def _run_umap(umap_model, data_all, labels_all, supervised, title):

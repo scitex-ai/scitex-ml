@@ -23,7 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   methods of the reporter that no longer exist and always ended in `AttributeError`. The
   result has `fold_metrics`, and `CrossValidationExperiment` is offered by `scitex_ml`.
 - `scitex_ml.sampling.undersample(X, y)` can be called. The subpackage had no `__init__.py`.
-- `umap(add_super_imposed=True)` works without `hues_colors`.
+- `umap(add_super_imposed=True)` works without `hues_colors`, and a class has the same color in
+  every panel. `hues_colors` takes color names too.
+- `pca()` and `umap()` give the separate legend figures with `use_independent_legend=True`.
+  Before, this stopped with an error or gave an empty list.
 - `scitex-ml --json <command>` gives JSON, as its help says.
 - The skill pages agree with the code (22 places), and list the plotting functions.
 - The release job runs on every runner. Before, it stopped on all runners outside the

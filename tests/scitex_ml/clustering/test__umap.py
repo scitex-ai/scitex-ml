@@ -211,7 +211,6 @@ def test_umap_with_hues_returns_non_null_figure(sample_data):
     plt.close("all")
 
 
-@pytest.mark.skipif(True, reason="Custom colors API needs clarification from source code")
 def test_umap_with_custom_colors_returns_non_null_figure(sample_data):
     """Test UMAP with custom color mapping returns a non-null figure."""
     # Arrange
@@ -246,7 +245,6 @@ def test_umap_visualization_parameters_returns_non_null_figure(sample_data):
     plt.close("all")
 
 
-@pytest.mark.skipif(True, reason="Source code has bug with use_independent_legend (axes not iterable with FigWrapper)")  # noqa: E501
 def test_umap_with_independent_legend_returns_non_null_figure(sample_data):
     """Test UMAP with independent legend returns a non-null figure."""
     # Arrange
@@ -490,3 +488,28 @@ def test_umap_superimposed_gives_every_class_its_own_color():
     plt.close("all")
     # Assert
     assert len(colors) == 4
+
+
+def test_umap_independent_legend_names_every_class(sample_data):
+    # Arrange
+    data, labels = sample_data
+    # Act
+    fig, legend_figs, _ = umap(data=[data], labels=[labels], use_independent_legend=True)
+    names = {t.get_text() for t in legend_figs[0].legends[0].get_texts()}
+    plt.close("all")
+    # Assert
+    assert names == {str(label) for label in labels}
+
+
+def test_umap_superimposed_legend_names_a_shared_class_once():
+    # Arrange
+    rng = np.random.default_rng(42)
+    data = [rng.normal(size=(40, 10)), rng.normal(size=(40, 10))]
+    labels = [np.repeat(["A", "B"], 20), np.repeat(["B", "C"], 20)]
+    # Act
+    fig, _, _ = umap(data=data, labels=labels, add_super_imposed=True)
+    panel = (fig.fig if hasattr(fig, "fig") else fig).get_axes()[0]
+    names = [text.get_text() for text in panel.get_legend().get_texts()]
+    plt.close("all")
+    # Assert
+    assert names == ["A", "B", "C"]
