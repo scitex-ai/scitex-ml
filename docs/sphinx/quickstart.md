@@ -9,7 +9,7 @@ X, y = load_iris(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, random_state=0, stratify=y)
 
 # Classifier — thin factory over scikit-learn estimators.
-clf = scitex_ml.Classifier("LogisticRegression")
+clf = scitex_ml.Classifier()("LogisticRegression")
 clf.fit(X_tr, y_tr)
 print(f"test accuracy: {clf.score(X_te, y_te):.3f}")
 

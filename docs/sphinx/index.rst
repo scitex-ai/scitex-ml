@@ -9,7 +9,7 @@ loss / metrics / optim, clustering, sampling, and sklearn integration.
 
    import scitex_ml
 
-   clf = scitex_ml.Classifier("LogisticRegression")
+   clf = scitex_ml.Classifier()("LogisticRegression")
    clf.fit(X_tr, y_tr)
    reporter = scitex_ml.ClassificationReporter("./results")
    reporter.calc_metrics(y_te, clf.predict(X_te), clf.predict_proba(X_te))

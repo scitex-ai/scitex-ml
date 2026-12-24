@@ -26,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TimeSeriesCalendarSplit` reads times as text correctly: a time zone or AM/PM after a fraction
   of a second was dropped without a word ("01:15:00.5 PM" became 01:15), and a time zone
   without a fraction was refused (#47).
+- `stx_conf_mat()` draws again; it called a function that figrecipe does not have. A class that
+  is missing in the data, or an order of `labels` that is not the sorted one, would have put counts
+  into the wrong cells; that is corrected too. `labels` may be the names of the classes 0, 1, ...
+- `plot_roc_curve()` and `plot_pre_rec_curve()` work without the `scitex` package, so the ROC and
+  precision-recall figures of each fold are back in the report.
+- `LearningCurveLogger.print()` works when arrays are logged, as in its example.
+- The first example of the README runs.
 - `umap(add_super_imposed=True)` works without `hues_colors`, and a class has the same color in
   every panel. `hues_colors` takes color names too.
 - `pca()` and `umap()` give the separate legend figures with `use_independent_legend=True`.
