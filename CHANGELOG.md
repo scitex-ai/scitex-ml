@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-25
+
 ### Fixed
 
 - A class that does not occur in a fold no longer moves the names of the other classes. Before,
@@ -18,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the given order. `calc_conf_mat()` now keeps the given order.
 - `calc_pre_rec_auc()` gives the right PR AUC for integer labels that do not start at 0. Before,
   a perfect classifier with the labels 1 and 2 had 0.5, without an error.
+- A class called `None`, `NA` or `null` in a prediction table is counted as a class. This needs
+  `scitex-io` 0.12.0 or later, which no longer reads these words as empty cells. Before, the table
+  was refused.
 - `calc_clf_report()` lists a class that does not occur, with support 0. Before, it returned no
   report.
 
