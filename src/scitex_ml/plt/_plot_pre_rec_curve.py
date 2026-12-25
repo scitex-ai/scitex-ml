@@ -66,8 +66,6 @@ def plot_pre_rec_curve(true_class, pred_proba, labels, ax=None, spath=None):
     metrics : dict
         Precision-recall metrics
     """
-    import scitex as stx
-
     # Use label_binarize to be multi-label like settings
     n_classes = len(labels)
 

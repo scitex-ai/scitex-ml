@@ -25,12 +25,14 @@ def _sum_penalties(model, penalty):
     return total
 
 
-def l1(model, lambda_l1=0.01):
-    return _sum_penalties(model, lambda parameter: parameter.abs().sum())
+def l1(model, lambda_l1=1.0):
+    """Sum of the absolute parameter values, times ``lambda_l1``."""
+    return lambda_l1 * _sum_penalties(model, lambda parameter: parameter.abs().sum())
 
 
-def l2(model, lambda_l2=0.01):
-    return _sum_penalties(model, torch.norm)
+def l2(model, lambda_l2=1.0):
+    """Sum of the L2 norms (not squared) of the parameters, times ``lambda_l2``."""
+    return lambda_l2 * _sum_penalties(model, torch.norm)
 
 
 def elastic(model, alpha=1.0, l1_ratio=0.5):

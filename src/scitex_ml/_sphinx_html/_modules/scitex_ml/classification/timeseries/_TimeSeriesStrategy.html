@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.timeseries._TimeSeriesStrategy &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.classification.timeseries._TimeSeriesStrategy &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,14 +329,14 @@
   <h1>Source code for scitex_ml.classification.timeseries._TimeSeriesStrategy</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-09-21 20:45:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-09-21 20:45:00 (ywatanabe)"</span>
 <span class="c1"># File: _TimeSeriesStrategy.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Time series cross-validation strategy enumeration.</span>
 
 <span class="sd">Defines available strategies for time series CV.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 
@@ -340,7 +344,7 @@
 <div class="viewcode-block" id="TimeSeriesStrategy">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TimeSeriesStrategy</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Available time series CV strategies.</span>
 
 <span class="sd">    Attributes</span>
@@ -355,19 +359,19 @@
 <span class="sd">        Expanding window where training set grows over time</span>
 <span class="sd">    FIXED : str</span>
 <span class="sd">        Fixed train/test split at specific time point</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
-    <span class="n">STRATIFIED</span> <span class="o">=</span> <span class="s2">&quot;stratified&quot;</span>  <span class="c1"># Single time series with class balance</span>
-    <span class="n">BLOCKING</span> <span class="o">=</span> <span class="s2">&quot;blocking&quot;</span>  <span class="c1"># Multiple time series (e.g., patients)</span>
-    <span class="n">SLIDING</span> <span class="o">=</span> <span class="s2">&quot;sliding&quot;</span>  <span class="c1"># Sliding window approach</span>
-    <span class="n">EXPANDING</span> <span class="o">=</span> <span class="s2">&quot;expanding&quot;</span>  <span class="c1"># Expanding window (train grows)</span>
-    <span class="n">FIXED</span> <span class="o">=</span> <span class="s2">&quot;fixed&quot;</span>  <span class="c1"># Fixed train/test split</span>
+    <span class="n">STRATIFIED</span> <span class="o">=</span> <span class="s2">"stratified"</span>  <span class="c1"># Single time series with class balance</span>
+    <span class="n">BLOCKING</span> <span class="o">=</span> <span class="s2">"blocking"</span>  <span class="c1"># Multiple time series (e.g., patients)</span>
+    <span class="n">SLIDING</span> <span class="o">=</span> <span class="s2">"sliding"</span>  <span class="c1"># Sliding window approach</span>
+    <span class="n">EXPANDING</span> <span class="o">=</span> <span class="s2">"expanding"</span>  <span class="c1"># Expanding window (train grows)</span>
+    <span class="n">FIXED</span> <span class="o">=</span> <span class="s2">"fixed"</span>  <span class="c1"># Fixed train/test split</span>
 
 <div class="viewcode-block" id="TimeSeriesStrategy.from_string">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.from_string">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_string</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;TimeSeriesStrategy&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_string</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TimeSeriesStrategy"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Create strategy from string value.</span>
 
 <span class="sd">        Parameters</span>
@@ -383,36 +387,36 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
-<span class="sd">            If value doesn&#39;t match any strategy</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">            If value doesn't match any strategy</span>
+<span class="sd">        """</span>
         <span class="n">value_lower</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">strategy</span> <span class="ow">in</span> <span class="bp">cls</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">strategy</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="n">value_lower</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">strategy</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Unknown strategy: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">. Valid options are: </span><span class="si">{</span><span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="bp">cls</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Unknown strategy: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">. Valid options are: </span><span class="si">{</span><span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="bp">cls</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="TimeSeriesStrategy.get_description">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesStrategy.get_description">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_description</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Get human-readable description of the strategy.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        str</span>
 <span class="sd">            Description of the strategy</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">descriptions</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">STRATIFIED</span><span class="p">:</span> <span class="s2">&quot;Maintains class balance while respecting time order&quot;</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">BLOCKING</span><span class="p">:</span> <span class="s2">&quot;Handles multiple independent time series&quot;</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">SLIDING</span><span class="p">:</span> <span class="s2">&quot;Uses fixed-size sliding windows through time&quot;</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">EXPANDING</span><span class="p">:</span> <span class="s2">&quot;Training set expands while test moves forward&quot;</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">FIXED</span><span class="p">:</span> <span class="s2">&quot;Single fixed split at specific time point&quot;</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">STRATIFIED</span><span class="p">:</span> <span class="s2">"Maintains class balance while respecting time order"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">BLOCKING</span><span class="p">:</span> <span class="s2">"Handles multiple independent time series"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">SLIDING</span><span class="p">:</span> <span class="s2">"Uses fixed-size sliding windows through time"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">EXPANDING</span><span class="p">:</span> <span class="s2">"Training set expands while test moves forward"</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">FIXED</span><span class="p">:</span> <span class="s2">"Single fixed split at specific time point"</span><span class="p">,</span>
         <span class="p">}</span>
-        <span class="k">return</span> <span class="n">descriptions</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;Unknown strategy&quot;</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">descriptions</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"Unknown strategy"</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

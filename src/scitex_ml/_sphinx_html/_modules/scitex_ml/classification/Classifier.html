@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.Classifier &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.classification.Classifier &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,14 +329,14 @@
   <h1>Source code for scitex_ml.classification.Classifier</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-12-12 06:49:15 (ywatanabe)&quot;</span>
+<span class="c1"># Time-stamp: "2024-12-12 06:49:15 (ywatanabe)"</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/ai/Classifier.py</span>
 
 <span class="n">THIS_FILE</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="s2">&quot;/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/Classifier.py&quot;</span>
+    <span class="s2">"/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/Classifier.py"</span>
 <span class="p">)</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Functionality:</span>
 <span class="sd">    * Provides a unified interface for initializing various scikit-learn classifiers</span>
 <span class="sd">    * Supports optional preprocessing with StandardScaler</span>
@@ -348,7 +352,7 @@
 <span class="sd">Prerequisites:</span>
 <span class="sd">    * scikit-learn</span>
 <span class="sd">    * Optional: CatBoost for CatBoostClassifier</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
@@ -378,15 +382,15 @@
 <div class="viewcode-block" id="Classifier">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.classification.html#scitex_ml.classification.Classifier">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Classifier</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Server for initializing various scikit-learn classifiers with consistent interface.</span>
 
 <span class="sd">    Example</span>
 <span class="sd">    -------</span>
 <span class="sd">    &gt;&gt;&gt; clf_server = Classifier(class_weight={0: 1.0, 1: 2.0}, random_state=42)</span>
-<span class="sd">    &gt;&gt;&gt; clf = clf_server(&quot;SVC&quot;, scaler=_StandardScaler())</span>
+<span class="sd">    &gt;&gt;&gt; clf = clf_server("SVC", scaler=_StandardScaler())</span>
 <span class="sd">    &gt;&gt;&gt; print(clf_server.list)</span>
-<span class="sd">    [&#39;CatBoostClassifier&#39;, &#39;Perceptron&#39;, ...]</span>
+<span class="sd">    ['CatBoostClassifier', 'Perceptron', ...]</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -394,7 +398,7 @@
 <span class="sd">        Class weights for handling imbalanced datasets</span>
 <span class="sd">    random_state : int</span>
 <span class="sd">        Random seed for reproducibility</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="Classifier.__init__">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.classification.html#scitex_ml.classification.Classifier.__init__">[docs]</a>
@@ -407,33 +411,33 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">random_state</span> <span class="o">=</span> <span class="n">random_state</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">clf_candi</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;Perceptron&quot;</span><span class="p">:</span> <span class="n">_Perceptron</span><span class="p">(</span>
-                <span class="n">penalty</span><span class="o">=</span><span class="s2">&quot;l2&quot;</span><span class="p">,</span>
+            <span class="s2">"Perceptron"</span><span class="p">:</span> <span class="n">_Perceptron</span><span class="p">(</span>
+                <span class="n">penalty</span><span class="o">=</span><span class="s2">"l2"</span><span class="p">,</span>
                 <span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span>
                 <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">,</span>
             <span class="p">),</span>
-            <span class="s2">&quot;PassiveAggressiveClassifier&quot;</span><span class="p">:</span> <span class="n">_PassiveAggressiveClassifier</span><span class="p">(</span>
+            <span class="s2">"PassiveAggressiveClassifier"</span><span class="p">:</span> <span class="n">_PassiveAggressiveClassifier</span><span class="p">(</span>
                 <span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span>
             <span class="p">),</span>
-            <span class="s2">&quot;LogisticRegression&quot;</span><span class="p">:</span> <span class="n">_LogisticRegression</span><span class="p">(</span>
+            <span class="s2">"LogisticRegression"</span><span class="p">:</span> <span class="n">_LogisticRegression</span><span class="p">(</span>
                 <span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span>
             <span class="p">),</span>
-            <span class="s2">&quot;SGDClassifier&quot;</span><span class="p">:</span> <span class="n">_SGDClassifier</span><span class="p">(</span>
+            <span class="s2">"SGDClassifier"</span><span class="p">:</span> <span class="n">_SGDClassifier</span><span class="p">(</span>
                 <span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span>
             <span class="p">),</span>
-            <span class="s2">&quot;RidgeClassifier&quot;</span><span class="p">:</span> <span class="n">_RidgeClassifier</span><span class="p">(</span>
+            <span class="s2">"RidgeClassifier"</span><span class="p">:</span> <span class="n">_RidgeClassifier</span><span class="p">(</span>
                 <span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span>
             <span class="p">),</span>
-            <span class="s2">&quot;QuadraticDiscriminantAnalysis&quot;</span><span class="p">:</span> <span class="n">_QuadraticDiscriminantAnalysis</span><span class="p">(),</span>
-            <span class="s2">&quot;GaussianProcessClassifier&quot;</span><span class="p">:</span> <span class="n">_GaussianProcessClassifier</span><span class="p">(</span>
+            <span class="s2">"QuadraticDiscriminantAnalysis"</span><span class="p">:</span> <span class="n">_QuadraticDiscriminantAnalysis</span><span class="p">(),</span>
+            <span class="s2">"GaussianProcessClassifier"</span><span class="p">:</span> <span class="n">_GaussianProcessClassifier</span><span class="p">(</span>
                 <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span>
             <span class="p">),</span>
-            <span class="s2">&quot;KNeighborsClassifier&quot;</span><span class="p">:</span> <span class="n">_KNeighborsClassifier</span><span class="p">(),</span>
-            <span class="s2">&quot;AdaBoostClassifier&quot;</span><span class="p">:</span> <span class="n">_AdaBoostClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">),</span>
-            <span class="s2">&quot;LinearSVC&quot;</span><span class="p">:</span> <span class="n">_LinearSVC</span><span class="p">(</span>
+            <span class="s2">"KNeighborsClassifier"</span><span class="p">:</span> <span class="n">_KNeighborsClassifier</span><span class="p">(),</span>
+            <span class="s2">"AdaBoostClassifier"</span><span class="p">:</span> <span class="n">_AdaBoostClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">),</span>
+            <span class="s2">"LinearSVC"</span><span class="p">:</span> <span class="n">_LinearSVC</span><span class="p">(</span>
                 <span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span>
             <span class="p">),</span>
-            <span class="s2">&quot;SVC&quot;</span><span class="p">:</span> <span class="n">_SVC</span><span class="p">(</span><span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">),</span>
+            <span class="s2">"SVC"</span><span class="p">:</span> <span class="n">_SVC</span><span class="p">(</span><span class="n">class_weight</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">),</span>
         <span class="p">}</span></div>
 
 
@@ -442,7 +446,7 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">_BaseEstimator</span><span class="p">,</span> <span class="n">_Pipeline</span><span class="p">]:</span>
         <span class="k">if</span> <span class="n">clf_str</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">clf_candi</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Unknown classifier: </span><span class="si">{</span><span class="n">clf_str</span><span class="si">}</span><span class="s2">. Available options: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">list</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Unknown classifier: </span><span class="si">{</span><span class="n">clf_str</span><span class="si">}</span><span class="s2">. Available options: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">list</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">scaler</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -457,9 +461,9 @@
 
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">clf_server</span> <span class="o">=</span> <span class="n">Classifier</span><span class="p">()</span>
-    <span class="n">clf</span> <span class="o">=</span> <span class="n">clf_server</span><span class="p">(</span><span class="s2">&quot;SVC&quot;</span><span class="p">,</span> <span class="n">scaler</span><span class="o">=</span><span class="n">_StandardScaler</span><span class="p">())</span>
+    <span class="n">clf</span> <span class="o">=</span> <span class="n">clf_server</span><span class="p">(</span><span class="s2">"SVC"</span><span class="p">,</span> <span class="n">scaler</span><span class="o">=</span><span class="n">_StandardScaler</span><span class="p">())</span>
 </pre></div>
 
            </div>

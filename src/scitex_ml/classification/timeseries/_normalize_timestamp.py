@@ -39,6 +39,7 @@ Prerequisites:
 
 """Imports"""
 import argparse
+import re
 from datetime import datetime, timezone
 from typing import Union
 import scitex_logging as slogging
@@ -157,7 +158,8 @@ def to_datetime(timestamp: Union[datetime, str, int, float]) -> datetime:
     Returns
     -------
     datetime
-        Datetime object
+        Datetime object. A time zone in the string ("Z", "+09:00", "UTC") is kept;
+        a string without one gives a datetime without one.
     """
     # Already datetime
     if isinstance(timestamp, datetime):
@@ -169,25 +171,26 @@ def to_datetime(timestamp: Union[datetime, str, int, float]) -> datetime:
 
     # String format
     elif isinstance(timestamp, str):
-        # Handle nanosecond precision by truncating to microseconds
-        if "." in timestamp and len(timestamp.split(".")[-1]) > 6:
-            parts = timestamp.split(".")
-            # Keep only first 6 digits of fractional seconds
-            truncated_microseconds = parts[-1][:6]
-            # Handle cases where there might be additional text after microseconds
-            if not truncated_microseconds.isdigit():
-                # Extract just the digit portion
-                import re
+        # strptime reads at most microseconds: cut the digits after them, and
+        # only them. A time zone or AM/PM behind the fraction has to stay.
+        text = re.sub(r"(\.\d{6})\d+", r"\1", timestamp.strip())
+        text = re.sub(r"\s*(?:UTC|GMT)$", "+00:00", text)
 
-                digits = re.match(r"(\d+)", parts[-1])
-                if digits:
-                    truncated_microseconds = digits.group(1)[:6]
-            timestamp = ".".join(parts[:-1] + [truncated_microseconds])
+        # A zone follows the seconds, so the "-2010" of a date is never taken for one
+        zone = re.compile(
+            r"(:\d{2}(?:\.\d+)?(?:\s*[AP]M)?)\s*(Z|[+-]\d{2}:?\d{2})$", re.IGNORECASE
+        )
+        text, has_zone = zone.subn(r"\1\2", text)
+        has_half = re.search(r"[AP]M\b", text, re.IGNORECASE)
 
         # Try parsing with various formats
         for fmt in ALTERNATIVE_FORMATS:
+            if has_half:
+                fmt = fmt.replace("%H", "%I") + " %p"
+            if has_zone:
+                fmt += "%z"
             try:
-                return datetime.strptime(timestamp, fmt)
+                return datetime.strptime(text, fmt)
             except ValueError:
                 continue
 

@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-25
+
+### Changed
+
+- `l1()` and `l2()` multiply the penalty by `lambda_l1` / `lambda_l2`. Before, the value
+  was ignored. **Training that passes a lambda gives other results now.** The default is
+  1.0 (it said 0.01), so calls without a lambda give the same value as before.
+- `MultiTaskLoss(reduction="sum")` and `"mean"` return one scalar. Before, `reduction` was
+  ignored and always gave the list of losses. Other values raise `ValueError`.
+
+### Fixed
+
+- The cross-validation summary curves no longer stop when no fold stored its AUC. The time series
+  demonstration uses the current splitters. A test checks every import of the package's own names.
+- `CrossValidationExperiment.run()` and `quick_experiment()` work again. They called
+  methods of the reporter that no longer exist and always ended in `AttributeError`. The
+  result has `fold_metrics`, and `CrossValidationExperiment` is offered by `scitex_ml`.
+- `scitex_ml.sampling.undersample(X, y)` can be called. The subpackage had no `__init__.py`.
+- `TimeSeriesCalendarSplit` reads times as text correctly: a time zone or AM/PM after a fraction
+  of a second was dropped without a word ("01:15:00.5 PM" became 01:15), and a time zone
+  without a fraction was refused (#47).
+- `stx_conf_mat()` draws again; it called a function that figrecipe does not have. A class that
+  is missing in the data, or an order of `labels` that is not the sorted one, would have put counts
+  into the wrong cells; that is corrected too. `labels` may be the names of the classes 0, 1, ...
+- `plot_roc_curve()` and `plot_pre_rec_curve()` work without the `scitex` package, so the ROC and
+  precision-recall figures of each fold are back in the report.
+- `LearningCurveLogger.print()` works when arrays are logged, as in its example.
+- The first example of the README runs.
+- `umap(add_super_imposed=True)` works without `hues_colors`, and a class has the same color in
+  every panel. `hues_colors` takes color names too.
+- `pca()` and `umap()` give the separate legend figures with `use_independent_legend=True`.
+  Before, this stopped with an error or gave an empty list.
+- `scitex-ml --json <command>` gives JSON, as its help says.
+- The skill pages agree with the code (22 places), and list the plotting functions.
+- The release job runs on every runner. Before, it stopped on all runners outside the
+  university cluster, because it made its scratch folder under `/data/gpfs`. It now
+  uses the folder of the job and checks the image against its known digest.
+
+### Internal
+
+- The documentation in the package is built from this version, without the build cache (`.doctrees`).
 - Configure subprocess coverage declaratively via coverage `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
 
 ## [0.2.0] — 2026-05-27

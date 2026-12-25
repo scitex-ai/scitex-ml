@@ -75,6 +75,7 @@ _HEAVY_SUBMODULES: dict[str, str] = {
 _LIGHT_ATTRS: dict[str, str] = {
     "ClassificationReporter": ".classification",
     "Classifier": ".classification",
+    "CrossValidationExperiment": ".classification",
 }
 # Public attribute -> (heavy submodule path, attribute name).
 _HEAVY_ATTRS: dict[str, tuple[str, str]] = {
@@ -122,6 +123,7 @@ __all__ = [
     "__version__",
     "ClassificationReporter",
     "Classifier",
+    "CrossValidationExperiment",
     "EarlyStopping",
     "LearningCurveLogger",
     "MultiTaskLoss",

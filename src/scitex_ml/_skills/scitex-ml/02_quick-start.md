@@ -37,7 +37,7 @@ for fold, (tr, te) in enumerate(cv.split(X, y)):
         fold=fold,
     )
 
-reporter.save_summary()       # ./results/binary/summary.json + CV figures
+path = reporter.save_summary()  # ./results/binary/cv_summary/summary.json + CV figures
 ```
 
 ## EarlyStopping for PyTorch training loops

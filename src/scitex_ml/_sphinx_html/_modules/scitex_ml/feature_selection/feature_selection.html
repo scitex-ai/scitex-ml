@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.feature_selection.feature_selection &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.feature_selection.feature_selection &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,11 +329,11 @@
   <h1>Source code for scitex_ml.feature_selection.feature_selection</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-10-03 04:30:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-03 04:30:00 (ywatanabe)"</span>
 <span class="c1"># File: feature_selection.py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Feature selection utilities for classification tasks.</span>
 
 <span class="sd">This module provides comprehensive feature selection and importance analysis:</span>
@@ -339,7 +343,7 @@
 <span class="sd">- Recursive feature elimination (RFE)</span>
 <span class="sd">- Cross-fold feature consistency analysis</span>
 <span class="sd">- Feature importance aggregation and visualization</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -356,50 +360,50 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">extract_feature_importance</span><span class="p">(</span>
     <span class="n">model</span><span class="p">,</span>
     <span class="n">feature_names</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract feature importance from trained model.</span>
+<span class="w">    </span><span class="sd">"""Extract feature importance from trained model.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        model: Trained classifier</span>
 <span class="sd">        feature_names: List of feature names</span>
 <span class="sd">        method: Method to extract importance:</span>
-<span class="sd">            - &quot;auto&quot;: Automatically detect best method</span>
-<span class="sd">            - &quot;tree&quot;: Use feature_importances_ (tree-based models)</span>
-<span class="sd">            - &quot;coef&quot;: Use coefficients (linear models)</span>
-<span class="sd">            - &quot;permutation&quot;: Use permutation importance (any model)</span>
+<span class="sd">            - "auto": Automatically detect best method</span>
+<span class="sd">            - "tree": Use feature_importances_ (tree-based models)</span>
+<span class="sd">            - "coef": Use coefficients (linear models)</span>
+<span class="sd">            - "permutation": Use permutation importance (any model)</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Dictionary mapping feature names to importance values,</span>
 <span class="sd">        or None if extraction fails</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># Auto-detect method</span>
-        <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">&quot;auto&quot;</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">&quot;feature_importances_&quot;</span><span class="p">):</span>
-                <span class="n">method</span> <span class="o">=</span> <span class="s2">&quot;tree&quot;</span>
-            <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">&quot;coef_&quot;</span><span class="p">):</span>
-                <span class="n">method</span> <span class="o">=</span> <span class="s2">&quot;coef&quot;</span>
+        <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_importances_"</span><span class="p">):</span>
+                <span class="n">method</span> <span class="o">=</span> <span class="s2">"tree"</span>
+            <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"coef_"</span><span class="p">):</span>
+                <span class="n">method</span> <span class="o">=</span> <span class="s2">"coef"</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not support &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;feature importance extraction&quot;</span>
+                    <span class="sa">f</span><span class="s2">"Model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not support "</span>
+                    <span class="sa">f</span><span class="s2">"feature importance extraction"</span>
                 <span class="p">)</span>
                 <span class="k">return</span> <span class="kc">None</span>
 
         <span class="c1"># Extract importance</span>
-        <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">&quot;tree&quot;</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">&quot;feature_importances_&quot;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"tree"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"feature_importances_"</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not have &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;feature_importances_ attribute&quot;</span>
+                    <span class="sa">f</span><span class="s2">"Model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not have "</span>
+                    <span class="sa">f</span><span class="s2">"feature_importances_ attribute"</span>
                 <span class="p">)</span>
             <span class="n">importances</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">feature_importances_</span>
 
-        <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">&quot;coef&quot;</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">&quot;coef_&quot;</span><span class="p">):</span>
+        <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"coef"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"coef_"</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not have coef_ attribute&quot;</span>
+                    <span class="sa">f</span><span class="s2">"Model </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not have coef_ attribute"</span>
                 <span class="p">)</span>
             <span class="c1"># Use absolute values for multi-class or single coefficient vector</span>
             <span class="n">coef</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">coef_</span>
@@ -409,14 +413,14 @@
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">importances</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">coef</span><span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">&quot;permutation&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"permutation"</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-                <span class="s2">&quot;Permutation importance requires validation data. &quot;</span>
-                <span class="s2">&quot;Use extract_permutation_importance() instead.&quot;</span>
+                <span class="s2">"Permutation importance requires validation data. "</span>
+                <span class="s2">"Use extract_permutation_importance() instead."</span>
             <span class="p">)</span>
 
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unknown method: </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown method: </span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># Normalize to sum to 1</span>
         <span class="n">importances</span> <span class="o">=</span> <span class="n">importances</span> <span class="o">/</span> <span class="n">importances</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
@@ -430,7 +434,7 @@
         <span class="k">return</span> <span class="n">importance_dict</span>
 
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed to extract feature importance: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to extract feature importance: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">None</span></div>
 
 
@@ -443,10 +447,10 @@
     <span class="n">X_val</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">feature_names</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
     <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
-    <span class="n">score_func</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;f_classif&quot;</span><span class="p">,</span>
-    <span class="n">impute_strategy</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;median&quot;</span><span class="p">,</span>
+    <span class="n">score_func</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"f_classif"</span><span class="p">,</span>
+    <span class="n">impute_strategy</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"median"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">object</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Select top k features using univariate statistical tests.</span>
+<span class="w">    </span><span class="sd">"""Select top k features using univariate statistical tests.</span>
 
 <span class="sd">    This prevents data leakage by:</span>
 <span class="sd">    1. Fitting the selector only on training data</span>
@@ -459,11 +463,11 @@
 <span class="sd">        feature_names: List of feature names</span>
 <span class="sd">        k: Number of features to select</span>
 <span class="sd">        score_func: Scoring function:</span>
-<span class="sd">            - &quot;f_classif&quot;: ANOVA F-test (default)</span>
-<span class="sd">            - &quot;chi2&quot;: Chi-squared test (requires non-negative features)</span>
-<span class="sd">            - &quot;mutual_info&quot;: Mutual information</span>
+<span class="sd">            - "f_classif": ANOVA F-test (default)</span>
+<span class="sd">            - "chi2": Chi-squared test (requires non-negative features)</span>
+<span class="sd">            - "mutual_info": Mutual information</span>
 <span class="sd">        impute_strategy: Strategy for imputing missing values:</span>
-<span class="sd">            - &quot;median&quot; (default), &quot;mean&quot;, &quot;most_frequent&quot;, &quot;constant&quot;</span>
+<span class="sd">            - "median" (default), "mean", "most_frequent", "constant"</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        X_train_selected: Selected training features</span>
@@ -471,18 +475,18 @@
 <span class="sd">        feature_indices: Indices of selected features</span>
 <span class="sd">        selected_names: Names of selected features</span>
 <span class="sd">        imputer: Fitted imputer for test data</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="c1"># Map string to function</span>
     <span class="n">score_func_map</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;f_classif&quot;</span><span class="p">:</span> <span class="n">f_classif</span><span class="p">,</span>
-        <span class="s2">&quot;chi2&quot;</span><span class="p">:</span> <span class="n">chi2</span><span class="p">,</span>
-        <span class="s2">&quot;mutual_info&quot;</span><span class="p">:</span> <span class="n">mutual_info_classif</span><span class="p">,</span>
+        <span class="s2">"f_classif"</span><span class="p">:</span> <span class="n">f_classif</span><span class="p">,</span>
+        <span class="s2">"chi2"</span><span class="p">:</span> <span class="n">chi2</span><span class="p">,</span>
+        <span class="s2">"mutual_info"</span><span class="p">:</span> <span class="n">mutual_info_classif</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="k">if</span> <span class="n">score_func</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">score_func_map</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Unknown score_func: </span><span class="si">{</span><span class="n">score_func</span><span class="si">}</span><span class="s2">. &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;Choose from </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">score_func_map</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Unknown score_func: </span><span class="si">{</span><span class="n">score_func</span><span class="si">}</span><span class="s2">. "</span>
+            <span class="sa">f</span><span class="s2">"Choose from </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">score_func_map</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
 
     <span class="n">score_func_callable</span> <span class="o">=</span> <span class="n">score_func_map</span><span class="p">[</span><span class="n">score_func</span><span class="p">]</span>
@@ -517,20 +521,20 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">analyze_feature_consistency</span><span class="p">(</span>
     <span class="n">selected_features_per_fold</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Analyze feature selection consistency across CV folds.</span>
+<span class="w">    </span><span class="sd">"""Analyze feature selection consistency across CV folds.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        selected_features_per_fold: List of feature lists, one per fold</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Dictionary containing:</span>
-<span class="sd">        - &quot;feature_frequency&quot;: Dict mapping features to selection count</span>
-<span class="sd">        - &quot;n_folds&quot;: Total number of folds</span>
-<span class="sd">        - &quot;n_unique_features&quot;: Number of unique features selected</span>
-<span class="sd">        - &quot;consistency_score&quot;: Average selection frequency (0-1)</span>
-<span class="sd">        - &quot;stable_features&quot;: Features selected in all folds</span>
-<span class="sd">        - &quot;unstable_features&quot;: Features selected in only one fold</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">        - "feature_frequency": Dict mapping features to selection count</span>
+<span class="sd">        - "n_folds": Total number of folds</span>
+<span class="sd">        - "n_unique_features": Number of unique features selected</span>
+<span class="sd">        - "consistency_score": Average selection frequency (0-1)</span>
+<span class="sd">        - "stable_features": Features selected in all folds</span>
+<span class="sd">        - "unstable_features": Features selected in only one fold</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">selected_features_per_fold</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{}</span>
 
@@ -563,12 +567,12 @@
     <span class="p">)</span>
 
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">&quot;feature_frequency&quot;</span><span class="p">:</span> <span class="n">feature_frequency</span><span class="p">,</span>
-        <span class="s2">&quot;n_folds&quot;</span><span class="p">:</span> <span class="n">n_folds</span><span class="p">,</span>
-        <span class="s2">&quot;n_unique_features&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_features</span><span class="p">),</span>
-        <span class="s2">&quot;consistency_score&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">consistency_score</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-        <span class="s2">&quot;stable_features&quot;</span><span class="p">:</span> <span class="n">stable_features</span><span class="p">,</span>
-        <span class="s2">&quot;unstable_features&quot;</span><span class="p">:</span> <span class="n">unstable_features</span><span class="p">,</span>
+        <span class="s2">"feature_frequency"</span><span class="p">:</span> <span class="n">feature_frequency</span><span class="p">,</span>
+        <span class="s2">"n_folds"</span><span class="p">:</span> <span class="n">n_folds</span><span class="p">,</span>
+        <span class="s2">"n_unique_features"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">all_features</span><span class="p">),</span>
+        <span class="s2">"consistency_score"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">consistency_score</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"stable_features"</span><span class="p">:</span> <span class="n">stable_features</span><span class="p">,</span>
+        <span class="s2">"unstable_features"</span><span class="p">:</span> <span class="n">unstable_features</span><span class="p">,</span>
     <span class="p">}</span></div>
 
 
@@ -577,25 +581,25 @@
 <a class="viewcode-back" href="../../../_generated/scitex_ml.feature_selection.html#scitex_ml.feature_selection.aggregate_feature_importances">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_feature_importances</span><span class="p">(</span>
     <span class="n">importances_per_fold</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span>
-    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;mean&quot;</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"mean"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Aggregate feature importances across CV folds.</span>
+<span class="w">    </span><span class="sd">"""Aggregate feature importances across CV folds.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        importances_per_fold: List of importance dicts, one per fold</span>
 <span class="sd">        method: Aggregation method:</span>
-<span class="sd">            - &quot;mean&quot;: Average importance across folds</span>
-<span class="sd">            - &quot;median&quot;: Median importance across folds</span>
-<span class="sd">            - &quot;max&quot;: Maximum importance across folds</span>
+<span class="sd">            - "mean": Average importance across folds</span>
+<span class="sd">            - "median": Median importance across folds</span>
+<span class="sd">            - "max": Maximum importance across folds</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Dictionary containing:</span>
-<span class="sd">        - &quot;mean&quot;: Mean importance per feature</span>
-<span class="sd">        - &quot;std&quot;: Standard deviation per feature</span>
-<span class="sd">        - &quot;min&quot;: Minimum importance per feature</span>
-<span class="sd">        - &quot;max&quot;: Maximum importance per feature</span>
-<span class="sd">        - &quot;cv&quot;: Coefficient of variation (std/mean) per feature</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">        - "mean": Mean importance per feature</span>
+<span class="sd">        - "std": Standard deviation per feature</span>
+<span class="sd">        - "min": Minimum importance per feature</span>
+<span class="sd">        - "max": Maximum importance per feature</span>
+<span class="sd">        - "cv": Coefficient of variation (std/mean) per feature</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">importances_per_fold</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{}</span>
 
@@ -619,17 +623,17 @@
     <span class="n">max_importance</span> <span class="o">=</span> <span class="n">importance_matrix</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
     <span class="c1"># Coefficient of variation (handle division by zero)</span>
-    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">&quot;ignore&quot;</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
         <span class="n">cv_importance</span> <span class="o">=</span> <span class="n">std_importance</span> <span class="o">/</span> <span class="n">mean_importance</span>
         <span class="n">cv_importance</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">cv_importance</span><span class="p">)]</span> <span class="o">=</span> <span class="mf">0.0</span>
 
     <span class="c1"># Create result dictionary</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;mean&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">mean_importance</span><span class="p">)),</span>
-        <span class="s2">&quot;std&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">std_importance</span><span class="p">)),</span>
-        <span class="s2">&quot;min&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">min_importance</span><span class="p">)),</span>
-        <span class="s2">&quot;max&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">max_importance</span><span class="p">)),</span>
-        <span class="s2">&quot;cv&quot;</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">cv_importance</span><span class="p">)),</span>
+        <span class="s2">"mean"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">mean_importance</span><span class="p">)),</span>
+        <span class="s2">"std"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">std_importance</span><span class="p">)),</span>
+        <span class="s2">"min"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">min_importance</span><span class="p">)),</span>
+        <span class="s2">"max"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">max_importance</span><span class="p">)),</span>
+        <span class="s2">"cv"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">feature_list</span><span class="p">,</span> <span class="n">cv_importance</span><span class="p">)),</span>
     <span class="p">}</span>
 
     <span class="c1"># Sort each by mean importance</span>
@@ -637,7 +641,7 @@
         <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
             <span class="nb">sorted</span><span class="p">(</span>
                 <span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span>
-                <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">][</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
+                <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">][</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span>
                 <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="p">)</span>
@@ -651,7 +655,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">create_feature_importance_dataframe</span><span class="p">(</span>
     <span class="n">aggregated_importances</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a formatted DataFrame from aggregated feature importances.</span>
+<span class="w">    </span><span class="sd">"""Create a formatted DataFrame from aggregated feature importances.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        aggregated_importances: Output from aggregate_feature_importances()</span>
@@ -659,36 +663,36 @@
 <span class="sd">    Returns:</span>
 <span class="sd">        DataFrame with columns: feature, mean, std, min, max, cv</span>
 <span class="sd">        Sorted by mean importance (descending)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">aggregated_importances</span> <span class="ow">or</span> <span class="s2">&quot;mean&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">aggregated_importances</span><span class="p">:</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">aggregated_importances</span> <span class="ow">or</span> <span class="s2">"mean"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">aggregated_importances</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
 
-    <span class="n">features</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+    <span class="n">features</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">]</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 
     <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">{</span>
-            <span class="s2">&quot;feature&quot;</span><span class="p">:</span> <span class="n">features</span><span class="p">,</span>
-            <span class="s2">&quot;mean&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
-            <span class="s2">&quot;std&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">&quot;std&quot;</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
-            <span class="s2">&quot;min&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">&quot;min&quot;</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
-            <span class="s2">&quot;max&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">&quot;max&quot;</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
-            <span class="s2">&quot;cv&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">&quot;cv&quot;</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
+            <span class="s2">"feature"</span><span class="p">:</span> <span class="n">features</span><span class="p">,</span>
+            <span class="s2">"mean"</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
+            <span class="s2">"std"</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">"std"</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
+            <span class="s2">"min"</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">"min"</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
+            <span class="s2">"max"</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">"max"</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
+            <span class="s2">"cv"</span><span class="p">:</span> <span class="p">[</span><span class="n">aggregated_importances</span><span class="p">[</span><span class="s2">"cv"</span><span class="p">][</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">features</span><span class="p">],</span>
         <span class="p">}</span>
     <span class="p">)</span>
 
     <span class="c1"># Sort by mean importance</span>
-    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">df</span></div>
 
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;extract_feature_importance&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;select_features_univariate&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;analyze_feature_consistency&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;aggregate_feature_importances&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;create_feature_importance_dataframe&quot;</span><span class="p">,</span>
+    <span class="s2">"extract_feature_importance"</span><span class="p">,</span>
+    <span class="s2">"select_features_univariate"</span><span class="p">,</span>
+    <span class="s2">"analyze_feature_consistency"</span><span class="p">,</span>
+    <span class="s2">"aggregate_feature_importances"</span><span class="p">,</span>
+    <span class="s2">"create_feature_importance_dataframe"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1"># EOF</span>

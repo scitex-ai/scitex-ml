@@ -53,7 +53,7 @@ class CVSummaryMixin:
             roc_mean = np.mean(roc_values)
             roc_std = np.std(roc_values)
         else:
-            from ..reporter_utils.metrics import calc_roc_auc
+            from scitex_ml.metrics import calc_roc_auc
 
             overall_roc = calc_roc_auc(all_y_true, all_y_proba)
             roc_mean = overall_roc["value"]
@@ -63,7 +63,7 @@ class CVSummaryMixin:
             pr_mean = np.mean(pr_values)
             pr_std = np.std(pr_values)
         else:
-            from ..reporter_utils.metrics import calc_pre_rec_auc
+            from scitex_ml.metrics import calc_pre_rec_auc
 
             overall_pr = calc_pre_rec_auc(all_y_true, all_y_proba)
             pr_mean = overall_pr["value"]
