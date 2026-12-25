@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.training._EarlyStopping &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.training._EarlyStopping &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -324,25 +328,28 @@
              
   <h1>Source code for scitex_ml.training._EarlyStopping</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Time-stamp: &quot;2024-09-07 01:09:38 (ywatanabe)&quot;</span>
+<span class="c1"># Time-stamp: "2024-09-07 01:09:38 (ywatanabe)"</span>
 
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">slogging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="EarlyStopping">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EarlyStopping</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Early stops the training if the validation score doesn&#39;t improve after a given patience period.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Early stops the training if the validation score doesn't improve after a given patience period.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="EarlyStopping.__init__">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping.__init__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">&quot;minimize&quot;</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"minimize"</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Args:</span>
 <span class="sd">            patience (int): How long to wait after last time validation score improved.</span>
 <span class="sd">                            Default: 7</span>
@@ -350,7 +357,7 @@
 <span class="sd">                            Default: False</span>
 <span class="sd">            delta (float): Minimum change in the monitored quantity to qualify as an improvement.</span>
 <span class="sd">                            Default: 0</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">=</span> <span class="n">patience</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">verbose</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">=</span> <span class="n">direction</span>
@@ -359,7 +366,7 @@
 
         <span class="c1"># default</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">&quot;minimize&quot;</span> <span class="k">else</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">direction</span> <span class="o">==</span> <span class="s2">"minimize"</span> <span class="k">else</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">best_i_global</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">models_spaths_dict</span> <span class="o">=</span> <span class="p">{}</span></div>
 
@@ -369,7 +376,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">is_best</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val_score</span><span class="p">):</span>
         <span class="n">is_smaller</span> <span class="o">=</span> <span class="n">val_score</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">-</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">delta</span><span class="p">)</span>
         <span class="n">is_larger</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">val_score</span>
-        <span class="k">return</span> <span class="n">is_smaller</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">==</span> <span class="s2">&quot;minimize&quot;</span> <span class="k">else</span> <span class="n">is_larger</span></div>
+        <span class="k">return</span> <span class="n">is_smaller</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">direction</span> <span class="o">==</span> <span class="s2">"minimize"</span> <span class="k">else</span> <span class="n">is_larger</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_score</span><span class="p">,</span> <span class="n">models_spaths_dict</span><span class="p">,</span> <span class="n">i_global</span><span class="p">):</span>
@@ -387,26 +394,26 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">counter</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">EarlyStopping counter: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="si">}</span><span class="s2"> out of </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">EarlyStopping counter: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">counter</span><span class="si">}</span><span class="s2"> out of </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
                 <span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">counter</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="p">:</span>
                 <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
                     <span class="c1"># Inline replacement for scitex.gen.print_block to avoid</span>
                     <span class="c1"># an umbrella dependency. Keeps the visual cue.</span>
-                    <span class="n">msg</span> <span class="o">=</span> <span class="s2">&quot;Early-stopped.&quot;</span>
-                    <span class="n">bar</span> <span class="o">=</span> <span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="o">+</span> <span class="mi">4</span><span class="p">)</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="se">\n</span><span class="s2">  </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Early-stopped."</span>
+                    <span class="n">bar</span> <span class="o">=</span> <span class="s2">"="</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="o">+</span> <span class="mi">4</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="se">\n</span><span class="s2">  </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">bar</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">return</span> <span class="kc">True</span>
 
 <div class="viewcode-block" id="EarlyStopping.save">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping.save">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">current_score</span><span class="p">,</span> <span class="n">models_spaths_dict</span><span class="p">,</span> <span class="n">i_global</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Saves model when validation score decrease.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Saves model when validation score decrease."""</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Update the best score: (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">best_score</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> --&gt; </span><span class="si">{</span><span class="n">current_score</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Update the best score: (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">best_score</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> --&gt; </span><span class="si">{</span><span class="n">current_score</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">)"</span>
             <span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="n">current_score</span>
@@ -420,17 +427,17 @@
 
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">pass</span>
-    <span class="c1"># # starts the current fold&#39;s loop</span>
+    <span class="c1"># # starts the current fold's loop</span>
     <span class="c1"># i_global = 0</span>
     <span class="c1"># lc_logger = scitex_ml.LearningCurveLogger()</span>
     <span class="c1"># early_stopping = utils.EarlyStopping(patience=50, verbose=True)</span>
-    <span class="c1"># for i_epoch, epoch in enumerate(tqdm(range(merged_conf[&quot;MAX_EPOCHS&quot;]))):</span>
+    <span class="c1"># for i_epoch, epoch in enumerate(tqdm(range(merged_conf["MAX_EPOCHS"]))):</span>
 
     <span class="c1">#     dlf.fill(i_fold, reset_fill_counter=False)</span>
 
-    <span class="c1">#     step_str = &quot;Validation&quot;</span>
+    <span class="c1">#     step_str = "Validation"</span>
     <span class="c1">#     for i_batch, batch in enumerate(dlf.dl_val):</span>
     <span class="c1">#         _, loss_diag_val = utils.base_step(</span>
     <span class="c1">#             step_str,</span>
@@ -448,7 +455,7 @@
     <span class="c1">#         )</span>
     <span class="c1">#     lc_logger.print(step_str)</span>
 
-    <span class="c1">#     step_str = &quot;Training&quot;</span>
+    <span class="c1">#     step_str = "Training"</span>
     <span class="c1">#     for i_batch, batch in enumerate(dlf.dl_tra):</span>
     <span class="c1">#         optimizer.zero_grad()</span>
     <span class="c1">#         loss, _ = utils.base_step(</span>
@@ -470,22 +477,22 @@
     <span class="c1">#         i_global += 1</span>
     <span class="c1">#     lc_logger.print(step_str)</span>
 
-    <span class="c1">#     bACC_val = np.array(lc_logger.logged_dict[&quot;Validation&quot;][&quot;bACC_diag_plot&quot;])[</span>
-    <span class="c1">#         np.array(lc_logger.logged_dict[&quot;Validation&quot;][&quot;i_epoch&quot;]) == i_epoch</span>
+    <span class="c1">#     bACC_val = np.array(lc_logger.logged_dict["Validation"]["bACC_diag_plot"])[</span>
+    <span class="c1">#         np.array(lc_logger.logged_dict["Validation"]["i_epoch"]) == i_epoch</span>
     <span class="c1">#     ].mean()</span>
 
     <span class="c1">#     model_spath = (</span>
-    <span class="c1">#         merged_conf[&quot;sdir&quot;]</span>
-    <span class="c1">#         + f&quot;checkpoints/model_fold#{i_fold}_epoch#{i_epoch:03d}.pth&quot;</span>
+    <span class="c1">#         merged_conf["sdir"]</span>
+    <span class="c1">#         + f"checkpoints/model_fold#{i_fold}_epoch#{i_epoch:03d}.pth"</span>
     <span class="c1">#     )</span>
-    <span class="c1">#     mtl_spath = model_spath.replace(&quot;model_fold&quot;, &quot;mtl_fold&quot;)</span>
+    <span class="c1">#     mtl_spath = model_spath.replace("model_fold", "mtl_fold")</span>
     <span class="c1">#     models_spaths_dict = {model_spath: model, mtl_spath: mtl}</span>
 
     <span class="c1">#     early_stopping(loss_diag_val, models_spaths_dict, i_epoch, i_global)</span>
     <span class="c1">#     # early_stopping(-bACC_val, models_spaths_dict, i_epoch, i_global)</span>
 
     <span class="c1">#     if early_stopping.early_stop:</span>
-    <span class="c1">#         print(&quot;Early stopping&quot;)</span>
+    <span class="c1">#         print("Early stopping")</span>
     <span class="c1">#         break</span>
 </pre></div>
 

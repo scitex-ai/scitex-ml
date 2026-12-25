@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.metrics._calc_seizure_prediction_metrics &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.metrics._calc_seizure_prediction_metrics &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,10 +329,10 @@
   <h1>Source code for scitex_ml.metrics._calc_seizure_prediction_metrics</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-10-03 01:56:15 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-03 01:56:15 (ywatanabe)"</span>
 <span class="c1"># File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/metrics/_calc_seizure_prediction_metrics.py</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-<span class="sd">&quot;&quot;&quot;Calculate clinical seizure prediction metrics.</span>
+<span class="sd">"""Calculate clinical seizure prediction metrics.</span>
 
 <span class="sd">This module provides both window-based and event-based seizure prediction metrics</span>
 <span class="sd">following FDA/clinical guidelines.</span>
@@ -346,7 +350,7 @@
 <span class="sd">  - Sensitivity ≥ 90%</span>
 <span class="sd">  - FP/h ≤ 0.2</span>
 <span class="sd">  - Time in warning ≤ 20%</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
@@ -363,7 +367,7 @@
     <span class="n">metadata</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">window_duration_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate clinical seizure prediction metrics (window-based).</span>
+<span class="w">    </span><span class="sd">"""Calculate clinical seizure prediction metrics (window-based).</span>
 
 <span class="sd">    This function calculates window-based sensitivity, meaning it measures</span>
 <span class="sd">    the percentage of seizure time windows that were correctly identified.</span>
@@ -373,11 +377,11 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    y_true : np.ndarray</span>
-<span class="sd">        True labels (string: &#39;seizure&#39; or &#39;interictal_control&#39;)</span>
+<span class="sd">        True labels (string: 'seizure' or 'interictal_control')</span>
 <span class="sd">    y_pred : np.ndarray</span>
-<span class="sd">        Predicted labels (string: &#39;seizure&#39; or &#39;interictal_control&#39;)</span>
+<span class="sd">        Predicted labels (string: 'seizure' or 'interictal_control')</span>
 <span class="sd">    metadata : pd.DataFrame</span>
-<span class="sd">        Metadata with &#39;seizure_type&#39; column indicating seizure/interictal periods</span>
+<span class="sd">        Metadata with 'seizure_type' column indicating seizure/interictal periods</span>
 <span class="sd">    window_duration_min : float, optional</span>
 <span class="sd">        Duration of each time window in minutes (default: 1.0)</span>
 
@@ -414,14 +418,14 @@
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    FDA guidance on seizure prediction devices</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="c1"># Create masks for seizure and interictal periods</span>
-    <span class="n">seizure_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;seizure_type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;seizure&quot;</span>
-    <span class="n">interictal_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;seizure_type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;interictal_control&quot;</span>
+    <span class="n">seizure_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"seizure_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"seizure"</span>
+    <span class="n">interictal_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"seizure_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"interictal_control"</span>
 
     <span class="c1"># Convert string labels to binary for calculations</span>
-    <span class="n">y_true_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_true</span> <span class="o">==</span> <span class="s2">&quot;seizure&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-    <span class="n">y_pred_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_pred</span> <span class="o">==</span> <span class="s2">&quot;seizure&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">y_true_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_true</span> <span class="o">==</span> <span class="s2">"seizure"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">y_pred_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_pred</span> <span class="o">==</span> <span class="s2">"seizure"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
 
     <span class="c1"># True positives (seizure windows correctly identified)</span>
     <span class="n">tp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">y_true_bin</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">y_pred_bin</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">seizure_mask</span><span class="p">)</span>
@@ -453,20 +457,20 @@
 
     <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
         <span class="c1"># Primary prediction metrics</span>
-        <span class="s2">&quot;seizure_sensitivity&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">seizure_sensitivity</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-        <span class="s2">&quot;fp_per_hour&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">fp_per_hour</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-        <span class="s2">&quot;time_in_warning&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">time_in_warning</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"seizure_sensitivity"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">seizure_sensitivity</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"fp_per_hour"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">fp_per_hour</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"time_in_warning"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">time_in_warning</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
         <span class="c1"># Counts (time windows, not events)</span>
-        <span class="s2">&quot;n_seizure_windows&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_seizures</span><span class="p">),</span>
-        <span class="s2">&quot;n_interictal_windows&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_interictal</span><span class="p">),</span>
-        <span class="s2">&quot;n_true_positives&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tp</span><span class="p">),</span>
-        <span class="s2">&quot;n_false_positives&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fp</span><span class="p">),</span>
-        <span class="s2">&quot;n_false_negatives&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fn</span><span class="p">),</span>
-        <span class="s2">&quot;n_true_negatives&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tn</span><span class="p">),</span>
+        <span class="s2">"n_seizure_windows"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_seizures</span><span class="p">),</span>
+        <span class="s2">"n_interictal_windows"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_interictal</span><span class="p">),</span>
+        <span class="s2">"n_true_positives"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tp</span><span class="p">),</span>
+        <span class="s2">"n_false_positives"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fp</span><span class="p">),</span>
+        <span class="s2">"n_false_negatives"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fn</span><span class="p">),</span>
+        <span class="s2">"n_true_negatives"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tn</span><span class="p">),</span>
         <span class="c1"># Clinical targets (FDA/clinical guidelines)</span>
-        <span class="s2">&quot;meets_sensitivity_target&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">seizure_sensitivity</span> <span class="o">&gt;=</span> <span class="mf">90.0</span><span class="p">),</span>
-        <span class="s2">&quot;meets_fp_target&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">fp_per_hour</span> <span class="o">&lt;=</span> <span class="mf">0.2</span><span class="p">),</span>
-        <span class="s2">&quot;meets_tiw_target&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">time_in_warning</span> <span class="o">&lt;=</span> <span class="mf">20.0</span><span class="p">),</span>
+        <span class="s2">"meets_sensitivity_target"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">seizure_sensitivity</span> <span class="o">&gt;=</span> <span class="mf">90.0</span><span class="p">),</span>
+        <span class="s2">"meets_fp_target"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">fp_per_hour</span> <span class="o">&lt;=</span> <span class="mf">0.2</span><span class="p">),</span>
+        <span class="s2">"meets_tiw_target"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">time_in_warning</span> <span class="o">&lt;=</span> <span class="mf">20.0</span><span class="p">),</span>
     <span class="p">}</span>
 
     <span class="k">return</span> <span class="n">metrics</span></div>
@@ -481,7 +485,7 @@
     <span class="n">metadata</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">window_duration_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate clinical seizure prediction metrics (event-based).</span>
+<span class="w">    </span><span class="sd">"""Calculate clinical seizure prediction metrics (event-based).</span>
 
 <span class="sd">    This function calculates event-based sensitivity, meaning it measures</span>
 <span class="sd">    whether each seizure EVENT was detected (at least one alarm raised),</span>
@@ -489,17 +493,17 @@
 
 <span class="sd">    This is clinically more relevant as one timely alarm per seizure event</span>
 <span class="sd">    is sufficient for intervention, matching the clinical requirement:</span>
-<span class="sd">    &quot;Did the system raise an alarm for this seizure?&quot;</span>
+<span class="sd">    "Did the system raise an alarm for this seizure?"</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    y_true : np.ndarray</span>
-<span class="sd">        True labels (string: &#39;seizure&#39; or &#39;interictal_control&#39;)</span>
+<span class="sd">        True labels (string: 'seizure' or 'interictal_control')</span>
 <span class="sd">    y_pred : np.ndarray</span>
-<span class="sd">        Predicted labels (string: &#39;seizure&#39; or &#39;interictal_control&#39;)</span>
+<span class="sd">        Predicted labels (string: 'seizure' or 'interictal_control')</span>
 <span class="sd">    metadata : pd.DataFrame</span>
-<span class="sd">        Metadata with &#39;seizure_type&#39; and &#39;seizure_id&#39; columns.</span>
-<span class="sd">        seizure_id: Unique identifier for each seizure event (e.g., &#39;sz_001&#39;, &#39;sz_002&#39;)</span>
+<span class="sd">        Metadata with 'seizure_type' and 'seizure_id' columns.</span>
+<span class="sd">        seizure_id: Unique identifier for each seizure event (e.g., 'sz_001', 'sz_002')</span>
 <span class="sd">                   Should be NaN or empty for interictal periods</span>
 <span class="sd">    window_duration_min : float, optional</span>
 <span class="sd">        Duration of each time window in minutes (default: 1.0)</span>
@@ -523,7 +527,7 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    - Requires &#39;seizure_id&#39; column in metadata to group windows by event</span>
+<span class="sd">    - Requires 'seizure_id' column in metadata to group windows by event</span>
 <span class="sd">    - False positives are calculated only during interictal periods</span>
 <span class="sd">    - Event detection requires at least one window predicted as seizure</span>
 <span class="sd">    - Clinical targets based on FDA guidance for seizure prediction devices</span>
@@ -533,35 +537,35 @@
 <span class="sd">    -------</span>
 <span class="sd">    &gt;&gt;&gt; # 1 seizure spanning 20 windows, detect just 1 window</span>
 <span class="sd">    &gt;&gt;&gt; # Event-based sensitivity: 1/1 = 100% (event was detected!)</span>
-<span class="sd">    &gt;&gt;&gt; # This measures &quot;did we catch the seizure at all?&quot;</span>
+<span class="sd">    &gt;&gt;&gt; # This measures "did we catch the seizure at all?"</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    FDA guidance on seizure prediction devices</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="c1"># Validate required column</span>
-    <span class="k">if</span> <span class="s2">&quot;seizure_id&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">metadata</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="k">if</span> <span class="s2">"seizure_id"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">metadata</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">&quot;metadata must contain &#39;seizure_id&#39; column for event-based metrics. &quot;</span>
-            <span class="s2">&quot;Use calc_seizure_window_prediction_metrics for window-based metrics.&quot;</span>
+            <span class="s2">"metadata must contain 'seizure_id' column for event-based metrics. "</span>
+            <span class="s2">"Use calc_seizure_window_prediction_metrics for window-based metrics."</span>
         <span class="p">)</span>
 
     <span class="c1"># Create masks</span>
-    <span class="n">seizure_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;seizure_type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;seizure&quot;</span>
-    <span class="n">interictal_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;seizure_type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;interictal_control&quot;</span>
+    <span class="n">seizure_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"seizure_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"seizure"</span>
+    <span class="n">interictal_mask</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"seizure_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"interictal_control"</span>
 
     <span class="c1"># Convert string labels to binary</span>
-    <span class="n">y_true_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_true</span> <span class="o">==</span> <span class="s2">&quot;seizure&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-    <span class="n">y_pred_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_pred</span> <span class="o">==</span> <span class="s2">&quot;seizure&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">y_true_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_true</span> <span class="o">==</span> <span class="s2">"seizure"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">y_pred_bin</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_pred</span> <span class="o">==</span> <span class="s2">"seizure"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
 
     <span class="c1"># Event-based sensitivity calculation</span>
     <span class="c1"># Group by seizure_id and check if any window in that event was predicted</span>
-    <span class="n">seizure_events</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="n">seizure_mask</span><span class="p">][</span><span class="s2">&quot;seizure_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
+    <span class="n">seizure_events</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="n">seizure_mask</span><span class="p">][</span><span class="s2">"seizure_id"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
     <span class="n">n_seizure_events</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">seizure_events</span><span class="p">)</span>
 
     <span class="n">detected_events</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">event_id</span> <span class="ow">in</span> <span class="n">seizure_events</span><span class="p">:</span>
-        <span class="n">event_mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">metadata</span><span class="p">[</span><span class="s2">&quot;seizure_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">event_id</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+        <span class="n">event_mask</span> <span class="o">=</span> <span class="p">(</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"seizure_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">event_id</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
         <span class="c1"># Check if at least one window in this event was predicted as seizure</span>
         <span class="n">event_predictions</span> <span class="o">=</span> <span class="n">y_pred_bin</span><span class="p">[</span><span class="n">event_mask</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">event_predictions</span> <span class="o">==</span> <span class="mi">1</span><span class="p">):</span>
@@ -594,20 +598,20 @@
 
     <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
         <span class="c1"># Primary prediction metrics</span>
-        <span class="s2">&quot;seizure_sensitivity&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">seizure_sensitivity</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-        <span class="s2">&quot;fp_per_hour&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">fp_per_hour</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-        <span class="s2">&quot;time_in_warning&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">time_in_warning</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"seizure_sensitivity"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">seizure_sensitivity</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"fp_per_hour"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">fp_per_hour</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+        <span class="s2">"time_in_warning"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">time_in_warning</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
         <span class="c1"># Counts (events, not windows)</span>
-        <span class="s2">&quot;n_seizure_events&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_seizure_events</span><span class="p">),</span>
-        <span class="s2">&quot;n_detected_events&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">detected_events</span><span class="p">),</span>
-        <span class="s2">&quot;n_missed_events&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">missed_events</span><span class="p">),</span>
-        <span class="s2">&quot;n_interictal_windows&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_interictal</span><span class="p">),</span>
-        <span class="s2">&quot;n_false_positives&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fp</span><span class="p">),</span>
-        <span class="s2">&quot;n_true_negatives&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tn</span><span class="p">),</span>
+        <span class="s2">"n_seizure_events"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_seizure_events</span><span class="p">),</span>
+        <span class="s2">"n_detected_events"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">detected_events</span><span class="p">),</span>
+        <span class="s2">"n_missed_events"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">missed_events</span><span class="p">),</span>
+        <span class="s2">"n_interictal_windows"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_interictal</span><span class="p">),</span>
+        <span class="s2">"n_false_positives"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fp</span><span class="p">),</span>
+        <span class="s2">"n_true_negatives"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tn</span><span class="p">),</span>
         <span class="c1"># Clinical targets (FDA/clinical guidelines)</span>
-        <span class="s2">&quot;meets_sensitivity_target&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">seizure_sensitivity</span> <span class="o">&gt;=</span> <span class="mf">90.0</span><span class="p">),</span>
-        <span class="s2">&quot;meets_fp_target&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">fp_per_hour</span> <span class="o">&lt;=</span> <span class="mf">0.2</span><span class="p">),</span>
-        <span class="s2">&quot;meets_tiw_target&quot;</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">time_in_warning</span> <span class="o">&lt;=</span> <span class="mf">20.0</span><span class="p">),</span>
+        <span class="s2">"meets_sensitivity_target"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">seizure_sensitivity</span> <span class="o">&gt;=</span> <span class="mf">90.0</span><span class="p">),</span>
+        <span class="s2">"meets_fp_target"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">fp_per_hour</span> <span class="o">&lt;=</span> <span class="mf">0.2</span><span class="p">),</span>
+        <span class="s2">"meets_tiw_target"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">time_in_warning</span> <span class="o">&lt;=</span> <span class="mf">20.0</span><span class="p">),</span>
     <span class="p">}</span>
 
     <span class="k">return</span> <span class="n">metrics</span></div>
@@ -620,56 +624,56 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 
     <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Demonstrate seizure prediction metrics calculation&quot;</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Demonstrate seizure prediction metrics calculation"</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--n-windows&quot;</span><span class="p">,</span>
+        <span class="s2">"--n-windows"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Number of time windows to simulate (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Number of time windows to simulate (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--window-duration&quot;</span><span class="p">,</span>
+        <span class="s2">"--window-duration"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Duration of each window in minutes (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Duration of each window in minutes (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--sensitivity&quot;</span><span class="p">,</span>
+        <span class="s2">"--sensitivity"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Target sensitivity to simulate (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Target sensitivity to simulate (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">args</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demonstrate seizure prediction metrics with synthetic data.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Demonstrate seizure prediction metrics with synthetic data."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">logging</span>
 
     <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Creating synthetic seizure prediction data&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  n_windows: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">n_windows</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  window_duration: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">window_duration</span><span class="si">}</span><span class="s2"> min&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  target_sensitivity: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">sensitivity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Creating synthetic seizure prediction data"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  n_windows: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">n_windows</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  window_duration: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">window_duration</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  target_sensitivity: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">sensitivity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
 
     <span class="c1"># Create synthetic test data</span>
     <span class="n">n_windows</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">n_windows</span>
     <span class="n">window_duration_min</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">window_duration</span>
 
     <span class="c1"># Create labels and metadata with seizure_id for event-based metrics</span>
-    <span class="n">y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;interictal_control&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">)</span>
-    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">&quot;interictal_control&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">)</span>
+    <span class="n">y_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"interictal_control"</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">)</span>
+    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"interictal_control"</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">)</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">{</span>
-            <span class="s2">&quot;seizure_type&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;interictal_control&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">,</span>
-            <span class="s2">&quot;seizure_id&quot;</span><span class="p">:</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">,</span>  <span class="c1"># seizure_id for event-based metrics</span>
+            <span class="s2">"seizure_type"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"interictal_control"</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">,</span>
+            <span class="s2">"seizure_id"</span><span class="p">:</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">n_windows</span><span class="p">,</span>  <span class="c1"># seizure_id for event-based metrics</span>
         <span class="p">}</span>
     <span class="p">)</span>
 
@@ -678,131 +682,131 @@
     <span class="n">event2_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">530</span><span class="p">))</span>  <span class="c1"># 30 windows</span>
     <span class="n">seizure_indices</span> <span class="o">=</span> <span class="n">event1_indices</span> <span class="o">+</span> <span class="n">event2_indices</span>
 
-    <span class="n">y_true</span><span class="p">[</span><span class="n">event1_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;seizure&quot;</span>
-    <span class="n">y_true</span><span class="p">[</span><span class="n">event2_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;seizure&quot;</span>
-    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event1_indices</span><span class="p">,</span> <span class="s2">&quot;seizure_type&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;seizure&quot;</span>
-    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event1_indices</span><span class="p">,</span> <span class="s2">&quot;seizure_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;sz_001&quot;</span>
-    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event2_indices</span><span class="p">,</span> <span class="s2">&quot;seizure_type&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;seizure&quot;</span>
-    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event2_indices</span><span class="p">,</span> <span class="s2">&quot;seizure_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;sz_002&quot;</span>
+    <span class="n">y_true</span><span class="p">[</span><span class="n">event1_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"seizure"</span>
+    <span class="n">y_true</span><span class="p">[</span><span class="n">event2_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"seizure"</span>
+    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event1_indices</span><span class="p">,</span> <span class="s2">"seizure_type"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"seizure"</span>
+    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event1_indices</span><span class="p">,</span> <span class="s2">"seizure_id"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"sz_001"</span>
+    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event2_indices</span><span class="p">,</span> <span class="s2">"seizure_type"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"seizure"</span>
+    <span class="n">metadata</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">event2_indices</span><span class="p">,</span> <span class="s2">"seizure_id"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"sz_002"</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;Created 2 seizure events spanning </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">seizure_indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> windows total&quot;</span>
+        <span class="sa">f</span><span class="s2">"Created 2 seizure events spanning </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">seizure_indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> windows total"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Event 1 (sz_001): 20 windows&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Event 2 (sz_002): 30 windows&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Event 1 (sz_001): 20 windows"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Event 2 (sz_002): 30 windows"</span><span class="p">)</span>
 
     <span class="c1"># Predict some seizures correctly based on target sensitivity</span>
     <span class="c1"># For event-based demo: detect only 1 window from event 1, most of event 2</span>
     <span class="n">n_detect</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">seizure_indices</span><span class="p">)</span> <span class="o">*</span> <span class="n">args</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">)</span>
     <span class="c1"># Detect 1 window from event 1, rest from event 2</span>
     <span class="n">detected_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">event1_indices</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">+</span> <span class="n">event2_indices</span><span class="p">[:</span> <span class="n">n_detect</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
-    <span class="n">y_pred</span><span class="p">[</span><span class="n">detected_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;seizure&quot;</span>
+    <span class="n">y_pred</span><span class="p">[</span><span class="n">detected_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"seizure"</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;Simulating detection of </span><span class="si">{</span><span class="n">n_detect</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">seizure_indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> seizure windows&quot;</span>
+        <span class="sa">f</span><span class="s2">"Simulating detection of </span><span class="si">{</span><span class="n">n_detect</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">seizure_indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> seizure windows"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Event 1: 1/20 windows detected&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Event 2: </span><span class="si">{</span><span class="n">n_detect</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">/30 windows detected&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Event 1: 1/20 windows detected"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Event 2: </span><span class="si">{</span><span class="n">n_detect</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">/30 windows detected"</span><span class="p">)</span>
 
     <span class="c1"># Add some false positives</span>
     <span class="n">fp_indices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">700</span><span class="p">]</span>
-    <span class="n">y_pred</span><span class="p">[</span><span class="n">fp_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;seizure&quot;</span>
+    <span class="n">y_pred</span><span class="p">[</span><span class="n">fp_indices</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"seizure"</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Added </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">fp_indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> false positive alarms&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Added </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">fp_indices</span><span class="p">)</span><span class="si">}</span><span class="s2"> false positive alarms"</span><span class="p">)</span>
 
     <span class="c1"># Calculate WINDOW-BASED metrics</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Calculating WINDOW-BASED seizure prediction metrics&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Calculating WINDOW-BASED seizure prediction metrics"</span><span class="p">)</span>
     <span class="n">metrics_window</span> <span class="o">=</span> <span class="n">calc_seizure_window_prediction_metrics</span><span class="p">(</span>
         <span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">metadata</span><span class="p">,</span> <span class="n">window_duration_min</span>
     <span class="p">)</span>
 
     <span class="c1"># Print window-based results</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;WINDOW-BASED Metrics (How well did we cover seizure duration?)&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Seizure Sensitivity: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;seizure_sensitivity&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;False Positives/Hour: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;fp_per_hour&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Time in Warning: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;time_in_warning&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Counts:&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Seizure windows: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_seizure_windows&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Interictal windows: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_interictal_windows&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  True positives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_true_positives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  False positives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_false_positives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  False negatives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_false_negatives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  True negatives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_true_negatives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Clinical Targets (FDA Guidelines):&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"WINDOW-BASED Metrics (How well did we cover seizure duration?)"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Seizure Sensitivity: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'seizure_sensitivity'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"False Positives/Hour: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'fp_per_hour'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time in Warning: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'time_in_warning'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Counts:"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Seizure windows: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_seizure_windows'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Interictal windows: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_interictal_windows'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  True positives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_true_positives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  False positives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_false_positives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  False negatives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_false_negatives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  True negatives: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_true_negatives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Clinical Targets (FDA Guidelines):"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;  Meets sensitivity target (≥90%): </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;meets_sensitivity_target&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"  Meets sensitivity target (≥90%): </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'meets_sensitivity_target'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Meets FP/h target (≤0.2): </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;meets_fp_target&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Meets FP/h target (≤0.2): </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'meets_fp_target'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;  Meets time in warning target (≤20%): </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;meets_tiw_target&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"  Meets time in warning target (≤20%): </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'meets_tiw_target'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
 
     <span class="c1"># Calculate EVENT-BASED metrics</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Calculating EVENT-BASED seizure prediction metrics&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Calculating EVENT-BASED seizure prediction metrics"</span><span class="p">)</span>
     <span class="n">metrics_event</span> <span class="o">=</span> <span class="n">calc_seizure_event_prediction_metrics</span><span class="p">(</span>
         <span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">metadata</span><span class="p">,</span> <span class="n">window_duration_min</span>
     <span class="p">)</span>
 
     <span class="c1"># Print event-based results</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;EVENT-BASED Metrics (Did we detect each seizure event?)&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Seizure Sensitivity: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;seizure_sensitivity&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;False Positives/Hour: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;fp_per_hour&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Time in Warning: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;time_in_warning&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Counts:&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Seizure events: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_seizure_events&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Detected events: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_detected_events&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Missed events: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_missed_events&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Interictal windows: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_interictal_windows&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  False positives: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_false_positives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  True negatives: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_true_negatives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Clinical Targets (FDA Guidelines):&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"EVENT-BASED Metrics (Did we detect each seizure event?)"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Seizure Sensitivity: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'seizure_sensitivity'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"False Positives/Hour: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'fp_per_hour'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time in Warning: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'time_in_warning'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Counts:"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Seizure events: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_seizure_events'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Detected events: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_detected_events'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Missed events: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_missed_events'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Interictal windows: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_interictal_windows'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  False positives: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_false_positives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  True negatives: </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_true_negatives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Clinical Targets (FDA Guidelines):"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;  Meets sensitivity target (≥90%): </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;meets_sensitivity_target&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"  Meets sensitivity target (≥90%): </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'meets_sensitivity_target'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Meets FP/h target (≤0.2): </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;meets_fp_target&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Meets FP/h target (≤0.2): </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'meets_fp_target'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;  Meets time in warning target (≤20%): </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;meets_tiw_target&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"  Meets time in warning target (≤20%): </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'meets_tiw_target'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
 
     <span class="c1"># Comparison summary</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;KEY DIFFERENCE DEMONSTRATION&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"KEY DIFFERENCE DEMONSTRATION"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;Window-based sensitivity: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;seizure_sensitivity&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% (detected </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_true_positives&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">&#39;n_seizure_windows&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> windows)&quot;</span>
+        <span class="sa">f</span><span class="s2">"Window-based sensitivity: </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'seizure_sensitivity'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% (detected </span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_true_positives'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">metrics_window</span><span class="p">[</span><span class="s1">'n_seizure_windows'</span><span class="p">]</span><span class="si">}</span><span class="s2"> windows)"</span>
     <span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;Event-based sensitivity:  </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;seizure_sensitivity&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% (detected </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_detected_events&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">&#39;n_seizure_events&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> events)&quot;</span>
+        <span class="sa">f</span><span class="s2">"Event-based sensitivity:  </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'seizure_sensitivity'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">% (detected </span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_detected_events'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">metrics_event</span><span class="p">[</span><span class="s1">'n_seizure_events'</span><span class="p">]</span><span class="si">}</span><span class="s2"> events)"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Interpretation:&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Interpretation:"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="s2">&quot;  - Window-based: Detected only 1 window from Event 1 → Low sensitivity&quot;</span>
+        <span class="s2">"  - Window-based: Detected only 1 window from Event 1 → Low sensitivity"</span>
     <span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="s2">&quot;  - Event-based: Detected at least 1 window from BOTH events → 100</span><span class="si">% s</span><span class="s2">ensitivity!&quot;</span>
+        <span class="s2">"  - Event-based: Detected at least 1 window from BOTH events → 100</span><span class="si">% s</span><span class="s2">ensitivity!"</span>
     <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;  - Clinical relevance: One timely alarm per seizure is sufficient&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"  - Clinical relevance: One timely alarm per seizure is sufficient"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"="</span> <span class="o">*</span> <span class="mi">70</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize scitex framework, run main function, and cleanup.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Initialize scitex framework, run main function, and cleanup."""</span>
     <span class="k">global</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">CC</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">rng</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -829,12 +833,12 @@
         <span class="n">CONFIG</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">notify</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">message</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="n">message</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
         <span class="n">exit_status</span><span class="o">=</span><span class="n">exit_status</span><span class="p">,</span>
     <span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">run_main</span><span class="p">()</span>
 
 <span class="c1"># EOF</span>

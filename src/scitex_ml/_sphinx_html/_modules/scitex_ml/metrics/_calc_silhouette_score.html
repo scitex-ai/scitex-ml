@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.metrics._calc_silhouette_score &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.metrics._calc_silhouette_score &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,19 +329,19 @@
   <h1>Source code for scitex_ml.metrics._calc_silhouette_score</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-11-20 00:22:25 (ywatanabe)&quot;</span>
+<span class="c1"># Time-stamp: "2024-11-20 00:22:25 (ywatanabe)"</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/ai/silhoute_score_block.py</span>
 
-<span class="n">THIS_FILE</span> <span class="o">=</span> <span class="s2">&quot;/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/silhoute_score_block.py&quot;</span>
+<span class="n">THIS_FILE</span> <span class="o">=</span> <span class="s2">"/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/silhoute_score_block.py"</span>
 
 <span class="c1">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Time-stamp: &quot;2024-11-03 03:03:13 (ywatanabe)&quot;</span>
+<span class="c1"># Time-stamp: "2024-11-03 03:03:13 (ywatanabe)"</span>
 <span class="c1"># File: ./scitex_repo/src/scitex/ai/silhoute_score_block.py</span>
 
 <span class="c1"># https://gist.github.com/AlexandreAbraham/5544803</span>
 
-<span class="sd">&quot;&quot;&quot; Unsupervised evaluation metrics. &quot;&quot;&quot;</span>
+<span class="sd">""" Unsupervised evaluation metrics. """</span>
 
 <span class="c1"># License: BSD Style.</span>
 
@@ -351,14 +355,17 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">distance_metrics</span> <span class="k">as</span> <span class="n">_distance_metrics</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">pairwise_distances</span> <span class="k">as</span> <span class="n">_pairwise_distances</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_random_state</span> <span class="k">as</span> <span class="n">_check_random_state</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
+
+<span class="n">_console</span> <span class="o">=</span> <span class="n">slogging</span><span class="o">.</span><span class="n">getConsole</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">slogging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="calc_silhouette_score_slow">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_score_slow">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">calc_silhouette_score_slow</span><span class="p">(</span>
-    <span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">&quot;euclidean&quot;</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute the mean Silhouette Coefficient of all samples.</span>
+<span class="w">    </span><span class="sd">"""Compute the mean Silhouette Coefficient of all samples.</span>
 
 <span class="sd">    This method is computationally expensive compared to the reference one.</span>
 
@@ -387,7 +394,7 @@
 <span class="sd">        The metric to use when calculating distance between instances in a</span>
 <span class="sd">        feature array. If metric is a string, it must be one of the options</span>
 <span class="sd">        allowed by metrics.pairwise._pairwise_distances. If X is the distance</span>
-<span class="sd">        array itself, use &quot;precomputed&quot; as the metric.</span>
+<span class="sd">        array itself, use "precomputed" as the metric.</span>
 
 <span class="sd">    sample_size : int or None</span>
 <span class="sd">        The size of the sample to use when computing the Silhouette</span>
@@ -411,18 +418,18 @@
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
-<span class="sd">    Peter J. Rousseeuw (1987). &quot;Silhouettes: a Graphical Aid to the</span>
-<span class="sd">        Interpretation and Validation of Cluster Analysis&quot;. Computational</span>
+<span class="sd">    Peter J. Rousseeuw (1987). "Silhouettes: a Graphical Aid to the</span>
+<span class="sd">        Interpretation and Validation of Cluster Analysis". Computational</span>
 <span class="sd">        and Applied Mathematics 20: 53-65. doi:10.1016/0377-0427(87)90125-7.</span>
 
 <span class="sd">    http://en.wikipedia.org/wiki/Silhouette_(clustering)</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">sample_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">random_state</span> <span class="o">=</span> <span class="n">_check_random_state</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
         <span class="n">indices</span> <span class="o">=</span> <span class="n">random_state</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])[:</span><span class="n">sample_size</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">&quot;precomputed&quot;</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Distance matrix cannot be precomputed&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"precomputed"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Distance matrix cannot be precomputed"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">X</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">indices</span><span class="p">],</span> <span class="n">labels</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">_np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">calc_silhouette_samples_slow</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">metric</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">))</span></div>
@@ -431,8 +438,8 @@
 
 <div class="viewcode-block" id="calc_silhouette_samples_slow">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_samples_slow">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">calc_silhouette_samples_slow</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">&quot;euclidean&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute the Silhouette Coefficient for each sample.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calc_silhouette_samples_slow</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Compute the Silhouette Coefficient for each sample.</span>
 
 <span class="sd">    The Silhoeutte Coefficient is a measure of how well samples are clustered</span>
 <span class="sd">    with samples that are similar to themselves. Clustering models with a high</span>
@@ -461,7 +468,7 @@
 <span class="sd">        The metric to use when calculating distance between instances in a</span>
 <span class="sd">        feature array. If metric is a string, it must be one of the options</span>
 <span class="sd">        allowed by metrics.pairwise._pairwise_distances. If X is the distance</span>
-<span class="sd">        array itself, use &quot;precomputed&quot; as the metric.</span>
+<span class="sd">        array itself, use "precomputed" as the metric.</span>
 
 <span class="sd">    `**kwds` : optional keyword parameters</span>
 <span class="sd">        Any further parameters are passed directly to the distance function.</span>
@@ -476,13 +483,13 @@
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
-<span class="sd">    Peter J. Rousseeuw (1987). &quot;Silhouettes: a Graphical Aid to the</span>
-<span class="sd">        Interpretation and Validation of Cluster Analysis&quot;. Computational</span>
+<span class="sd">    Peter J. Rousseeuw (1987). "Silhouettes: a Graphical Aid to the</span>
+<span class="sd">        Interpretation and Validation of Cluster Analysis". Computational</span>
 <span class="sd">        and Applied Mathematics 20: 53-65. doi:10.1016/0377-0427(87)90125-7.</span>
 
 <span class="sd">    http://en.wikipedia.org/wiki/Silhouette_(clustering)</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">metric</span> <span class="o">=</span> <span class="n">_distance_metrics</span><span class="p">()[</span><span class="n">metric</span><span class="p">]</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">A</span> <span class="o">=</span> <span class="n">_np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
@@ -498,7 +505,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_intra_cluster_distance_slow</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the mean intra-cluster distance for sample i.</span>
+<span class="w">    </span><span class="sd">"""Calculate the mean intra-cluster distance for sample i.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -519,7 +526,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    a : float</span>
 <span class="sd">        Mean intra-cluster distance for sample i</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">indices</span> <span class="o">=</span> <span class="n">_np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">labels</span> <span class="o">==</span> <span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="mf">0.0</span>
@@ -528,7 +535,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_nearest_cluster_distance_slow</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the mean nearest-cluster distance for sample i.</span>
+<span class="w">    </span><span class="sd">"""Calculate the mean nearest-cluster distance for sample i.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -549,7 +556,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    b : float</span>
 <span class="sd">        Mean nearest-cluster distance for sample i</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">label</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
     <span class="n">b</span> <span class="o">=</span> <span class="n">_np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span>
         <span class="p">[</span>
@@ -564,9 +571,9 @@
 <div class="viewcode-block" id="calc_silhouette_score_block">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_score_block">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">calc_silhouette_score_block</span><span class="p">(</span>
-    <span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">&quot;euclidean&quot;</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute the mean Silhouette Coefficient of all samples.</span>
+<span class="w">    </span><span class="sd">"""Compute the mean Silhouette Coefficient of all samples.</span>
 
 <span class="sd">    The Silhouette Coefficient is calculated using the mean intra-cluster</span>
 <span class="sd">    distance (a) and the mean nearest-cluster distance (b) for each sample.</span>
@@ -593,7 +600,7 @@
 <span class="sd">        The metric to use when calculating distance between instances in a</span>
 <span class="sd">        feature array. If metric is a string, it must be one of the options</span>
 <span class="sd">        allowed by metrics.pairwise._pairwise_distances. If X is the distance</span>
-<span class="sd">        array itself, use &quot;precomputed&quot; as the metric.</span>
+<span class="sd">        array itself, use "precomputed" as the metric.</span>
 
 <span class="sd">    sample_size : int or None</span>
 <span class="sd">        The size of the sample to use when computing the Silhouette</span>
@@ -617,18 +624,18 @@
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
-<span class="sd">    Peter J. Rousseeuw (1987). &quot;Silhouettes: a Graphical Aid to the</span>
-<span class="sd">        Interpretation and Validation of Cluster Analysis&quot;. Computational</span>
+<span class="sd">    Peter J. Rousseeuw (1987). "Silhouettes: a Graphical Aid to the</span>
+<span class="sd">        Interpretation and Validation of Cluster Analysis". Computational</span>
 <span class="sd">        and Applied Mathematics 20: 53-65. doi:10.1016/0377-0427(87)90125-7.</span>
 
 <span class="sd">    http://en.wikipedia.org/wiki/Silhouette_(clustering)</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">sample_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">random_state</span> <span class="o">=</span> <span class="n">_check_random_state</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
         <span class="n">indices</span> <span class="o">=</span> <span class="n">random_state</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])[:</span><span class="n">sample_size</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">&quot;precomputed&quot;</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Distance matrix cannot be precomputed&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">metric</span> <span class="o">==</span> <span class="s2">"precomputed"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Distance matrix cannot be precomputed"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">X</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">indices</span><span class="p">],</span> <span class="n">labels</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">_np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span>
@@ -639,8 +646,8 @@
 
 <div class="viewcode-block" id="calc_silhouette_samples_block">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.metrics.html#scitex_ml.metrics.calc_silhouette_samples_block">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">calc_silhouette_samples_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">&quot;euclidean&quot;</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute the Silhouette Coefficient for each sample.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">calc_silhouette_samples_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Compute the Silhouette Coefficient for each sample.</span>
 
 <span class="sd">    The Silhoeutte Coefficient is a measure of how well samples are clustered</span>
 <span class="sd">    with samples that are similar to themselves. Clustering models with a high</span>
@@ -669,7 +676,7 @@
 <span class="sd">        The metric to use when calculating distance between instances in a</span>
 <span class="sd">        feature array. If metric is a string, it must be one of the options</span>
 <span class="sd">        allowed by metrics.pairwise._pairwise_distances. If X is the distance</span>
-<span class="sd">        array itself, use &quot;precomputed&quot; as the metric.</span>
+<span class="sd">        array itself, use "precomputed" as the metric.</span>
 
 <span class="sd">    `**kwds` : optional keyword parameters</span>
 <span class="sd">        Any further parameters are passed directly to the distance function.</span>
@@ -684,13 +691,13 @@
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 
-<span class="sd">    Peter J. Rousseeuw (1987). &quot;Silhouettes: a Graphical Aid to the</span>
-<span class="sd">        Interpretation and Validation of Cluster Analysis&quot;. Computational</span>
+<span class="sd">    Peter J. Rousseeuw (1987). "Silhouettes: a Graphical Aid to the</span>
+<span class="sd">        Interpretation and Validation of Cluster Analysis". Computational</span>
 <span class="sd">        and Applied Mathematics 20: 53-65. doi:10.1016/0377-0427(87)90125-7.</span>
 
 <span class="sd">    http://en.wikipedia.org/wiki/Silhouette_(clustering)</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">A</span> <span class="o">=</span> <span class="n">_intra_cluster_distances_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="n">n_jobs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">)</span>
     <span class="n">B</span> <span class="o">=</span> <span class="n">_nearest_cluster_distance_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="n">n_jobs</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">)</span>
     <span class="n">sil_samples</span> <span class="o">=</span> <span class="p">(</span><span class="n">B</span> <span class="o">-</span> <span class="n">A</span><span class="p">)</span> <span class="o">/</span> <span class="n">_np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">)</span>
@@ -705,7 +712,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_intra_cluster_distances_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the mean intra-cluster distance for sample i.</span>
+<span class="w">    </span><span class="sd">"""Calculate the mean intra-cluster distance for sample i.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -719,7 +726,7 @@
 <span class="sd">        The metric to use when calculating distance between instances in a</span>
 <span class="sd">        feature array. If metric is a string, it must be one of the options</span>
 <span class="sd">        allowed by metrics.pairwise._pairwise_distances. If X is the distance</span>
-<span class="sd">        array itself, use &quot;precomputed&quot; as the metric.</span>
+<span class="sd">        array itself, use "precomputed" as the metric.</span>
 
 <span class="sd">    `**kwds` : optional keyword parameters</span>
 <span class="sd">        Any further parameters are passed directly to the distance function.</span>
@@ -730,7 +737,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    a : array [n_samples_a]</span>
 <span class="sd">        Mean intra-cluster distance</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">intra_dist</span> <span class="o">=</span> <span class="n">_np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">labels</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">_Parallel</span><span class="p">(</span><span class="n">n_jobs</span><span class="o">=</span><span class="n">n_jobs</span><span class="p">)(</span>
         <span class="n">_delayed</span><span class="p">(</span><span class="n">_intra_cluster_distances_block_</span><span class="p">)(</span>
@@ -751,7 +758,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_nearest_cluster_distance_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwds</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate the mean nearest-cluster distance for sample i.</span>
+<span class="w">    </span><span class="sd">"""Calculate the mean nearest-cluster distance for sample i.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -765,7 +772,7 @@
 <span class="sd">        The metric to use when calculating distance between instances in a</span>
 <span class="sd">        feature array. If metric is a string, it must be one of the options</span>
 <span class="sd">        allowed by metrics.pairwise._pairwise_distances. If X is the distance</span>
-<span class="sd">        array itself, use &quot;precomputed&quot; as the metric.</span>
+<span class="sd">        array itself, use "precomputed" as the metric.</span>
 
 <span class="sd">    `**kwds` : optional keyword parameters</span>
 <span class="sd">        Any further parameters are passed directly to the distance function.</span>
@@ -778,7 +785,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    b : float</span>
 <span class="sd">        Mean nearest-cluster distance for sample i</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">inter_dist</span> <span class="o">=</span> <span class="n">_np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">labels</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">inter_dist</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">_np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
     <span class="c1"># Compute cluster distance between pairs of clusters</span>
@@ -806,7 +813,7 @@
     <span class="k">return</span> <span class="n">inter_dist</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
     <span class="c1"># from sklearn.metrics.cluster.unsupervised import silhouette_score</span>
@@ -818,15 +825,15 @@
     <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">silhouette_score</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Scikit silhouette (</span><span class="si">%f</span><span class="s2">s): </span><span class="si">%f</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
+    <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Scikit silhouette (</span><span class="si">%f</span><span class="s2">s): </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
     <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">calc_silhouette_score_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Block silhouette (</span><span class="si">%f</span><span class="s2">s): </span><span class="si">%f</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
+    <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Block silhouette (</span><span class="si">%f</span><span class="s2">s): </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
     <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">calc_silhouette_score_block</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">t</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Block silhouette parallel (</span><span class="si">%f</span><span class="s2">s): </span><span class="si">%f</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
+    <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Block silhouette parallel (</span><span class="si">%f</span><span class="s2">s): </span><span class="si">%f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
 
 
 <span class="c1"># Backward compatibility aliases (deprecated, will be removed in future)</span>

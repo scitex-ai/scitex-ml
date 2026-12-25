@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.timeseries._TimeSeriesBlockingSplit &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.classification.timeseries._TimeSeriesBlockingSplit &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,17 +329,17 @@
   <h1>Source code for scitex_ml.classification.timeseries._TimeSeriesBlockingSplit</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-09-22 17:10:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-09-22 17:10:00 (ywatanabe)"</span>
 <span class="c1"># File: _TimeSeriesBlockingSplit.py</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_io</span>
 
-<span class="n">__FILE__</span> <span class="o">=</span> <span class="s2">&quot;_TimeSeriesBlockingSplit.py&quot;</span>
+<span class="n">__FILE__</span> <span class="o">=</span> <span class="s2">"_TimeSeriesBlockingSplit.py"</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Implements time series split with blocking for multiple subjects/groups</span>
-<span class="sd">  - Ensures temporal integrity within each subject&#39;s timeline</span>
+<span class="sd">  - Ensures temporal integrity within each subject's timeline</span>
 <span class="sd">  - Allows cross-subject generalization while preventing data leakage</span>
 <span class="sd">  - Provides visualization with scatter plots and subject color coding</span>
 <span class="sd">  - Validates that no data mixing occurs between subjects</span>
@@ -353,9 +357,9 @@
 <span class="sd">    - None (generates synthetic multi-subject data for demonstration)</span>
 <span class="sd">  - output-files:</span>
 <span class="sd">    - ./blocking_splits_demo.png (visualization with scatter plots)</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
-<span class="sd">&quot;&quot;&quot;Imports&quot;&quot;&quot;</span>
+<span class="sd">"""Imports"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -374,11 +378,11 @@
 <div class="viewcode-block" id="TimeSeriesBlockingSplit">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TimeSeriesBlockingSplit</span><span class="p">(</span><span class="n">BaseCrossValidator</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Time series split with blocking to handle multiple subjects/groups.</span>
 
 <span class="sd">    This splitter ensures temporal integrity within each subject while allowing</span>
-<span class="sd">    cross-subject generalization. Each subject&#39;s data is kept temporally coherent,</span>
+<span class="sd">    cross-subject generalization. Each subject's data is kept temporally coherent,</span>
 <span class="sd">    but subjects can appear in both training and test sets at different time periods.</span>
 
 <span class="sd">    Key Features:</span>
@@ -416,9 +420,9 @@
 <span class="sd">    &gt;&gt;&gt; for train_idx, test_idx in splitter.split(X, y, timestamps, groups):</span>
 <span class="sd">    ...     train_subjects = set(groups[train_idx])</span>
 <span class="sd">    ...     test_subjects = set(groups[test_idx])</span>
-<span class="sd">    ...     print(f&quot;Train subjects: {train_subjects}, Test subjects: {test_subjects}&quot;)</span>
+<span class="sd">    ...     print(f"Train subjects: {train_subjects}, Test subjects: {test_subjects}")</span>
 <span class="sd">    ...     # Output shows same subjects in both sets but different time periods</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="TimeSeriesBlockingSplit.__init__">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.__init__">[docs]</a>
@@ -445,7 +449,7 @@
         <span class="n">timestamps</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">groups</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Generate indices respecting group boundaries.</span>
 
 <span class="sd">        Parameters</span>
@@ -465,12 +469,12 @@
 <span class="sd">            Training set indices</span>
 <span class="sd">        test : ndarray</span>
 <span class="sd">            Test set indices</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">groups</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;groups must be provided for blocking time series split&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"groups must be provided for blocking time series split"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">timestamps</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;timestamps must be provided&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"timestamps must be provided"</span><span class="p">)</span>
 
         <span class="n">unique_groups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
 
@@ -515,7 +519,7 @@
         <span class="n">timestamps</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">groups</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Generate indices with separate validation set respecting group boundaries.</span>
 
 <span class="sd">        Each subject gets its own train/val/test split maintaining temporal order.</span>
@@ -539,12 +543,12 @@
 <span class="sd">            Validation set indices</span>
 <span class="sd">        test : ndarray</span>
 <span class="sd">            Test set indices</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">groups</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;groups must be provided for blocking time series split&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"groups must be provided for blocking time series split"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">timestamps</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;timestamps must be provided&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"timestamps must be provided"</span><span class="p">)</span>
 
         <span class="n">unique_groups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
 
@@ -596,7 +600,7 @@
 <div class="viewcode-block" id="TimeSeriesBlockingSplit.get_n_splits">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesBlockingSplit.get_n_splits">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_n_splits</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Returns the number of splitting iterations.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Returns the number of splitting iterations."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_splits</span></div>
 
 
@@ -605,7 +609,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_splits</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timestamps</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">save_path</span><span class="o">=</span><span class="kc">None</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Visualize the blocking splits showing subject separation.</span>
 
 <span class="sd">        This visualization shows how data from different subjects/groups is allocated</span>
@@ -617,7 +621,7 @@
 <span class="sd">        - Each subject gets a unique color (cycling through colormap)</span>
 
 <span class="sd">        Key Features:</span>
-<span class="sd">        - No mixing: Each subject&#39;s data stays within temporal boundaries</span>
+<span class="sd">        - No mixing: Each subject's data stays within temporal boundaries</span>
 <span class="sd">        - Subject separation: Same subject can appear in both train/test but at different times</span>
 <span class="sd">        - Temporal integrity: Time flows left to right for each subject</span>
 
@@ -646,14 +650,14 @@
 <span class="sd">        &gt;&gt;&gt; splitter = TimeSeriesBlockingSplit(n_splits=3)</span>
 <span class="sd">        &gt;&gt;&gt; fig = splitter.plot_splits(X, timestamps=timestamps, groups=subject_ids)</span>
 <span class="sd">        &gt;&gt;&gt; fig.show()  # Will show train (blue border) vs test (red border) by subject</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">groups</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;groups must be provided for blocking split visualization&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"groups must be provided for blocking split visualization"</span><span class="p">)</span>
 
         <span class="c1"># Get all splits</span>
         <span class="n">splits</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">timestamps</span><span class="p">,</span> <span class="n">groups</span><span class="p">))</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">splits</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;No splits generated&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No splits generated"</span><span class="p">)</span>
 
         <span class="c1"># Use sample indices if no timestamps provided</span>
         <span class="k">if</span> <span class="n">timestamps</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -685,10 +689,10 @@
                         <span class="n">width</span><span class="p">,</span>
                         <span class="mf">0.6</span><span class="p">,</span>
                         <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-                        <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                        <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">,</span>
                         <span class="n">facecolor</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">group</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">colors</span><span class="p">)],</span>
                         <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
-                        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Train Group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">fold</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
+                        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Train Group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">fold</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
                     <span class="p">)</span>
                     <span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">train_rect</span><span class="p">)</span>
 
@@ -706,26 +710,26 @@
                         <span class="n">width</span><span class="p">,</span>
                         <span class="mf">0.6</span><span class="p">,</span>
                         <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-                        <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span>
-                        <span class="n">facecolor</span><span class="o">=</span><span class="s2">&quot;lightcoral&quot;</span><span class="p">,</span>
+                        <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span>
+                        <span class="n">facecolor</span><span class="o">=</span><span class="s2">"lightcoral"</span><span class="p">,</span>
                         <span class="n">alpha</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
-                        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Test Group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">fold</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
+                        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Test Group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">fold</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
                     <span class="p">)</span>
                     <span class="n">ax</span><span class="o">.</span><span class="n">add_patch</span><span class="p">(</span><span class="n">test_rect</span><span class="p">)</span>
 
         <span class="c1"># Format plot</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">splits</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Sample Index&quot;</span><span class="p">)</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Fold&quot;</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Sample Index"</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Fold"</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Time Series Blocking Split Visualization</span><span class="se">\\</span><span class="s2">n&quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;No mixing between subjects/groups&quot;</span>
+            <span class="sa">f</span><span class="s2">"Time Series Blocking Split Visualization</span><span class="se">\\</span><span class="s2">n"</span>
+            <span class="sa">f</span><span class="s2">"No mixing between subjects/groups"</span>
         <span class="p">)</span>
 
         <span class="c1"># Set y-ticks</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">splits</span><span class="p">)))</span>
-        <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;Fold </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">splits</span><span class="p">))])</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"Fold </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">splits</span><span class="p">))])</span>
 
         <span class="c1"># Add scatter plots of actual data points with jittering</span>
         <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>  <span class="c1"># For reproducible jittering</span>
@@ -745,14 +749,14 @@
                     <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
                         <span class="n">group_train_idx</span><span class="p">,</span>
                         <span class="n">y_pos</span> <span class="o">+</span> <span class="n">group_jitter</span><span class="p">,</span>
-                        <span class="n">c</span><span class="o">=</span><span class="s2">&quot;darkblue&quot;</span><span class="p">,</span>
+                        <span class="n">c</span><span class="o">=</span><span class="s2">"darkblue"</span><span class="p">,</span>
                         <span class="n">s</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
                         <span class="n">alpha</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>
-                        <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span>
+                        <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
                         <span class="n">label</span><span class="o">=</span><span class="p">(</span>
-                            <span class="s2">&quot;Train points&quot;</span>
+                            <span class="s2">"Train points"</span>
                             <span class="k">if</span> <span class="n">fold</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">group</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">train_idx</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
-                            <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+                            <span class="k">else</span> <span class="s2">""</span>
                         <span class="p">),</span>
                         <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
                     <span class="p">)</span>
@@ -768,14 +772,14 @@
                     <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
                         <span class="n">group_test_idx</span><span class="p">,</span>
                         <span class="n">y_pos</span> <span class="o">+</span> <span class="n">group_jitter</span><span class="p">,</span>
-                        <span class="n">c</span><span class="o">=</span><span class="s2">&quot;darkred&quot;</span><span class="p">,</span>
+                        <span class="n">c</span><span class="o">=</span><span class="s2">"darkred"</span><span class="p">,</span>
                         <span class="n">s</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>
                         <span class="n">alpha</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>
-                        <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;s&quot;</span><span class="p">,</span>
+                        <span class="n">marker</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span>
                         <span class="n">label</span><span class="o">=</span><span class="p">(</span>
-                            <span class="s2">&quot;Test points&quot;</span>
+                            <span class="s2">"Test points"</span>
                             <span class="k">if</span> <span class="n">fold</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">group</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">test_idx</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
-                            <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+                            <span class="k">else</span> <span class="s2">""</span>
                         <span class="p">),</span>
                         <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
                     <span class="p">)</span>
@@ -796,24 +800,24 @@
                 <span class="n">Line2D</span><span class="p">(</span>
                     <span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                     <span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
+                    <span class="n">color</span><span class="o">=</span><span class="s2">"blue"</span><span class="p">,</span>
                     <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
                     <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
-                    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Training Set (blue border)&quot;</span><span class="p">,</span>
+                    <span class="n">label</span><span class="o">=</span><span class="s2">"Training Set (blue border)"</span><span class="p">,</span>
                 <span class="p">),</span>
                 <span class="n">Line2D</span><span class="p">(</span>
                     <span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                     <span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                    <span class="n">color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span>
+                    <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span>
                     <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
                     <span class="n">alpha</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
-                    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Test Set (red border)&quot;</span><span class="p">,</span>
+                    <span class="n">label</span><span class="o">=</span><span class="s2">"Test Set (red border)"</span><span class="p">,</span>
                 <span class="p">),</span>
             <span class="p">]</span>
         <span class="p">)</span>
 
         <span class="c1"># Add a separator</span>
-        <span class="n">legend_elements</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Line2D</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">))</span>
+        <span class="n">legend_elements</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Line2D</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">""</span><span class="p">))</span>
 
         <span class="c1"># Add subject color legend</span>
         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unique_groups</span><span class="p">)):</span>
@@ -821,7 +825,7 @@
                 <span class="n">Patch</span><span class="p">(</span>
                     <span class="n">facecolor</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">colors</span><span class="p">)],</span>
                     <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
-                    <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Subject/Group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                    <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Subject/Group </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
 
@@ -829,7 +833,7 @@
         <span class="n">ncol</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_groups</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">3</span> <span class="k">else</span> <span class="mi">2</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
             <span class="n">handles</span><span class="o">=</span><span class="n">legend_elements</span><span class="p">,</span>
-            <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;center left&quot;</span><span class="p">,</span>
+            <span class="n">loc</span><span class="o">=</span><span class="s2">"center left"</span><span class="p">,</span>
             <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">1.02</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span>
             <span class="n">ncol</span><span class="o">=</span><span class="n">ncol</span><span class="p">,</span>
         <span class="p">)</span>
@@ -837,26 +841,26 @@
         <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 
         <span class="k">if</span> <span class="n">save_path</span><span class="p">:</span>
-            <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">&quot;tight&quot;</span><span class="p">)</span>
+            <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">fig</span></div>
 </div>
 
 
 
-<span class="sd">&quot;&quot;&quot;Functions &amp; Classes&quot;&quot;&quot;</span>
+<span class="sd">"""Functions &amp; Classes"""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demonstrate TimeSeriesBlockingSplit functionality.</span>
+<span class="w">    </span><span class="sd">"""Demonstrate TimeSeriesBlockingSplit functionality.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        args: Command line arguments</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        int: Exit status</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Demonstrating TimeSeriesBlockingSplit functionality&quot;</span><span class="p">)</span>
+<span class="sd">    """</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Demonstrating TimeSeriesBlockingSplit functionality"</span><span class="p">)</span>
 
     <span class="c1"># Generate test data with multiple subjects</span>
     <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
@@ -875,21 +879,21 @@
     <span class="n">groups</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span>
         <span class="n">groups</span><span class="p">,</span>
         <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)),</span>
-        <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;constant&quot;</span><span class="p">,</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"constant"</span><span class="p">,</span>
         <span class="n">constant_values</span><span class="o">=</span><span class="n">n_subjects</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Generated test data: </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2"> samples, </span><span class="si">{</span><span class="n">n_subjects</span><span class="si">}</span><span class="s2"> subjects&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Samples per subject: ~</span><span class="si">{</span><span class="n">samples_per_subject</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Generated test data: </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2"> samples, </span><span class="si">{</span><span class="n">n_subjects</span><span class="si">}</span><span class="s2"> subjects"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Samples per subject: ~</span><span class="si">{</span><span class="n">samples_per_subject</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Create blocking splitter</span>
     <span class="n">splitter</span> <span class="o">=</span> <span class="n">TimeSeriesBlockingSplit</span><span class="p">(</span>
         <span class="n">n_splits</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">n_splits</span><span class="p">,</span> <span class="n">test_ratio</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">test_ratio</span>
     <span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Blocking split configuration:&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Number of splits: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">n_splits</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Test ratio: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">test_ratio</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Blocking split configuration:"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Number of splits: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">n_splits</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Test ratio: </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">test_ratio</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Test splits</span>
     <span class="k">for</span> <span class="n">fold</span><span class="p">,</span> <span class="p">(</span><span class="n">train_idx</span><span class="p">,</span> <span class="n">test_idx</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
@@ -898,66 +902,66 @@
         <span class="n">train_subjects</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">train_idx</span><span class="p">]))</span>
         <span class="n">test_subjects</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">test_idx</span><span class="p">]))</span>
 
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Fold </span><span class="si">{</span><span class="n">fold</span><span class="si">}</span><span class="s2">:&quot;</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Train: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_idx</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples from subjects </span><span class="si">{</span><span class="n">train_subjects</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Test: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test_idx</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples from subjects </span><span class="si">{</span><span class="n">test_subjects</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Fold </span><span class="si">{</span><span class="n">fold</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Train: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train_idx</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples from subjects </span><span class="si">{</span><span class="n">train_subjects</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Test: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test_idx</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples from subjects </span><span class="si">{</span><span class="n">test_subjects</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># Check subject overlap</span>
         <span class="n">overlap</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">train_subjects</span><span class="p">)</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">test_subjects</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">overlap</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;  Subjects in both: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">overlap</span><span class="p">)</span><span class="si">}</span><span class="s2"> (temporal separation maintained)&quot;</span>
+                <span class="sa">f</span><span class="s2">"  Subjects in both: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">overlap</span><span class="p">)</span><span class="si">}</span><span class="s2"> (temporal separation maintained)"</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  No subject overlap&quot;</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  No subject overlap"</span><span class="p">)</span>
 
     <span class="c1"># Generate visualization</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Generating blocking split visualization with scatter plots&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Generating blocking split visualization with scatter plots"</span><span class="p">)</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">splitter</span><span class="o">.</span><span class="n">plot_splits</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">timestamps</span><span class="p">,</span> <span class="n">groups</span><span class="p">)</span>
 
     <span class="c1"># Save using SciTeX framework</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">&quot;./blocking_splits_demo.png&quot;</span><span class="p">,</span> <span class="n">symlink_from_cwd</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"./blocking_splits_demo.png"</span><span class="p">,</span> <span class="n">symlink_from_cwd</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;TimeSeriesBlockingSplit demonstration completed successfully&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"TimeSeriesBlockingSplit demonstration completed successfully"</span><span class="p">)</span>
     <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
     <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Demonstrate TimeSeriesBlockingSplit for multi-subject time series&quot;</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Demonstrate TimeSeriesBlockingSplit for multi-subject time series"</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--n-samples&quot;</span><span class="p">,</span>
+        <span class="s2">"--n-samples"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Total number of samples (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Total number of samples (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--n-subjects&quot;</span><span class="p">,</span>
+        <span class="s2">"--n-subjects"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Number of subjects/groups (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Number of subjects/groups (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--n-splits&quot;</span><span class="p">,</span>
+        <span class="s2">"--n-splits"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Number of CV splits (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Number of CV splits (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--test-ratio&quot;</span><span class="p">,</span>
+        <span class="s2">"--test-ratio"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Proportion of data for test per subject (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Proportion of data for test per subject (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">args</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize scitex framework, run main function, and cleanup.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Initialize scitex framework, run main function, and cleanup."""</span>
     <span class="k">global</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">CC</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">rng</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -984,12 +988,12 @@
         <span class="n">CONFIG</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">notify</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">message</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="n">message</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
         <span class="n">exit_status</span><span class="o">=</span><span class="n">exit_status</span><span class="p">,</span>
     <span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">run_main</span><span class="p">()</span>
 
 <span class="c1"># EOF</span>

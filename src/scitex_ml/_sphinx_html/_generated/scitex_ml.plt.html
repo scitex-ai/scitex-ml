@@ -6,15 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.plt &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.plt &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -256,7 +257,10 @@
 <li class="toctree-l3"><a class="reference internal" href="#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -343,35 +347,19 @@ from scitex_ml.metrics instead.</p>
 <li><p><strong>y_true</strong> (<em>array-like</em><em>, </em><em>optional</em>) – True labels</p></li>
 <li><p><strong>y_pred</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Predicted labels</p></li>
 <li><p><strong>y_pred_proba</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Predicted probabilities</p></li>
-<li><p><strong>labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – List of labels</p></li>
+<li><p><strong>labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – The classes in the order to draw them, or their names when y_true and
+y_pred hold the class numbers 0, 1, …</p></li>
 <li><p><strong>sorted_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Sorted list of labels</p></li>
 <li><p><strong>pred_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Predicted label names</p></li>
 <li><p><strong>sorted_pred_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Sorted predicted label names</p></li>
 <li><p><strong>true_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – True label names</p></li>
 <li><p><strong>sorted_true_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Sorted true label names</p></li>
-<li><p><strong>label_rotation_xy</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#tuple" title="(in Python v3.14)"><em>tuple</em></a><em>, </em><em>optional</em>) – Rotation angles for x and y labels</p></li>
-<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Title of the plot</p></li>
-<li><p><strong>colorbar</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to include a colorbar</p></li>
-<li><p><strong>x_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend x-axis</p></li>
-<li><p><strong>y_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend y-axis</p></li>
-<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save the figure</p></li>
-<li><p><strong>plt</strong> (<em>deprecated</em>) – Kept for backward compatibility only</p></li>
-<li><p><strong>cm</strong> – Pre-computed confusion matrix</p></li>
-<li><p><strong>y_true</strong> – True labels</p></li>
-<li><p><strong>y_pred</strong> – Predicted labels</p></li>
-<li><p><strong>y_pred_proba</strong> – Predicted probabilities</p></li>
-<li><p><strong>labels</strong> – List of labels</p></li>
-<li><p><strong>sorted_labels</strong> – Sorted list of labels</p></li>
-<li><p><strong>pred_labels</strong> – Predicted label names</p></li>
-<li><p><strong>sorted_pred_labels</strong> – Sorted predicted label names</p></li>
-<li><p><strong>true_labels</strong> – True label names</p></li>
-<li><p><strong>sorted_true_labels</strong> – Sorted true label names</p></li>
-<li><p><strong>label_rotation_xy</strong> – Rotation angles for x and y labels</p></li>
-<li><p><strong>title</strong> – Title of the plot</p></li>
-<li><p><strong>colorbar</strong> – Whether to include a colorbar</p></li>
-<li><p><strong>x_extend_ratio</strong> – Ratio to extend x-axis</p></li>
-<li><p><strong>y_extend_ratio</strong> – Ratio to extend y-axis</p></li>
-<li><p><strong>spath</strong> – Path to save the figure</p></li>
+<li><p><strong>label_rotation_xy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – Rotation angles for x and y labels</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Title of the plot</p></li>
+<li><p><strong>colorbar</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to include a colorbar</p></li>
+<li><p><strong>x_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend x-axis</p></li>
+<li><p><strong>y_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend y-axis</p></li>
+<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save the figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -386,7 +374,7 @@ from scitex_ml.metrics instead.</p>
 <p>y_true = [0, 1, 2, 0, 1, 2]
 y_pred = [0, 2, 1, 0, 0, 1]
 labels = [‘A’, ‘B’, ‘C’]
-fig, cm = conf_mat(plt, y_true=y_true, y_pred=y_pred, labels=labels)
+fig, cm = conf_mat(y_true=y_true, y_pred=y_pred, labels=labels)
 plt.show()</p>
 </dd></dl>
 
@@ -401,35 +389,19 @@ plt.show()</p>
 <li><p><strong>y_true</strong> (<em>array-like</em><em>, </em><em>optional</em>) – True labels</p></li>
 <li><p><strong>y_pred</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Predicted labels</p></li>
 <li><p><strong>y_pred_proba</strong> (<em>array-like</em><em>, </em><em>optional</em>) – Predicted probabilities</p></li>
-<li><p><strong>labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – List of labels</p></li>
+<li><p><strong>labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – The classes in the order to draw them, or their names when y_true and
+y_pred hold the class numbers 0, 1, …</p></li>
 <li><p><strong>sorted_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Sorted list of labels</p></li>
 <li><p><strong>pred_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Predicted label names</p></li>
 <li><p><strong>sorted_pred_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Sorted predicted label names</p></li>
 <li><p><strong>true_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – True label names</p></li>
 <li><p><strong>sorted_true_labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em>, </em><em>optional</em>) – Sorted true label names</p></li>
-<li><p><strong>label_rotation_xy</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#tuple" title="(in Python v3.14)"><em>tuple</em></a><em>, </em><em>optional</em>) – Rotation angles for x and y labels</p></li>
-<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Title of the plot</p></li>
-<li><p><strong>colorbar</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#bool" title="(in Python v3.14)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to include a colorbar</p></li>
-<li><p><strong>x_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend x-axis</p></li>
-<li><p><strong>y_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend y-axis</p></li>
-<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save the figure</p></li>
-<li><p><strong>plt</strong> (<em>deprecated</em>) – Kept for backward compatibility only</p></li>
-<li><p><strong>cm</strong> – Pre-computed confusion matrix</p></li>
-<li><p><strong>y_true</strong> – True labels</p></li>
-<li><p><strong>y_pred</strong> – Predicted labels</p></li>
-<li><p><strong>y_pred_proba</strong> – Predicted probabilities</p></li>
-<li><p><strong>labels</strong> – List of labels</p></li>
-<li><p><strong>sorted_labels</strong> – Sorted list of labels</p></li>
-<li><p><strong>pred_labels</strong> – Predicted label names</p></li>
-<li><p><strong>sorted_pred_labels</strong> – Sorted predicted label names</p></li>
-<li><p><strong>true_labels</strong> – True label names</p></li>
-<li><p><strong>sorted_true_labels</strong> – Sorted true label names</p></li>
-<li><p><strong>label_rotation_xy</strong> – Rotation angles for x and y labels</p></li>
-<li><p><strong>title</strong> – Title of the plot</p></li>
-<li><p><strong>colorbar</strong> – Whether to include a colorbar</p></li>
-<li><p><strong>x_extend_ratio</strong> – Ratio to extend x-axis</p></li>
-<li><p><strong>y_extend_ratio</strong> – Ratio to extend y-axis</p></li>
-<li><p><strong>spath</strong> – Path to save the figure</p></li>
+<li><p><strong>label_rotation_xy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – Rotation angles for x and y labels</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Title of the plot</p></li>
+<li><p><strong>colorbar</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Whether to include a colorbar</p></li>
+<li><p><strong>x_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend x-axis</p></li>
+<li><p><strong>y_extend_ratio</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Ratio to extend y-axis</p></li>
+<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save the figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -444,7 +416,7 @@ plt.show()</p>
 <p>y_true = [0, 1, 2, 0, 1, 2]
 y_pred = [0, 2, 1, 0, 0, 1]
 labels = [‘A’, ‘B’, ‘C’]
-fig, cm = conf_mat(plt, y_true=y_true, y_pred=y_pred, labels=labels)
+fig, cm = conf_mat(y_true=y_true, y_pred=y_pred, labels=labels)
 plt.show()</p>
 </dd></dl>
 
@@ -457,13 +429,13 @@ plt.show()</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>metrics_df</strong> (<em>pd.DataFrame</em>) – DataFrame with columns: step, i_global, i_epoch, i_batch, and metric columns</p></li>
-<li><p><strong>keys</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Metric names to plot</p></li>
-<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Plot title</p></li>
-<li><p><strong>max_n_ticks</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – Maximum number of ticks on x-axis</p></li>
-<li><p><strong>scattersize</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Size of scatter points for validation/test</p></li>
-<li><p><strong>linewidth</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Width of training line</p></li>
-<li><p><strong>yscale</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Y-axis scale (‘linear’ or ‘log’)</p></li>
-<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Save path for the figure</p></li>
+<li><p><strong>keys</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Metric names to plot</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Plot title</p></li>
+<li><p><strong>max_n_ticks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Maximum number of ticks on x-axis</p></li>
+<li><p><strong>scattersize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Size of scatter points for validation/test</p></li>
+<li><p><strong>linewidth</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Width of training line</p></li>
+<li><p><strong>yscale</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Y-axis scale (‘linear’ or ‘log’)</p></li>
+<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Save path for the figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -493,13 +465,13 @@ plt.show()</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>metrics_df</strong> (<em>pd.DataFrame</em>) – DataFrame with columns: step, i_global, i_epoch, i_batch, and metric columns</p></li>
-<li><p><strong>keys</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Metric names to plot</p></li>
-<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Plot title</p></li>
-<li><p><strong>max_n_ticks</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a>) – Maximum number of ticks on x-axis</p></li>
-<li><p><strong>scattersize</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Size of scatter points for validation/test</p></li>
-<li><p><strong>linewidth</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a>) – Width of training line</p></li>
-<li><p><strong>yscale</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a>) – Y-axis scale (‘linear’ or ‘log’)</p></li>
-<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Save path for the figure</p></li>
+<li><p><strong>keys</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Metric names to plot</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Plot title</p></li>
+<li><p><strong>max_n_ticks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Maximum number of ticks on x-axis</p></li>
+<li><p><strong>scattersize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Size of scatter points for validation/test</p></li>
+<li><p><strong>linewidth</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Width of training line</p></li>
+<li><p><strong>yscale</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Y-axis scale (‘linear’ or ‘log’)</p></li>
+<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Save path for the figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -553,7 +525,7 @@ plt.show()</p>
 <li><p><strong>pred_proba</strong> (<em>array-like</em>) – Predicted probabilities</p></li>
 <li><p><strong>labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a>) – Class labels</p></li>
 <li><p><strong>ax</strong> (<em>matplotlib axis</em><em>, </em><em>optional</em>) – Axis to plot on. If None, creates new figure</p></li>
-<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save figure</p></li>
+<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -577,7 +549,7 @@ plt.show()</p>
 <li><p><strong>pred_proba</strong> (<em>array-like</em>) – Predicted probabilities</p></li>
 <li><p><strong>labels</strong> (<a class="reference internal" href="scitex_ml.classification.html#scitex_ml.classification.Classifier.list" title="scitex_ml.classification.Classifier.list"><em>list</em></a>) – Class labels</p></li>
 <li><p><strong>ax</strong> (<em>matplotlib axis</em><em>, </em><em>optional</em>) – Axis to plot on. If None, creates new figure</p></li>
-<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save figure</p></li>
+<li><p><strong>spath</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Path to save figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -597,21 +569,21 @@ plt.show()</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>importance</strong> (<em>np.ndarray</em><em> or </em><em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a><em>]</em>) – Feature importance values. If array, must match feature_names length.
+<li><p><strong>importance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]]</span>) – Feature importance values. If array, must match feature_names length.
 If dict, keys are feature names and values are importances.</p></li>
-<li><p><strong>feature_names</strong> (<em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – Names of features (required if importance is array)</p></li>
-<li><p><strong>top_n</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a><em>, </em><em>default 20</em>) – Number of top features to display</p></li>
-<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>default &quot;Feature Importance&quot;</em>) – Plot title</p></li>
-<li><p><strong>xlabel</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>default &quot;Importance&quot;</em>) – X-axis label</p></li>
-<li><p><strong>figsize</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#tuple" title="(in Python v3.14)"><em>tuple</em></a><em>, </em><em>default</em><em> (</em><em>10</em><em>, </em><em>8</em><em>)</em>) – Figure size</p></li>
-<li><p><strong>spath</strong> (<em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>Path</em><em>]</em><em>, </em><em>optional</em>) – Path to save the figure</p></li>
+<li><p><strong>feature_names</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Names of features (required if importance is array)</p></li>
+<li><p><strong>top_n</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of top features to display</p></li>
+<li><p><strong>title</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Plot title</p></li>
+<li><p><strong>xlabel</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – X-axis label</p></li>
+<li><p><strong>figsize</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a></span>) – Figure size</p></li>
+<li><p><strong>spath</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>, <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]</span>) – Path to save the figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>fig</strong> – The figure object</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>matplotlib.figure.Figure</p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Figure</span></code></span></p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -622,8 +594,8 @@ If dict, keys are feature names and values are importances.</p></li>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span> <span class="o">=</span> <span class="n">plot_feature_importance</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">model</span><span class="o">.</span><span class="n">feature_importances_</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">feature_names</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;f1&#39;</span><span class="p">,</span> <span class="s1">&#39;f2&#39;</span><span class="p">,</span> <span class="s1">&#39;f3&#39;</span><span class="p">,</span> <span class="s1">&#39;f4&#39;</span><span class="p">,</span> <span class="s1">&#39;f5&#39;</span><span class="p">],</span>
-<span class="gp">... </span>    <span class="n">spath</span><span class="o">=</span><span class="s1">&#39;feature_importance.jpg&#39;</span>
+<span class="gp">... </span>    <span class="n">feature_names</span><span class="o">=</span><span class="p">[</span><span class="s1">'f1'</span><span class="p">,</span> <span class="s1">'f2'</span><span class="p">,</span> <span class="s1">'f3'</span><span class="p">,</span> <span class="s1">'f4'</span><span class="p">,</span> <span class="s1">'f5'</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">spath</span><span class="o">=</span><span class="s1">'feature_importance.jpg'</span>
 <span class="gp">... </span><span class="p">)</span>
 </pre></div>
 </div>
@@ -636,29 +608,29 @@ If dict, keys are feature names and values are importances.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>all_importances</strong> (<em>List</em><em>[</em><em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)"><em>float</em></a><em>]</em><em>]</em>) – List of importance dictionaries from each fold</p></li>
-<li><p><strong>top_n</strong> (<a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><em>int</em></a><em>, </em><em>default 20</em>) – Number of top features to display</p></li>
-<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>optional</em>) – Plot title (auto-generated if None)</p></li>
-<li><p><strong>figsize</strong> (<a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#tuple" title="(in Python v3.14)"><em>tuple</em></a><em>, </em><em>default</em><em> (</em><em>12</em><em>, </em><em>8</em><em>)</em>) – Figure size</p></li>
-<li><p><strong>spath</strong> (<em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str" title="(in Python v3.14)"><em>str</em></a><em>, </em><em>Path</em><em>]</em><em>, </em><em>optional</em>) – Path to save the figure</p></li>
+<li><p><strong>all_importances</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]]</span>) – List of importance dictionaries from each fold</p></li>
+<li><p><strong>top_n</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of top features to display</p></li>
+<li><p><strong>title</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Plot title (auto-generated if None)</p></li>
+<li><p><strong>figsize</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a></span>) – Figure size</p></li>
+<li><p><strong>spath</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>, <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]</span>) – Path to save the figure</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>fig</strong> – The figure object</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>matplotlib.figure.Figure</p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Figure</span></code></span></p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># After cross-validation</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">all_importances</span> <span class="o">=</span> <span class="p">[</span>
-<span class="gp">... </span>    <span class="p">{</span><span class="s1">&#39;feature1&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s1">&#39;feature2&#39;</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
-<span class="gp">... </span>    <span class="p">{</span><span class="s1">&#39;feature1&#39;</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">,</span> <span class="s1">&#39;feature2&#39;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="p">{</span><span class="s1">'feature1'</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s1">'feature2'</span><span class="p">:</span> <span class="mf">0.7</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="p">{</span><span class="s1">'feature1'</span><span class="p">:</span> <span class="mf">0.4</span><span class="p">,</span> <span class="s1">'feature2'</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">},</span>
 <span class="gp">... </span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span> <span class="o">=</span> <span class="n">plot_feature_importance_cv_summary</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">all_importances</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">spath</span><span class="o">=</span><span class="s1">&#39;feature_importance_cv_summary.jpg&#39;</span>
+<span class="gp">... </span>    <span class="n">spath</span><span class="o">=</span><span class="s1">'feature_importance_cv_summary.jpg'</span>
 <span class="gp">... </span><span class="p">)</span>
 </pre></div>
 </div>
@@ -712,13 +684,13 @@ If dict, keys are feature names and values are importances.</p></li>
 <dd><p>Calculate balanced accuracy from confusion matrix.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>cm</strong> (<em>np.ndarray</em>) – Confusion matrix</p>
+<dd class="field-odd"><p><strong>cm</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span>) – Confusion matrix</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Balanced accuracy</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)">float</a></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -729,13 +701,13 @@ If dict, keys are feature names and values are importances.</p></li>
 <dd><p>Calculate balanced accuracy from confusion matrix.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>cm</strong> (<em>np.ndarray</em>) – Confusion matrix</p>
+<dd class="field-odd"><p><strong>cm</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a></span>) – Confusion matrix</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Balanced accuracy</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/functions.html#float" title="(in Python v3.14)">float</a></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>

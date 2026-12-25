@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.training._LearningCurveLogger &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.training._LearningCurveLogger &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,7 +329,7 @@
   <h1>Source code for scitex_ml.training._LearningCurveLogger</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2024-11-20 08:49:50 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2024-11-20 08:49:50 (ywatanabe)"</span>
 <span class="c1"># File: /home/ywatanabe/proj/scitex_repo/src/scitex/ml/training/_LearningCurveLogger.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -336,7 +340,7 @@
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
 <span class="c1"># ----------------------------------------</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Functionality:</span>
 <span class="sd">    - Records and visualizes learning curves during model training</span>
 <span class="sd">    - Supports tracking of multiple metrics across training/validation/test phases</span>
@@ -359,40 +363,43 @@
 <span class="sd">    - pandas</span>
 <span class="sd">    - numpy</span>
 <span class="sd">    - scitex</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pformat</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
+
+<span class="n">_console</span> <span class="o">=</span> <span class="n">slogging</span><span class="o">.</span><span class="n">getConsole</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">slogging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="LearningCurveLogger">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LearningCurveLogger</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Records and visualizes learning metrics during model training.</span>
+<span class="w">    </span><span class="sd">"""Records and visualizes learning metrics during model training.</span>
 
 <span class="sd">    Example</span>
 <span class="sd">    -------</span>
 <span class="sd">    &gt;&gt;&gt; logger = LearningCurveLogger()</span>
 <span class="sd">    &gt;&gt;&gt; metrics = {</span>
-<span class="sd">    ...     &quot;loss_plot&quot;: 0.5,</span>
-<span class="sd">    ...     &quot;balanced_ACC_plot&quot;: 0.8,</span>
-<span class="sd">    ...     &quot;pred_proba&quot;: pred_proba,</span>
-<span class="sd">    ...     &quot;true_class&quot;: labels,</span>
-<span class="sd">    ...     &quot;i_fold&quot;: 0,</span>
-<span class="sd">    ...     &quot;i_epoch&quot;: 1,</span>
-<span class="sd">    ...     &quot;i_global&quot;: 100</span>
+<span class="sd">    ...     "loss_plot": 0.5,</span>
+<span class="sd">    ...     "balanced_ACC_plot": 0.8,</span>
+<span class="sd">    ...     "pred_proba": pred_proba,</span>
+<span class="sd">    ...     "true_class": labels,</span>
+<span class="sd">    ...     "i_fold": 0,</span>
+<span class="sd">    ...     "i_epoch": 1,</span>
+<span class="sd">    ...     "i_global": 100</span>
 <span class="sd">    ... }</span>
-<span class="sd">    &gt;&gt;&gt; logger(metrics, &quot;Training&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; logger(metrics, "Training")</span>
 <span class="sd">    &gt;&gt;&gt; fig = logger.plot_learning_curves()</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="LearningCurveLogger.__init__">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.__init__">[docs]</a>
@@ -400,24 +407,24 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">dict</span><span class="p">)</span>
 
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&quot;gt_label&quot; will be removed in the future. Please use &quot;true_class&quot; instead.</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">,</span>
+            <span class="s1">'</span><span class="se">\n</span><span class="s1">"gt_label" will be removed in the future. Please use "true_class" instead.</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
             <span class="ne">DeprecationWarning</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dict_to_log</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Logs metrics for a training step.</span>
+<span class="w">        </span><span class="sd">"""Logs metrics for a training step.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        dict_to_log : Dict[str, Any]</span>
 <span class="sd">            Dictionary containing metrics to log</span>
 <span class="sd">        step : str</span>
-<span class="sd">            Phase of training (&#39;Training&#39;, &#39;Validation&#39;, or &#39;Test&#39;)</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">            Phase of training ('Training', 'Validation', or 'Test')</span>
+<span class="sd">        """</span>
         <span class="c1"># Handle deprecated gt_label</span>
-        <span class="k">if</span> <span class="s2">&quot;gt_label&quot;</span> <span class="ow">in</span> <span class="n">dict_to_log</span><span class="p">:</span>
-            <span class="n">dict_to_log</span><span class="p">[</span><span class="s2">&quot;true_class&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">dict_to_log</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;gt_label&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"gt_label"</span> <span class="ow">in</span> <span class="n">dict_to_log</span><span class="p">:</span>
+            <span class="n">dict_to_log</span><span class="p">[</span><span class="s2">"true_class"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dict_to_log</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"gt_label"</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">k_to_log</span> <span class="ow">in</span> <span class="n">dict_to_log</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
@@ -427,39 +434,39 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dfs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Returns DataFrames of logged metrics.</span>
+<span class="w">        </span><span class="sd">"""Returns DataFrames of logged metrics.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, pd.DataFrame]</span>
 <span class="sd">            Dictionary of DataFrames for each step</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dfs_pivot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">,</span> <span class="n">pivot_column</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 
 <div class="viewcode-block" id="LearningCurveLogger.to_metrics_df">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.to_metrics_df">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_metrics_df</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Convert logged data to metrics DataFrame for plot_learning_curve.</span>
+<span class="w">        </span><span class="sd">"""Convert logged data to metrics DataFrame for plot_learning_curve.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        pd.DataFrame</span>
 <span class="sd">            DataFrame with columns: step, i_global, i_epoch, i_batch, and metric columns</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">all_rows</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="k">for</span> <span class="n">step</span><span class="p">,</span> <span class="n">metrics</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">metrics</span><span class="p">[</span><span class="s2">&quot;i_global&quot;</span><span class="p">])</span>
+            <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"i_global"</span><span class="p">])</span>
 
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_samples</span><span class="p">):</span>
-                <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;step&quot;</span><span class="p">:</span> <span class="n">step</span><span class="p">}</span>
+                <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"step"</span><span class="p">:</span> <span class="n">step</span><span class="p">}</span>
                 <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">metrics</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                     <span class="c1"># Only include scalar metrics for the DataFrame</span>
-                    <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;_plot&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span>
-                        <span class="s2">&quot;i_global&quot;</span><span class="p">,</span>
-                        <span class="s2">&quot;i_epoch&quot;</span><span class="p">,</span>
-                        <span class="s2">&quot;i_batch&quot;</span><span class="p">,</span>
-                        <span class="s2">&quot;i_fold&quot;</span><span class="p">,</span>
+                    <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_plot"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[</span>
+                        <span class="s2">"i_global"</span><span class="p">,</span>
+                        <span class="s2">"i_epoch"</span><span class="p">,</span>
+                        <span class="s2">"i_batch"</span><span class="p">,</span>
+                        <span class="s2">"i_fold"</span><span class="p">,</span>
                     <span class="p">]:</span>
                         <span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
                 <span class="n">all_rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
@@ -468,13 +475,13 @@
 
         <span class="c1"># Rename _plot columns</span>
         <span class="n">df</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">col</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;_plot&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">col</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;_plot&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="n">col</span>
+            <span class="n">col</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_plot"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">if</span> <span class="n">col</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_plot"</span><span class="p">)</span> <span class="k">else</span> <span class="n">col</span>
             <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span>
         <span class="p">]</span>
 
         <span class="c1"># Ensure i_batch exists (create dummy if not logged)</span>
-        <span class="k">if</span> <span class="s2">&quot;i_batch&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-            <span class="n">df</span><span class="p">[</span><span class="s2">&quot;i_batch&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="s2">&quot;i_epoch&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">cumcount</span><span class="p">()</span>
+        <span class="k">if</span> <span class="s2">"i_batch"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+            <span class="n">df</span><span class="p">[</span><span class="s2">"i_batch"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"step"</span><span class="p">,</span> <span class="s2">"i_epoch"</span><span class="p">])</span><span class="o">.</span><span class="n">cumcount</span><span class="p">()</span>
 
         <span class="k">return</span> <span class="n">df</span></div>
 
@@ -487,10 +494,10 @@
         <span class="n">max_n_ticks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
         <span class="n">linewidth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
         <span class="n">scattersize</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="n">yscale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;linear&quot;</span><span class="p">,</span>
+        <span class="n">yscale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"linear"</span><span class="p">,</span>
         <span class="n">spath</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">matplotlib</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Plots learning curves from logged metrics.</span>
+<span class="w">        </span><span class="sd">"""Plots learning curves from logged metrics.</span>
 
 <span class="sd">        Delegates to scitex_ml.plt.plot_learning_curve for consistent plotting.</span>
 
@@ -505,7 +512,7 @@
 <span class="sd">        scattersize : float</span>
 <span class="sd">            Size of scatter points</span>
 <span class="sd">        yscale : str</span>
-<span class="sd">            Y-axis scale (&#39;linear&#39; or &#39;log&#39;)</span>
+<span class="sd">            Y-axis scale ('linear' or 'log')</span>
 <span class="sd">        spath : str, optional</span>
 <span class="sd">            Save path for the figure</span>
 
@@ -513,7 +520,7 @@
 <span class="sd">        -------</span>
 <span class="sd">        matplotlib.figure.Figure</span>
 <span class="sd">            Figure containing learning curves</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_ml.plt</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_learning_curve</span>
 
         <span class="c1"># Convert to metrics DataFrame</span>
@@ -523,23 +530,23 @@
         <span class="n">keys_to_plot</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">col</span>
             <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">metrics_df</span><span class="o">.</span><span class="n">columns</span>
-            <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="s2">&quot;i_global&quot;</span><span class="p">,</span> <span class="s2">&quot;i_epoch&quot;</span><span class="p">,</span> <span class="s2">&quot;i_batch&quot;</span><span class="p">,</span> <span class="s2">&quot;i_fold&quot;</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"step"</span><span class="p">,</span> <span class="s2">"i_global"</span><span class="p">,</span> <span class="s2">"i_epoch"</span><span class="p">,</span> <span class="s2">"i_batch"</span><span class="p">,</span> <span class="s2">"i_fold"</span><span class="p">]</span>
         <span class="p">]</span>
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys_to_plot</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="c1"># Create empty plot when no plot keys found</span>
             <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Iteration #&quot;</span><span class="p">)</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;No metrics to plot&quot;</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Iteration #"</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"No metrics to plot"</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
-                <span class="n">fig</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+                <span class="n">fig</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">fig</span>
 
         <span class="c1"># Delegate to centralized plotting function</span>
         <span class="n">fig</span> <span class="o">=</span> <span class="n">plot_learning_curve</span><span class="p">(</span>
             <span class="n">metrics_df</span><span class="o">=</span><span class="n">metrics_df</span><span class="p">,</span>
             <span class="n">keys</span><span class="o">=</span><span class="n">keys_to_plot</span><span class="p">,</span>
-            <span class="n">title</span><span class="o">=</span><span class="n">title</span> <span class="ow">or</span> <span class="s2">&quot;Learning Curves&quot;</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">title</span> <span class="ow">or</span> <span class="s2">"Learning Curves"</span><span class="p">,</span>
             <span class="n">max_n_ticks</span><span class="o">=</span><span class="n">max_n_ticks</span><span class="p">,</span>
             <span class="n">scattersize</span><span class="o">=</span><span class="n">scattersize</span><span class="p">,</span>
             <span class="n">linewidth</span><span class="o">=</span><span class="n">linewidth</span><span class="p">,</span>
@@ -553,7 +560,7 @@
 <div class="viewcode-block" id="LearningCurveLogger.get_x_of_i_epoch">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.get_x_of_i_epoch">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_x_of_i_epoch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">i_epoch</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Gets metric values for a specific epoch.</span>
+<span class="w">        </span><span class="sd">"""Gets metric values for a specific epoch.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -568,8 +575,8 @@
 <span class="sd">        -------</span>
 <span class="sd">        np.ndarray</span>
 <span class="sd">            Array of metric values for specified epoch</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">indi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="s2">&quot;i_epoch&quot;</span><span class="p">])</span> <span class="o">==</span> <span class="n">i_epoch</span>
+<span class="sd">        """</span>
+        <span class="n">indi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="s2">"i_epoch"</span><span class="p">])</span> <span class="o">==</span> <span class="n">i_epoch</span>
         <span class="n">x_all_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">[</span><span class="n">step</span><span class="p">][</span><span class="n">x</span><span class="p">])</span>
         <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">indi</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">x_all_arr</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">x_all_arr</span><span class="p">[</span><span class="n">indi</span><span class="p">]</span></div>
@@ -578,27 +585,27 @@
 <div class="viewcode-block" id="LearningCurveLogger.print">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.LearningCurveLogger.print">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">print</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Prints metrics for given step.</span>
+<span class="w">        </span><span class="sd">"""Prints metrics for given step.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        step : str</span>
 <span class="sd">            Training phase to print metrics for</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">df_pivot_i_epoch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dfs_pivot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">,</span> <span class="n">pivot_column</span><span class="o">=</span><span class="s2">&quot;i_epoch&quot;</span><span class="p">)</span>
+<span class="sd">        """</span>
+        <span class="n">df_pivot_i_epoch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_dfs_pivot</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logged_dict</span><span class="p">,</span> <span class="n">pivot_column</span><span class="o">=</span><span class="s2">"i_epoch"</span><span class="p">)</span>
         <span class="n">df_pivot_i_epoch_step</span> <span class="o">=</span> <span class="n">df_pivot_i_epoch</span><span class="p">[</span><span class="n">step</span><span class="p">]</span>
         <span class="n">df_pivot_i_epoch_step</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rename_if_key_to_plot</span><span class="p">(</span>
             <span class="n">df_pivot_i_epoch_step</span><span class="o">.</span><span class="n">columns</span>
         <span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">----------------------------------------</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">: (mean of batches)</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="n">pprint</span><span class="p">(</span><span class="n">df_pivot_i_epoch_step</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">----------------------------------------</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span></div>
+        <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">----------------------------------------</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">: (mean of batches)</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">pformat</span><span class="p">(</span><span class="n">df_pivot_i_epoch_step</span><span class="p">))</span>
+        <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">----------------------------------------</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
 
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_rename_if_key_to_plot</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Rename metric keys for plotting.</span>
+<span class="w">        </span><span class="sd">"""Rename metric keys for plotting.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -609,21 +616,21 @@
 <span class="sd">        -------</span>
 <span class="sd">        str or pd.Index</span>
 <span class="sd">            Renamed metric name(s)</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">&quot;_plot$&quot;</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
-                <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;_plot&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"_plot$"</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_plot"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">x</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;_plot&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">x</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_plot"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_to_dfs_pivot</span><span class="p">(</span>
         <span class="n">logged_dict</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">],</span>
         <span class="n">pivot_column</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Convert logged dictionary to pivot DataFrames.</span>
+<span class="w">        </span><span class="sd">"""Convert logged dictionary to pivot DataFrames.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -636,15 +643,21 @@
 <span class="sd">        -------</span>
 <span class="sd">        Dict[str, pd.DataFrame]</span>
 <span class="sd">            Dictionary of pivot DataFrames</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">dfs_pivot</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="n">step_k</span> <span class="ow">in</span> <span class="n">logged_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">pivot_column</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">logged_dict</span><span class="p">[</span><span class="n">step_k</span><span class="p">])</span>
             <span class="k">else</span><span class="p">:</span>
+                <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">logged_dict</span><span class="p">[</span><span class="n">step_k</span><span class="p">])</span>
+                <span class="c1"># Arrays per batch (e.g. pred_proba) have no mean per epoch</span>
+                <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">dtypes</span> <span class="o">==</span> <span class="nb">object</span><span class="p">]:</span>
+                    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]):</span>
+                        <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">column</span><span class="p">)</span>
                 <span class="n">df</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">logged_dict</span><span class="p">[</span><span class="n">step_k</span><span class="p">])</span>
-                    <span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pivot_column</span><span class="p">)</span>
+                    <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pivot_column</span><span class="p">)</span>
                     <span class="o">.</span><span class="n">mean</span><span class="p">()</span>
                     <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
                     <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="n">pivot_column</span><span class="p">)</span>
@@ -653,248 +666,6 @@
         <span class="k">return</span> <span class="n">dfs_pivot</span></div>
 
 
-
-<span class="sd">&quot;&quot;&quot;Functions &amp; Classes&quot;&quot;&quot;</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demo learning curve logger with MNIST training.&quot;&quot;&quot;</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">balanced_accuracy_score</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">TensorDataset</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data.dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">Subset</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">torchvision</span><span class="w"> </span><span class="kn">import</span> <span class="n">datasets</span>
-
-    <span class="kn">import</span><span class="w"> </span><span class="nn">scitex</span>
-
-    <span class="c1">################################################################################</span>
-    <span class="c1">## NN</span>
-    <span class="c1">################################################################################</span>
-    <span class="k">class</span><span class="w"> </span><span class="nc">Perceptron</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">l1</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">28</span> <span class="o">*</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">l2</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
-            <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">28</span> <span class="o">*</span> <span class="mi">28</span><span class="p">)</span>
-            <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">l1</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-            <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">l2</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">x</span>
-
-    <span class="c1">################################################################################</span>
-    <span class="c1">## Prepare demo data</span>
-    <span class="c1">################################################################################</span>
-    <span class="c1">## Downloads</span>
-    <span class="n">_ds_tra_val</span> <span class="o">=</span> <span class="n">datasets</span><span class="o">.</span><span class="n">MNIST</span><span class="p">(</span><span class="s2">&quot;/tmp/mnist&quot;</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">_ds_tes</span> <span class="o">=</span> <span class="n">datasets</span><span class="o">.</span><span class="n">MNIST</span><span class="p">(</span><span class="s2">&quot;/tmp/mnist&quot;</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-    <span class="c1">## Training-Validation splitting</span>
-    <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">_ds_tra_val</span><span class="p">)</span>
-    <span class="n">train_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_samples</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">)</span>
-
-    <span class="n">subset1_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">train_size</span><span class="p">))</span>
-    <span class="n">subset2_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">train_size</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">))</span>
-
-    <span class="n">_ds_tra</span> <span class="o">=</span> <span class="n">Subset</span><span class="p">(</span><span class="n">_ds_tra_val</span><span class="p">,</span> <span class="n">subset1_indices</span><span class="p">)</span>
-    <span class="n">_ds_val</span> <span class="o">=</span> <span class="n">Subset</span><span class="p">(</span><span class="n">_ds_tra_val</span><span class="p">,</span> <span class="n">subset2_indices</span><span class="p">)</span>
-
-    <span class="c1">## to tensors</span>
-    <span class="n">ds_tra</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span>
-        <span class="n">_ds_tra</span><span class="o">.</span><span class="n">dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-        <span class="n">_ds_tra</span><span class="o">.</span><span class="n">dataset</span><span class="o">.</span><span class="n">targets</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ds_val</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span>
-        <span class="n">_ds_val</span><span class="o">.</span><span class="n">dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-        <span class="n">_ds_val</span><span class="o">.</span><span class="n">dataset</span><span class="o">.</span><span class="n">targets</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ds_tes</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span>
-        <span class="n">_ds_tes</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-        <span class="n">_ds_tes</span><span class="o">.</span><span class="n">targets</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="c1">## to dataloaders</span>
-    <span class="n">batch_size</span> <span class="o">=</span> <span class="mi">64</span>
-    <span class="n">dl_tra</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span>
-        <span class="n">dataset</span><span class="o">=</span><span class="n">ds_tra</span><span class="p">,</span>
-        <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
-        <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">drop_last</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="n">dl_val</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span>
-        <span class="n">dataset</span><span class="o">=</span><span class="n">ds_val</span><span class="p">,</span>
-        <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
-        <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">drop_last</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="n">dl_tes</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span>
-        <span class="n">dataset</span><span class="o">=</span><span class="n">ds_tes</span><span class="p">,</span>
-        <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
-        <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">drop_last</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="c1">################################################################################</span>
-    <span class="c1">## Preparation</span>
-    <span class="c1">################################################################################</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">Perceptron</span><span class="p">()</span>
-    <span class="n">loss_func</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">CrossEntropyLoss</span><span class="p">()</span>
-    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
-    <span class="n">softmax</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-
-    <span class="c1">################################################################################</span>
-    <span class="c1">## Main</span>
-    <span class="c1">################################################################################</span>
-    <span class="n">lc_logger</span> <span class="o">=</span> <span class="n">LearningCurveLogger</span><span class="p">()</span>
-    <span class="n">i_global</span> <span class="o">=</span> <span class="mi">0</span>
-
-    <span class="n">i_fold</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">max_epochs</span> <span class="o">=</span> <span class="mi">3</span>
-
-    <span class="k">for</span> <span class="n">i_epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_epochs</span><span class="p">):</span>
-        <span class="n">step</span> <span class="o">=</span> <span class="s2">&quot;Validation&quot;</span>
-        <span class="k">for</span> <span class="n">i_batch</span><span class="p">,</span> <span class="n">batch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">dl_val</span><span class="p">):</span>
-            <span class="n">X</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">batch</span>
-            <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-            <span class="n">pred_proba</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">)</span>
-            <span class="n">pred_class</span> <span class="o">=</span> <span class="n">pred_proba</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-            <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_func</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
-
-            <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">UserWarning</span><span class="p">)</span>
-                <span class="n">bACC</span> <span class="o">=</span> <span class="n">balanced_accuracy_score</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">pred_class</span><span class="p">)</span>
-
-            <span class="n">dict_to_log</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">&quot;loss_plot&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">loss</span><span class="p">),</span>
-                <span class="s2">&quot;balanced_ACC_plot&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">bACC</span><span class="p">),</span>
-                <span class="s2">&quot;pred_proba&quot;</span><span class="p">:</span> <span class="n">pred_proba</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-                <span class="s2">&quot;true_class&quot;</span><span class="p">:</span> <span class="n">T</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-                <span class="s2">&quot;i_fold&quot;</span><span class="p">:</span> <span class="n">i_fold</span><span class="p">,</span>
-                <span class="s2">&quot;i_epoch&quot;</span><span class="p">:</span> <span class="n">i_epoch</span><span class="p">,</span>
-                <span class="s2">&quot;i_batch&quot;</span><span class="p">:</span> <span class="n">i_batch</span><span class="p">,</span>
-                <span class="s2">&quot;i_global&quot;</span><span class="p">:</span> <span class="n">i_global</span><span class="p">,</span>
-            <span class="p">}</span>
-            <span class="n">lc_logger</span><span class="p">(</span><span class="n">dict_to_log</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
-
-        <span class="n">lc_logger</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-
-        <span class="n">step</span> <span class="o">=</span> <span class="s2">&quot;Training&quot;</span>
-        <span class="k">for</span> <span class="n">i_batch</span><span class="p">,</span> <span class="n">batch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">dl_tra</span><span class="p">):</span>
-            <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
-
-            <span class="n">X</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">batch</span>
-            <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-            <span class="n">pred_proba</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">)</span>
-            <span class="n">pred_class</span> <span class="o">=</span> <span class="n">pred_proba</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-            <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_func</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
-
-            <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
-            <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
-
-            <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">UserWarning</span><span class="p">)</span>
-                <span class="n">bACC</span> <span class="o">=</span> <span class="n">balanced_accuracy_score</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">pred_class</span><span class="p">)</span>
-
-            <span class="n">dict_to_log</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">&quot;loss_plot&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">loss</span><span class="p">),</span>
-                <span class="s2">&quot;balanced_ACC_plot&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">bACC</span><span class="p">),</span>
-                <span class="s2">&quot;pred_proba&quot;</span><span class="p">:</span> <span class="n">pred_proba</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-                <span class="s2">&quot;true_class&quot;</span><span class="p">:</span> <span class="n">T</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-                <span class="s2">&quot;i_fold&quot;</span><span class="p">:</span> <span class="n">i_fold</span><span class="p">,</span>
-                <span class="s2">&quot;i_epoch&quot;</span><span class="p">:</span> <span class="n">i_epoch</span><span class="p">,</span>
-                <span class="s2">&quot;i_batch&quot;</span><span class="p">:</span> <span class="n">i_batch</span><span class="p">,</span>
-                <span class="s2">&quot;i_global&quot;</span><span class="p">:</span> <span class="n">i_global</span><span class="p">,</span>
-            <span class="p">}</span>
-            <span class="n">lc_logger</span><span class="p">(</span><span class="n">dict_to_log</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
-
-            <span class="n">i_global</span> <span class="o">+=</span> <span class="mi">1</span>
-
-        <span class="n">lc_logger</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-
-    <span class="n">step</span> <span class="o">=</span> <span class="s2">&quot;Test&quot;</span>
-    <span class="k">for</span> <span class="n">i_batch</span><span class="p">,</span> <span class="n">batch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">dl_tes</span><span class="p">):</span>
-        <span class="n">X</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">batch</span>
-        <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-        <span class="n">pred_proba</span> <span class="o">=</span> <span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">)</span>
-        <span class="n">pred_class</span> <span class="o">=</span> <span class="n">pred_proba</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_func</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
-
-        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">UserWarning</span><span class="p">)</span>
-            <span class="n">bACC</span> <span class="o">=</span> <span class="n">balanced_accuracy_score</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">pred_class</span><span class="p">)</span>
-
-        <span class="n">dict_to_log</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;loss_plot&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">loss</span><span class="p">),</span>
-            <span class="s2">&quot;balanced_ACC_plot&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">bACC</span><span class="p">),</span>
-            <span class="s2">&quot;pred_proba&quot;</span><span class="p">:</span> <span class="n">pred_proba</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-            <span class="s2">&quot;true_class&quot;</span><span class="p">:</span> <span class="n">T</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span>
-            <span class="s2">&quot;i_fold&quot;</span><span class="p">:</span> <span class="n">i_fold</span><span class="p">,</span>
-            <span class="s2">&quot;i_epoch&quot;</span><span class="p">:</span> <span class="n">i_epoch</span><span class="p">,</span>
-            <span class="s2">&quot;i_batch&quot;</span><span class="p">:</span> <span class="n">i_batch</span><span class="p">,</span>
-            <span class="s2">&quot;i_global&quot;</span><span class="p">:</span> <span class="n">i_global</span><span class="p">,</span>
-        <span class="p">}</span>
-        <span class="n">lc_logger</span><span class="p">(</span><span class="n">dict_to_log</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
-
-    <span class="n">lc_logger</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-
-    <span class="c1"># Plot using refactored method</span>
-    <span class="n">fig</span> <span class="o">=</span> <span class="n">lc_logger</span><span class="o">.</span><span class="n">plot_learning_curves</span><span class="p">(</span>
-        <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;fold#</span><span class="si">{</span><span class="n">i_fold</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-        <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">scattersize</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
-        <span class="n">spath</span><span class="o">=</span><span class="s2">&quot;learning_curve_logger_demo.jpg&quot;</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="k">return</span> <span class="mi">0</span>
-
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
-    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Demo learning curve logger&quot;</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize scitex framework, run main function, and cleanup.&quot;&quot;&quot;</span>
-    <span class="k">global</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">CC</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">rng</span>
-
-    <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-
-    <span class="kn">import</span><span class="w"> </span><span class="nn">scitex</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stx</span>
-
-    <span class="n">args</span> <span class="o">=</span> <span class="n">parse_args</span><span class="p">()</span>
-
-    <span class="n">CONFIG</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">CC</span><span class="p">,</span> <span class="n">rng</span> <span class="o">=</span> <span class="n">stx</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">start</span><span class="p">(</span>
-        <span class="n">sys</span><span class="p">,</span>
-        <span class="n">plt</span><span class="p">,</span>
-        <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span>
-        <span class="n">file</span><span class="o">=</span><span class="n">__FILE__</span><span class="p">,</span>
-        <span class="n">sdir_suffix</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">agg</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="n">exit_status</span> <span class="o">=</span> <span class="n">main</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-
-    <span class="n">stx</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">close</span><span class="p">(</span>
-        <span class="n">CONFIG</span><span class="p">,</span>
-        <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">notify</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">message</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
-        <span class="n">exit_status</span><span class="o">=</span><span class="n">exit_status</span><span class="p">,</span>
-    <span class="p">)</span>
-
-
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-    <span class="n">run_main</span><span class="p">()</span>
 
 <span class="c1"># EOF</span>
 </pre></div>

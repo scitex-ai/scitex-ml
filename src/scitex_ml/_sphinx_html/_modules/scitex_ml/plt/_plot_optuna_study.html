@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.plt._plot_optuna_study &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.plt._plot_optuna_study &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,29 +329,32 @@
   <h1>Source code for scitex_ml.plt._plot_optuna_study</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-10-02 18:46:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-02 18:46:00 (ywatanabe)"</span>
 <span class="c1"># File: /home/ywatanabe/proj/scitex_repo/src/scitex/ml/plt/plot_optuna_study.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_io</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_ml._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">missing_optional_dependency</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dev</span><span class="w"> </span><span class="kn">import</span> <span class="n">try_import_optional</span>
 
 <span class="c1"># `figrecipe` is the underlying impl that the umbrella exposes as</span>
 <span class="c1"># `scitex.plt` — `ax`, `configure_mpl`, `_subplots`, etc. live there.</span>
 <span class="c1"># Use the peer standalone directly (PA304-clean); fall back to None</span>
-<span class="c1"># when the optional plotting layer isn&#39;t installed.</span>
-<span class="n">_umbrella_plt</span> <span class="o">=</span> <span class="n">try_import_optional</span><span class="p">(</span><span class="s2">&quot;figrecipe&quot;</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">&quot;plt&quot;</span><span class="p">,</span> <span class="n">pkg</span><span class="o">=</span><span class="s2">&quot;scitex-ml&quot;</span><span class="p">)</span>
+<span class="c1"># when the optional plotting layer isn't installed.</span>
+<span class="n">_umbrella_plt</span> <span class="o">=</span> <span class="n">try_import_optional</span><span class="p">(</span><span class="s2">"figrecipe"</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"plt"</span><span class="p">,</span> <span class="n">pkg</span><span class="o">=</span><span class="s2">"scitex-ml"</span><span class="p">)</span>
 
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
 <span class="c1"># ----------------------------------------</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Loads Optuna study and generates various visualizations</span>
 <span class="sd">  - Creates optimization history, parameter importances, slice plots</span>
@@ -369,9 +376,9 @@
 <span class="sd">    - slice.png/html</span>
 <span class="sd">    - contour.png/html</span>
 <span class="sd">    - parallel_coordinate.png/html</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
-<span class="sd">&quot;&quot;&quot;Imports&quot;&quot;&quot;</span>
+<span class="sd">"""Imports"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">logging</span>
@@ -379,10 +386,29 @@
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 
+<span class="c1">#: A storage URL's scheme (``&lt;scheme&gt;://``) names the engine Optuna talks to</span>
+<span class="c1">#: and says nothing about where OUR figures go, so it is stripped rather than</span>
+<span class="c1">#: matched: any engine Optuna supports lands in the same output layout.</span>
+<span class="n">_STORAGE_SCHEME</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[A-Za-z][A-Za-z0-9+.\-]*:/*"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sdir_for_storage</span><span class="p">(</span><span class="n">storage</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Derive the output directory from an Optuna storage URL or path.</span>
+
+<span class="sd">    ``…/optuna_study.db`` becomes ``./optuna_study/`` — the study's own name</span>
+<span class="sd">    as a directory next to it. A storage URL with no file suffix (a server</span>
+<span class="sd">    engine) keeps its trailing component instead, and the trailing separator</span>
+<span class="sd">    is always added: callers build paths by concatenation, so a missing one</span>
+<span class="sd">    silently renames every output file rather than placing it.</span>
+<span class="sd">    """</span>
+    <span class="n">sdir</span> <span class="o">=</span> <span class="n">_STORAGE_SCHEME</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"./"</span><span class="p">,</span> <span class="n">storage</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">".db"</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sdir</span> <span class="k">if</span> <span class="n">sdir</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="k">else</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"/"</span>
+
+
 <div class="viewcode-block" id="plot_optuna_study">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.plot_optuna_study">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">plot_optuna_study</span><span class="p">(</span><span class="n">lpath</span><span class="p">,</span> <span class="n">value_str</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Loads an Optuna study and generates various visualizations for each target metric.</span>
 
 <span class="sd">    Parameters:</span>
@@ -391,34 +417,40 @@
 
 <span class="sd">    Returns:</span>
 <span class="sd">    - None</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
 
-    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;Agg&quot;</span><span class="p">)</span>
+    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"Agg"</span><span class="p">)</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">missing_optional_dependency</span><span class="p">(</span>
+            <span class="s2">"scitex_ml.plt.plot_optuna_study"</span><span class="p">,</span> <span class="n">exc</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
     <span class="n">plt</span><span class="p">,</span> <span class="n">CC</span> <span class="o">=</span> <span class="n">_umbrella_plt</span><span class="o">.</span><span class="n">configure_mpl</span><span class="p">(</span><span class="n">plt</span><span class="p">,</span> <span class="n">fig_scale</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
-    <span class="n">lpath</span> <span class="o">=</span> <span class="n">lpath</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;./&quot;</span><span class="p">,</span> <span class="s2">&quot;/&quot;</span><span class="p">)</span>
+    <span class="n">lpath</span> <span class="o">=</span> <span class="n">lpath</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"./"</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">)</span>
 
     <span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">load_study</span><span class="p">(</span><span class="n">study_name</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">storage</span><span class="o">=</span><span class="n">lpath</span><span class="p">)</span>
 
-    <span class="n">sdir</span> <span class="o">=</span> <span class="n">lpath</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;sqlite:///&quot;</span><span class="p">,</span> <span class="s2">&quot;./&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;.db&quot;</span><span class="p">,</span> <span class="s2">&quot;/&quot;</span><span class="p">)</span>
+    <span class="n">sdir</span> <span class="o">=</span> <span class="n">_sdir_for_storage</span><span class="p">(</span><span class="n">lpath</span><span class="p">)</span>
 
     <span class="c1"># To get the best trial:</span>
     <span class="n">best_trial</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">best_trial</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best trial number: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">number</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best trial value: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best trial parameters: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">params</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best trial user attributes: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">user_attrs</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Best trial number: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">number</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Best trial value: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Best trial parameters: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">params</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Best trial user attributes: </span><span class="si">{</span><span class="n">best_trial</span><span class="o">.</span><span class="n">user_attrs</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Merge the user attributes into the study history DataFrame</span>
-    <span class="n">study_history</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">trials_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">value_str</span><span class="p">})</span>
+    <span class="n">study_history</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">trials_dataframe</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="n">value_str</span><span class="p">})</span>
 
     <span class="k">if</span> <span class="n">sort</span><span class="p">:</span>
-        <span class="n">ascending</span> <span class="o">=</span> <span class="s2">&quot;MINIMIZE&quot;</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">directions</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># [REVISED]</span>
+        <span class="n">ascending</span> <span class="o">=</span> <span class="s2">"MINIMIZE"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">directions</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># [REVISED]</span>
         <span class="n">study_history</span> <span class="o">=</span> <span class="n">study_history</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="n">value_str</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="n">ascending</span><span class="p">)</span>
 
     <span class="c1"># Add user attributes to the study history DataFrame</span>
@@ -426,63 +458,63 @@
     <span class="k">for</span> <span class="n">trial</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">trials</span><span class="p">:</span>
         <span class="n">user_attrs</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">user_attrs</span>
         <span class="n">user_attrs</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">user_attrs</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-        <span class="n">attrs_df</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;number&quot;</span><span class="p">:</span> <span class="n">trial</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="o">**</span><span class="n">user_attrs</span><span class="p">})</span>
-    <span class="n">attrs_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">attrs_df</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;number&quot;</span><span class="p">)</span>
+        <span class="n">attrs_df</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"number"</span><span class="p">:</span> <span class="n">trial</span><span class="o">.</span><span class="n">number</span><span class="p">,</span> <span class="o">**</span><span class="n">user_attrs</span><span class="p">})</span>
+    <span class="n">attrs_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">attrs_df</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"number"</span><span class="p">)</span>
 
     <span class="c1"># Updates study history</span>
     <span class="n">study_history</span> <span class="o">=</span> <span class="n">study_history</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
-        <span class="n">attrs_df</span><span class="p">,</span> <span class="n">left_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">right_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">&quot;left&quot;</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;number&quot;</span><span class="p">)</span>
+        <span class="n">attrs_df</span><span class="p">,</span> <span class="n">left_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">right_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"number"</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># Move SDIR column to position 1 — equivalent of scitex.gen.mv_col.</span>
-        <span class="k">if</span> <span class="s2">&quot;SDIR&quot;</span> <span class="ow">in</span> <span class="n">study_history</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="k">if</span> <span class="s2">"SDIR"</span> <span class="ow">in</span> <span class="n">study_history</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="n">cols</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">study_history</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-            <span class="n">cols</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">&quot;SDIR&quot;</span><span class="p">)</span>
-            <span class="n">cols</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;SDIR&quot;</span><span class="p">)</span>
+            <span class="n">cols</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"SDIR"</span><span class="p">)</span>
+            <span class="n">cols</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"SDIR"</span><span class="p">)</span>
             <span class="n">study_history</span> <span class="o">=</span> <span class="n">study_history</span><span class="p">[</span><span class="n">cols</span><span class="p">]</span>
-        <span class="n">study_history</span><span class="p">[</span><span class="s2">&quot;SDIR&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">study_history</span><span class="p">[</span><span class="s2">&quot;SDIR&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span>
-            <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;RUNNING&quot;</span><span class="p">,</span> <span class="s2">&quot;FINISHED&quot;</span><span class="p">)</span>
+        <span class="n">study_history</span><span class="p">[</span><span class="s2">"SDIR"</span><span class="p">]</span> <span class="o">=</span> <span class="n">study_history</span><span class="p">[</span><span class="s2">"SDIR"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"RUNNING"</span><span class="p">,</span> <span class="s2">"FINISHED"</span><span class="p">)</span>
         <span class="p">)</span>
-        <span class="n">best_trial_dir</span> <span class="o">=</span> <span class="n">study_history</span><span class="p">[</span><span class="s2">&quot;SDIR&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">best_trial_dir</span> <span class="o">=</span> <span class="n">study_history</span><span class="p">[</span><span class="s2">"SDIR"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="c1"># Create symlink — equivalent of scitex.gen.symlink(force=True).</span>
-        <span class="n">target</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;best_trial&quot;</span><span class="p">)</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">sdir</span> <span class="o">+</span> <span class="s2">"best_trial"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">target</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">or</span> <span class="n">target</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">():</span>
             <span class="n">target</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
         <span class="n">target</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">target</span><span class="o">.</span><span class="n">symlink_to</span><span class="p">(</span><span class="n">best_trial_dir</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">study_history</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;study_history.csv&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">study_history</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">study_history</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"study_history.csv"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">study_history</span><span class="p">)</span>
 
     <span class="c1"># To visualize the optimization history:</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_optimization_history</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">target_name</span><span class="o">=</span><span class="n">value_str</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;optimization_history.png&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;optimization_history.html&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"optimization_history.png"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"optimization_history.html"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
     <span class="c1"># To visualize the parameter importances:</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_param_importances</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">target_name</span><span class="o">=</span><span class="n">value_str</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;param_importances.png&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;param_importances.html&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"param_importances.png"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"param_importances.html"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
     <span class="c1"># To visualize the slice of the study:</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_slice</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">target_name</span><span class="o">=</span><span class="n">value_str</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;slice.png&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;slice.html&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"slice.png"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"slice.html"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
     <span class="c1"># To visualize the contour plot of the study:</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_contour</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">target_name</span><span class="o">=</span><span class="n">value_str</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;contour.png&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;contour.html&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"contour.png"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"contour.html"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
     <span class="c1"># To visualize the parallel coordinate plot of the study:</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_parallel_coordinate</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">target_name</span><span class="o">=</span><span class="n">value_str</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;parallel_coordinate.png&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">&quot;parallel_coordinate.html&quot;</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"parallel_coordinate.png"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">sdir</span> <span class="o">+</span> <span class="s2">"parallel_coordinate.html"</span><span class="p">,</span> <span class="n">use_caller_path</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
 
 
@@ -491,49 +523,49 @@
 <span class="n">optuna_study</span> <span class="o">=</span> <span class="n">plot_optuna_study</span>
 
 
-<span class="sd">&quot;&quot;&quot;Functions &amp; Classes&quot;&quot;&quot;</span>
+<span class="sd">"""Functions &amp; Classes"""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Demonstrate Optuna study visualization.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="c1"># Example: Would require actual Optuna study database</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;This script requires an existing Optuna study database.&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Usage example:&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;  lpath = &quot;sqlite:///path/to/optuna_study.db&quot;&#39;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">&#39;  plot_optuna_study(lpath, &quot;Validation bACC&quot;, sort=True)&#39;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"This script requires an existing Optuna study database."</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Usage example:"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'  lpath = "postgresql://localhost/optuna_study"'</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'  plot_optuna_study(lpath, "Validation bACC", sort=True)'</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
-    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Visualize Optuna study results&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Visualize Optuna study results"</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--lpath&quot;</span><span class="p">,</span>
+        <span class="s2">"--lpath"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to Optuna study database (e.g., sqlite:///study.db)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Optuna storage URL (e.g., postgresql://localhost/study)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--value_str&quot;</span><span class="p">,</span>
+        <span class="s2">"--value_str"</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
-        <span class="n">default</span><span class="o">=</span><span class="s2">&quot;value&quot;</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Target metric name (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Target metric name (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">&quot;--sort&quot;</span><span class="p">,</span>
-        <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
+        <span class="s2">"--sort"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Sort study history by target metric (default: </span><span class="si">%(default)s</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"Sort study history by target metric (default: </span><span class="si">%(default)s</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">args</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize scitex framework, run main function, and cleanup.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Initialize scitex framework, run main function, and cleanup."""</span>
     <span class="k">global</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">CC</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">rng</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -563,12 +595,12 @@
         <span class="n">CONFIG</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">notify</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">message</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="n">message</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
         <span class="n">exit_status</span><span class="o">=</span><span class="n">exit_status</span><span class="p">,</span>
     <span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">run_main</span><span class="p">()</span>
 
 <span class="c1"># EOF</span>
