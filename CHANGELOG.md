@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-25
+
 ### Fixed
 
 - A class that does not occur in a fold no longer moves the names of the other classes. Before,
