@@ -8,6 +8,7 @@ Real data, no mocks (general/02_package §12). One assertion per test, AAA
 markers, descriptive names (TQ002/TQ003/TQ007).
 """
 
+import contextlib
 from pathlib import Path
 
 import numpy as np
@@ -117,3 +118,28 @@ def test_run_reduce_rejects_unknown_method_with_analysis_error(features_csv, tmp
 
 
 # EOF
+
+
+def test_run_reduce_writes_a_relative_path_under_the_current_folder(
+    features_csv, tmp_path
+):
+    # Arrange
+    folder = tmp_path / "work"
+    folder.mkdir()
+    # Act
+    with contextlib.chdir(folder):
+        _analysis.run_reduce(features_csv, "figures/pca.png", label_col="label")
+    # Assert
+    assert (folder / "figures" / "pca.png").stat().st_size > 0
+
+
+def test_run_reduce_refuses_supervised_umap_without_labels(features_csv, tmp_path):
+    # Arrange
+    output = str(tmp_path / "umap.png")
+    # Act
+    call = lambda: _analysis.run_reduce(
+        features_csv, output, method="umap", supervised=True
+    )
+    # Assert
+    with pytest.raises(_analysis.AnalysisError, match="label_col"):
+        call()

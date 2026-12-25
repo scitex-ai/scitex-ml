@@ -235,7 +235,7 @@ def run_reduce(
     label_col : str, optional
         Column to colour points by (split out of the feature matrix).
     supervised : bool
-        UMAP only — fit using the labels (ignored for PCA).
+        UMAP only — fit using the labels in ``label_col`` (ignored for PCA).
 
     Returns
     -------
@@ -245,6 +245,9 @@ def run_reduce(
     method = method.lower()
     if method not in ("pca", "umap"):
         raise AnalysisError(f"unknown method {method!r}; choose 'pca' or 'umap'")
+
+    if method == "umap" and supervised and label_col is None:
+        raise AnalysisError("supervised UMAP needs the labels: name them with label_col")
 
     X, y = _load_features(data, label_col=label_col)
     if y is None:
@@ -257,7 +260,8 @@ def run_reduce(
     else:
         fig, _legends, _model = _c.umap(data=[X], labels=[y], supervised=supervised)
 
-    out_path = Path(output)
+    # scitex_io puts a relative path under "<script>_out/", so hand over the full one
+    out_path = Path(output).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     from scitex_io import save
 
@@ -265,7 +269,7 @@ def run_reduce(
 
     return {
         "method": method,
-        "figure_path": str(out_path.resolve()),
+        "figure_path": str(out_path),
         "n_samples": int(X.shape[0]),
         "n_features": int(X.shape[1]),
     }
