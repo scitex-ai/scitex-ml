@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `plot_optuna_study()` finds a database given by a relative path. Before, `sqlite:///./study.db`
+  was read as `/study.db`: it left an empty database there and stopped. The path of the file
+  itself works too, and a file that does not exist is an error.
+- `plot_optuna_study()` puts the results into a folder next to the database file, as documented.
+  **Before, they went under `<script>_out/`.** For a database server they stay there, without
+  the user name and password in the folder name.
+- `plot_optuna_study()` saves the HTML figures when PNG files cannot be made (no Google Chrome).
+  `best_trial` links to the best trial also when `sort=False`.
+- `EarlyStopping.models_spaths_dict` holds the full path of the saved files. Before, a relative
+  path was kept as given, although the file is under `<script>_out/`.
+
 ## [0.3.1] — 2026-12-25
 
 ### Fixed
