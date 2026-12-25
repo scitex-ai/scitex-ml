@@ -80,10 +80,11 @@ class EarlyStopping:
         self.best_score = current_score
         self.best_i_global = i_global
 
-        for model, spath in models_spaths_dict.items():
-            scitex_io.save(model.state_dict(), spath)
-
-        self.models_spaths_dict = models_spaths_dict
+        # Keep where the files are: a relative path is saved under "<script>_out/"
+        self.models_spaths_dict = {
+            model: str(scitex_io.save(model.state_dict(), spath))
+            for model, spath in models_spaths_dict.items()
+        }
 
 
 if __name__ == "__main__":

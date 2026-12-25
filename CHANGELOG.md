@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-25
+
+### Fixed
+
+- `metrics` and `report` (CLI, MCP and Python) read the columns `y_proba_0`, `y_proba_1`, ... in
+  the order of the class numbers. Before, `y_proba_10` came before `y_proba_2`, so ROC AUC and
+  PR AUC were wrong, without an error, for tables with more than ten classes. Please compute such
+  values again. A missing column in between is now an error.
+- A prediction table with empty labels is refused with the number of rows. A class called `None`,
+  `NA` or `null` is read as empty; before, this ended in an unrelated error.
+- `plot_optuna_study()` finds a database given by a relative path. Before, `sqlite:///./study.db`
+  was read as `/study.db`: it left an empty database there and stopped. The path of the file
+  itself works too, and a file that does not exist is an error.
+- `plot_optuna_study()` puts the results into a folder next to the database file, as documented.
+  **Before, they went under `<script>_out/`.** For a database server they stay there, without
+  the user name and password in the folder name.
+- `plot_optuna_study()` saves the HTML figures when PNG files cannot be made (no Google Chrome).
+  `best_trial` links to the best trial also when `sort=False`.
+- `EarlyStopping.models_spaths_dict` holds the full path of the saved files. Before, a relative
+  path was kept as given, although the file is under `<script>_out/`.
+
 ## [0.3.1] — 2026-12-25
 
 ### Fixed
