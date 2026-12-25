@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A date without a time ("2023-01-15", "2023/01/15") is read as its midnight. Before,
+  `TimeSeriesCalendarSplit` and `normalize_timestamp()` refused it.
+- The example on the first page of the documentation runs. It called a method that does not exist.
+- The README of the time series splitters imports from `scitex_ml`; its examples were run.
+
+### Removed
+
+- Two READMEs, a script and stored results of the package before it was split off.
+
 ## [0.3.0] — 2026-12-25
 
 ### Changed

@@ -65,6 +65,8 @@ ALTERNATIVE_FORMATS = [
     "%Y-%m-%d %H:%M:%S",
     "%Y/%m/%d %H:%M:%S.%f",
     "%Y/%m/%d %H:%M:%S",
+    "%Y-%m-%d",
+    "%Y/%m/%d",
     "%d-%m-%Y %H:%M:%S.%f",
     "%d-%m-%Y %H:%M:%S",
     "%d/%m/%Y %H:%M:%S.%f",
@@ -159,7 +161,8 @@ def to_datetime(timestamp: Union[datetime, str, int, float]) -> datetime:
     -------
     datetime
         Datetime object. A time zone in the string ("Z", "+09:00", "UTC") is kept;
-        a string without one gives a datetime without one.
+        a string without one gives a datetime without one. A date alone
+        ("2023-01-15") is its midnight.
     """
     # Already datetime
     if isinstance(timestamp, datetime):
