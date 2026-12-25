@@ -59,7 +59,7 @@ name, same JSON — see :doc:`mcp`).
 
    # PCA / UMAP figure coloured by a label column
    scitex-ml reduce-dimensions features.csv -o pca.png --label-col target
-   scitex-ml reduce-dimensions features.csv -o umap.png --method umap --supervised
+   scitex-ml reduce-dimensions features.csv -o umap.png --method umap --supervised --label-col target
 
 Introspection
 -------------

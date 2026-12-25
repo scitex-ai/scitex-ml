@@ -39,7 +39,7 @@ scitex-ml generate-report preds.csv -o ./report --dry-run
 
 # PCA / UMAP 2-D projection figure
 scitex-ml reduce-dimensions features.csv -o pca.png --label-col target
-scitex-ml reduce-dimensions features.csv -o umap.png --method umap --supervised
+scitex-ml reduce-dimensions features.csv -o umap.png --method umap --supervised --label-col target
 ```
 
 ## Introspection

@@ -78,7 +78,7 @@ Legend: T=Train intervals, V=Validation intervals, S=teSt intervals
 Single time series with stratification to maintain class balance and optional validation set.
 
 ```python
-from scitex.ai.classification.timeseries import TimeSeriesStratifiedSplit
+from scitex_ml.classification.timeseries import TimeSeriesStratifiedSplit
 
 splitter = TimeSeriesStratifiedSplit(
     n_splits=5,
@@ -98,7 +98,7 @@ for train_idx, val_idx, test_idx in splitter.split_with_val(X, y, timestamps):
 Multiple independent time series (e.g., different patients/subjects) with optional validation set.
 
 ```python
-from scitex.ai.classification.timeseries import TimeSeriesBlockingSplit
+from scitex_ml.classification.timeseries import TimeSeriesBlockingSplit
 
 splitter = TimeSeriesBlockingSplit(
     n_splits=3,
@@ -121,7 +121,7 @@ for train_idx, val_idx, test_idx in splitter.split_with_val(X, y, timestamps, gr
 Fixed-size sliding windows through time with configurable gaps and optional validation set.
 
 ```python
-from scitex.ai.classification.timeseries import TimeSeriesSlidingWindowSplit
+from scitex_ml.classification.timeseries import TimeSeriesSlidingWindowSplit
 
 splitter = TimeSeriesSlidingWindowSplit(
     window_size=100,  # 100 samples for training window
@@ -146,7 +146,7 @@ for train_idx, val_idx, test_idx in splitter.split_with_val(X, y, timestamps):
 Calendar-based splitting (monthly, weekly, daily intervals) with optional validation set.
 
 ```python
-from scitex.ai.classification.timeseries import TimeSeriesCalendarSplit
+from scitex_ml.classification.timeseries import TimeSeriesCalendarSplit
 
 # Monthly splits
 splitter = TimeSeriesCalendarSplit(
@@ -174,7 +174,7 @@ for train_idx, val_idx, test_idx in splitter.split_with_val(X, y, timestamps=dat
 Handles various timestamp formats automatically:
 
 ```python
-from scitex.ai.classification.timeseries import normalize_timestamp
+from scitex_ml.classification.timeseries import normalize_timestamp
 
 # Convert any format to standard string
 normalized = normalize_timestamp("2023/01/15 14:30:00", return_as="str")
@@ -200,7 +200,7 @@ All time series splitters now support optional validation sets through the `spli
 ### Example with Validation Sets
 
 ```python
-from scitex.ai.classification.timeseries import TimeSeriesStratifiedSplit
+from scitex_ml.classification.timeseries import TimeSeriesStratifiedSplit
 from sklearn.ensemble import RandomForestClassifier
 
 # Create splitter with validation
@@ -243,7 +243,7 @@ fig = splitter.plot_splits(X, y, timestamps)
 All splitters integrate seamlessly with the unified ClassificationReporter:
 
 ```python
-from scitex.ai.classification import ClassificationReporter, TimeSeriesCalendarSplit
+from scitex_ml.classification import ClassificationReporter, TimeSeriesCalendarSplit
 from sklearn.ensemble import RandomForestClassifier
 import pandas as pd
 
@@ -295,13 +295,6 @@ reporter.save_summary()
 2. Use appropriate gap parameters to prevent leakage
 3. Consider class imbalance when using stratification
 4. For irregular sampling, consider aggregating to regular intervals
-
-## Testing
-
-Run module tests:
-```bash
-python -m pytest tests/test_timeseries_cv.py
-```
 
 ## Contributing
 
