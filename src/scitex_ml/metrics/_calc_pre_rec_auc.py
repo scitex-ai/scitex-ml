@@ -12,18 +12,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from sklearn.metrics import average_precision_score, precision_recall_curve
 
-from ._normalize_labels import integer_codes_to_positions
-
-
-def _integers_to_columns(y_true: np.ndarray, y_proba: np.ndarray) -> np.ndarray:
-    """Return the probability column (0, 1, 2, ...) of each integer label.
-
-    scikit-learn takes the label 1 as the positive class and drops a label
-    without a column, so the labels 1, 2 or 1, 2, 3 gave a wrong PR AUC.
-    """
-    n_classes = y_proba.shape[1] if y_proba.ndim == 2 and y_proba.shape[1] > 1 else 2
-    positions = integer_codes_to_positions(y_true, n_classes)
-    return np.array([positions[int(label)] for label in y_true])
+from ._normalize_labels import LabelError, labels_to_columns
 
 
 def calc_pre_rec_auc(
@@ -42,8 +31,9 @@ def calc_pre_rec_auc(
         True labels (can be str or int)
     y_proba : np.ndarray
         Predicted probabilities
-    labels : List, optional
-        Expected label list
+    labels : List or mapping, optional
+        The class of each column: names, or ``{code: name}``. Needed when a
+        class does not occur in ``y_true``
     fold : int, optional
         Fold number for tracking
     return_curve : bool
@@ -55,25 +45,7 @@ def calc_pre_rec_auc(
         {'metric': 'pr_auc', 'value': float, 'fold': int}
     """
     try:
-        # Normalize labels
-        if labels is not None:
-            unique_labels = np.unique(y_true)
-            label_names = labels
-            # If data contains integers, assume they map to label indices
-            if isinstance(unique_labels[0], (int, np.integer)):
-                y_true_norm = _integers_to_columns(y_true, y_proba)
-            else:
-                # Data contains label names
-                label_map = {label: idx for idx, label in enumerate(labels)}
-                y_true_norm = np.array([label_map[y] for y in y_true])
-        else:
-            unique_labels = sorted(np.unique(y_true))
-            label_names = unique_labels
-            if isinstance(unique_labels[0], (int, np.integer)):
-                y_true_norm = _integers_to_columns(y_true, y_proba)
-            else:
-                label_map = {label: idx for idx, label in enumerate(unique_labels)}
-                y_true_norm = np.array([label_map[y] for y in y_true])
+        y_true_norm, label_names = labels_to_columns(y_true, y_proba, labels)
 
         # Handle binary vs multiclass
         if y_proba.ndim == 2 and y_proba.shape[1] == 2:
@@ -114,10 +86,12 @@ def calc_pre_rec_auc(
                     "recall": recall.tolist(),
                     "thresholds": thresholds.tolist(),
                 }
-            except:
+            except ValueError:
                 pass
 
         return result
+    except LabelError:
+        raise
     except Exception as e:
         return {
             "metric": "pr_auc",

@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 from sklearn.metrics import classification_report
 
-from ._normalize_labels import normalize_labels
+from ._normalize_labels import LabelError, normalize_labels
 
 
 def calc_clf_report(
@@ -54,6 +54,7 @@ def calc_clf_report(
         report_dict = classification_report(
             y_true_norm,
             y_pred_norm,
+            labels=list(range(len(label_names))),
             target_names=[str(l) for l in label_names],
             output_dict=True,
             zero_division=0,
@@ -68,6 +69,8 @@ def calc_clf_report(
             "fold": fold,
             "labels": label_names,
         }
+    except LabelError:
+        raise
     except Exception as e:
         return {
             "metric": "classification_report",
