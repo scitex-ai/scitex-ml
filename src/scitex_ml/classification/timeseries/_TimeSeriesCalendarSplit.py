@@ -46,17 +46,25 @@ from sklearn.utils.validation import _num_samples
 
 import scitex_logging as logging
 
-# Import timestamp normalizer (internally uses to_datetime helper)
-from ._normalize_timestamp import normalize_timestamp, to_datetime
+from ._normalize_timestamp import normalize_timestamp
 
 logger = logging.getLogger(__name__)
+
+
+def _calendar_times(timestamps):
+    """Group aware timestamps by UTC and leave naive timestamps unchanged."""
+    if not isinstance(timestamps, pd.DatetimeIndex):
+        timestamps = pd.DatetimeIndex(
+            [normalize_timestamp(ts, return_as="datetime") for ts in timestamps]
+        )
+    return timestamps.tz_convert(None) if timestamps.tz is not None else timestamps
 
 
 class TimeSeriesCalendarSplit(BaseCrossValidator):
     """
     Calendar-based time series cross-validation splitter.
 
-    Splits data based on calendar intervals (e.g., months, weeks, days).
+    Splits by calendar intervals (e.g., months, weeks, days) in UTC for aware times.
     Ensures temporal order is preserved and no data leakage occurs.
 
     Parameters
@@ -149,18 +157,7 @@ class TimeSeriesCalendarSplit(BaseCrossValidator):
         n_samples = _num_samples(X)
         indices = np.arange(n_samples)
 
-        # Convert timestamps to pandas datetime if needed
-        if not isinstance(timestamps, pd.DatetimeIndex):
-            # Use normalizer to handle various formats
-            # Convert each timestamp to datetime then to pandas DatetimeIndex
-            datetime_list = []
-            for ts in timestamps:
-                dt = to_datetime(ts)
-                # Remove timezone info for pandas compatibility
-                if dt.tzinfo is not None:
-                    dt = dt.replace(tzinfo=None)
-                datetime_list.append(dt)
-            timestamps = pd.DatetimeIndex(datetime_list)
+        timestamps = _calendar_times(timestamps)
 
         # Create DataFrame for easier manipulation
         df = pd.DataFrame({"index": indices, "timestamp": timestamps})
@@ -246,17 +243,7 @@ class TimeSeriesCalendarSplit(BaseCrossValidator):
         n_samples = _num_samples(X)
         indices = np.arange(n_samples)
 
-        # Convert timestamps to pandas datetime if needed
-        if not isinstance(timestamps, pd.DatetimeIndex):
-            # Use normalizer to handle various formats
-            datetime_list = []
-            for ts in timestamps:
-                dt = to_datetime(ts)
-                # Remove timezone info for pandas compatibility
-                if dt.tzinfo is not None:
-                    dt = dt.replace(tzinfo=None)
-                datetime_list.append(dt)
-            timestamps = pd.DatetimeIndex(datetime_list)
+        timestamps = _calendar_times(timestamps)
 
         # Create DataFrame for easier manipulation
         df = pd.DataFrame({"index": indices, "timestamp": timestamps})
@@ -348,18 +335,7 @@ class TimeSeriesCalendarSplit(BaseCrossValidator):
         if timestamps is None:
             return -1  # Can't determine without timestamps
 
-        # Convert timestamps to pandas datetime if needed
-        if not isinstance(timestamps, pd.DatetimeIndex):
-            # Use normalizer to handle various formats
-            # Convert each timestamp to datetime then to pandas DatetimeIndex
-            datetime_list = []
-            for ts in timestamps:
-                dt = to_datetime(ts)
-                # Remove timezone info for pandas compatibility
-                if dt.tzinfo is not None:
-                    dt = dt.replace(tzinfo=None)
-                datetime_list.append(dt)
-            timestamps = pd.DatetimeIndex(datetime_list)
+        timestamps = _calendar_times(timestamps)
 
         # Count unique intervals
         intervals = timestamps.to_period(self.interval).unique()
@@ -419,15 +395,7 @@ class TimeSeriesCalendarSplit(BaseCrossValidator):
                 "No splits generated. Check data size and splitter parameters."
             )
 
-        # Convert timestamps for plotting
-        if not isinstance(timestamps, pd.DatetimeIndex):
-            datetime_list = []
-            for ts in timestamps:
-                dt = to_datetime(ts)
-                if dt.tzinfo is not None:
-                    dt = dt.replace(tzinfo=None)
-                datetime_list.append(dt)
-            timestamps = pd.DatetimeIndex(datetime_list)
+        timestamps = _calendar_times(timestamps)
 
         # Create figure
         fig, ax = plt.subplots(figsize=figsize)
@@ -465,7 +433,7 @@ class TimeSeriesCalendarSplit(BaseCrossValidator):
             # Color by class if y is provided
             if y is not None:
                 train_colors = [
-                    "darkblue" if yi == 0 else "navy" for yi in y[train_idx]
+                    "darkblue" if yi == 0 else "navy" for yi in np.asarray(y)[train_idx]
                 ]
             else:
                 train_colors = "darkblue"
@@ -505,7 +473,7 @@ class TimeSeriesCalendarSplit(BaseCrossValidator):
             # Color by class if y is provided
             if y is not None:
                 test_colors = [
-                    "darkred" if yi == 0 else "firebrick" for yi in y[test_idx]
+                    "darkred" if yi == 0 else "firebrick" for yi in np.asarray(y)[test_idx]
                 ]
             else:
                 test_colors = "darkred"

@@ -75,7 +75,9 @@ class BaseClassificationReporter(ABC):
 
     def _round_numeric(self, value: Any) -> Any:
         """Round numeric values to specified precision."""
-        if isinstance(value, (int, float, np.integer, np.floating)):
+        if isinstance(value, (np.bool_, np.integer)):
+            return value.item()
+        if isinstance(value, (float, np.floating)):
             return round(float(value), self.precision)
         elif isinstance(value, dict):
             return {k: self._round_numeric(v) for k, v in value.items()}

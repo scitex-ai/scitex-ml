@@ -79,9 +79,22 @@ class LabelEncoder(SklearnLabelEncoder):
         """
         y = self._check_input(y)
         new_unique_labels = np.unique(y)
-        unique_labels = np.unique(np.concatenate((self.classes_, new_unique_labels)))
-        self.classes_ = unique_labels
+        if not self.classes_.size:
+            self.classes_ = new_unique_labels
+        else:
+            unseen = pd.Index(self.classes_).get_indexer(new_unique_labels) < 0
+            if unseen.any():
+                new = new_unique_labels[unseen]
+                # Mixing numbers and text must not stringify earlier labels.
+                old = self.classes_
+                if old.dtype.kind != new.dtype.kind:
+                    old = old.astype(object)
+                self.classes_ = np.concatenate((old, new))
         return self
+
+    def fit_transform(self, y):
+        """Add new classes and encode this batch using the accumulated codes."""
+        return self.fit(y).transform(y)
 
     def transform(self, y):
         """
@@ -98,10 +111,11 @@ class LabelEncoder(SklearnLabelEncoder):
         """
 
         y = self._check_input(y)
-        diff = set(y) - set(self.classes_)
-        if diff:
-            raise ValueError(f"y contains new labels: {diff}")
-        return super().transform(y)
+        # Numeric classes need not be sorted after an incremental fit.
+        codes = pd.Index(self.classes_).get_indexer(y)
+        if (codes < 0).any():
+            raise ValueError(f"y contains new labels: {set(y[codes < 0])}")
+        return codes
 
     def inverse_transform(self, y):
         """

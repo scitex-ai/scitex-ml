@@ -18,6 +18,7 @@ import argparse
 import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
+from scitex_ml.metrics._normalize_labels import labels_to_columns
 from scitex_plt.colors import get_colors_from_cmap
 import scitex_logging as slogging
 
@@ -62,13 +63,7 @@ def plot_roc_curve(true_class, pred_proba, labels, ax=None, spath=None):
         # Convert to 2D: [P(class=0), P(class=1)]
         pred_proba = np.column_stack([1 - pred_proba, pred_proba])
 
-    # Convert string labels to integer indices if needed
-    if true_class.dtype.kind in ("U", "S", "O"):  # Unicode, bytes, or object (string)
-        label_to_idx = {label: idx for idx, label in enumerate(labels)}
-        true_class_idx = np.array([label_to_idx[tc] for tc in true_class])
-    else:
-        true_class_idx = true_class
-
+    true_class_idx, labels = labels_to_columns(true_class, pred_proba, labels)
     true_class_onehot = _to_onehot(true_class_idx, n_classes)
 
     # For each class

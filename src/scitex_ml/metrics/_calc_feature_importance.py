@@ -144,6 +144,12 @@ def calc_permutation_importance(
     """
     from sklearn.inspection import permutation_importance
 
+    if feature_names is not None and len(feature_names) != X.shape[1]:
+        raise ValueError(
+            f"Number of feature names ({len(feature_names)}) "
+            f"does not match number of features ({X.shape[1]})"
+        )
+
     # Calculate permutation importance
     result = permutation_importance(
         model,

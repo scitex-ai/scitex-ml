@@ -18,6 +18,7 @@ Provides a high-level interface for running cross-validation with
 automatic metric tracking, validation, and report generation.
 """
 
+import math
 import time
 from datetime import datetime
 from pathlib import Path
@@ -100,6 +101,7 @@ class CrossValidationExperiment:
         self.fold_times = []
         self.models = []
         self.fold_metrics: List[Dict[str, Any]] = []
+        self._missing_matrices = set()
 
     def set_hyperparameters(self, **kwargs) -> None:
         """
@@ -183,7 +185,11 @@ class CrossValidationExperiment:
         """
         # A second run starts anew instead of adding to the first one
         self.fold_times, self.models, self.fold_metrics = [], [], []
-        self.reporter._single_reporter.plotter.enabled &= calculate_curves
+        reporter = self.reporter._single_reporter
+        self._missing_matrices.clear()
+        reporter.fold_metrics.clear()
+        reporter.all_predictions.clear()
+        reporter.plotter.enabled &= calculate_curves
 
         # Record start time
         self.metadata["start_time"] = datetime.now()
@@ -249,6 +255,8 @@ class CrossValidationExperiment:
                 verbose=self.verbose,
             )
             metrics = {"fold": fold, **self._scalar_metrics(calculated)}
+            if calculated.get("confusion_matrix", {}).get("value") is None:
+                self._missing_matrices.add(fold)
             self.fold_metrics.append(metrics)
 
             # Save model if requested
@@ -335,11 +343,17 @@ class CrossValidationExperiment:
             ``complete`` (bool), ``n_folds`` and ``missing`` ({fold: [names]})
         """
         expected = ("balanced_accuracy", "mcc", "roc_auc", "pr_auc")
-        missing = {
-            metrics["fold"]: names
-            for metrics in self.fold_metrics
-            if (names := [name for name in expected if name not in metrics])
-        }
+        missing = {}
+        for metrics in self.fold_metrics:
+            fold = metrics["fold"]
+            names = [
+                name for name in expected
+                if metrics.get(name) is None or not math.isfinite(metrics[name])
+            ]
+            if fold in self._missing_matrices:
+                names.append("confusion_matrix")
+            if names:
+                missing[fold] = names
         return {
             "complete": bool(self.fold_metrics) and not missing,
             "n_folds": len(self.fold_metrics),

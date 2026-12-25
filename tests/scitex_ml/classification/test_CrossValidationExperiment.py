@@ -127,3 +127,50 @@ def test_experiment_is_offered_by_the_top_level_package():
     offered = scitex_ml.CrossValidationExperiment
     # Assert
     assert offered is CrossValidationExperiment
+
+
+def test_saved_hyperparameters_retain_precision_and_types(tmp_path):
+    # Arrange
+    from scitex_ml.classification import CrossValidationExperiment
+
+    experiment = CrossValidationExperiment("settings", LogisticRegression, output_dir=tmp_path)
+    settings = dict(learning_rate=1e-4, C=0.00049, early_stop=True, seed=42)
+    # Act
+    experiment.set_hyperparameters(**settings)
+    saved = json.loads((tmp_path / "experiment/hyperparameters.json").read_text())
+    # Assert
+    assert json.dumps(saved, sort_keys=True) == json.dumps(settings, sort_keys=True)
+
+
+def test_validation_flags_undefined_scores(tmp_path):
+    # Arrange
+    from scitex_ml.classification import CrossValidationExperiment
+
+    experiment = CrossValidationExperiment("validation", LogisticRegression, output_dir=tmp_path)
+    experiment.fold_metrics.append(
+        dict(fold=0, balanced_accuracy=1.0, mcc=1.0, roc_auc=np.nan, pr_auc=np.inf)
+    )
+    # Act
+    result = experiment.get_validation_report()
+    # Assert
+    assert result == {
+        "complete": False, "n_folds": 1, "missing": {0: ["roc_auc", "pr_auc"]}
+    }
+
+
+def test_text_classes_without_display_names(tmp_path):
+    # Arrange
+    from scitex_ml.classification import CrossValidationExperiment
+
+    experiment = CrossValidationExperiment(
+        "text", LogisticRegression, cv=StratifiedKFold(2), output_dir=tmp_path,
+        save_models=False, verbose=False,
+    )
+    X = np.tile([[-1], [1]], (6, 1))
+    y = np.array(["first", "second"] * 6)
+    # Act
+    result = experiment.run(X, y, calculate_curves=False)
+    scores = [(m["roc_auc"], m["pr_auc"]) for m in result["fold_metrics"]]
+    matrices = list(tmp_path.glob("fold_*/*confusion-matrix*.csv"))
+    # Assert
+    assert (scores, len(matrices)) == ([(1.0, 1.0)] * 2, 2)

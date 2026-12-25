@@ -143,7 +143,7 @@ class ClassificationReporter(BaseClassificationReporter):
         self.storage = MetricStorage(self.output_dir, precision=self.precision)
 
         # Setup tasks
-        self.tasks = tasks if tasks is not None else []
+        self.tasks = list(tasks) if tasks is not None else []
         self.verbose = verbose
 
         # Create individual reporters for each task
@@ -187,6 +187,16 @@ class ClassificationReporter(BaseClassificationReporter):
         for task in self.tasks:
             self._create_single_reporter(task)
 
+    def _reporter_for_task(self, task: str) -> SingleTaskClassificationReporter:
+        """Start named tasks only before any unnamed folds have been recorded."""
+        if self._single_reporter is not None and self._single_reporter.fold_metrics:
+            raise ValueError("Cannot introduce a task after recording unnamed folds")
+        if task not in self.reporters:
+            self._create_single_reporter(task)
+            self.tasks.append(task)
+            self._single_reporter = None
+        return self.reporters[task]
+
     def calculate_metrics(
         self,
         y_true: np.ndarray,
@@ -202,10 +212,8 @@ class ClassificationReporter(BaseClassificationReporter):
         """
         Calculate metrics for classification.
 
-        Automatically handles single vs multi-task scenarios:
-        - If no task specified and no tasks defined: creates "default" task
-        - If no task specified but tasks exist: uses first task
-        - If task specified: uses/creates that specific task
+        Use a task consistently from the first call, or omit it throughout.
+        Only the first call per task can omit the fold number.
 
         Parameters
         ----------
@@ -220,7 +228,7 @@ class ClassificationReporter(BaseClassificationReporter):
         fold : int, optional
             Fold index for cross-validation
         task : str, optional
-            Task identifier. If None and no tasks exist, creates "default" task.
+            Task identifier. Required when using named tasks.
         verbose : bool, default True
             Whether to print progress
         model : object, optional
@@ -233,49 +241,14 @@ class ClassificationReporter(BaseClassificationReporter):
         Dict[str, Any]
             Dictionary of calculated metrics
         """
-        # Single-task mode (tasks=None)
-        if not self.tasks and self._single_reporter:
-            if task is not None:
-                # Convert to multi-task mode on the fly
-                self.tasks = [task]
-                self._single_reporter = None
-                self._create_single_reporter(task)
-                return self.reporters[task].calculate_metrics(
-                    y_true=y_true,
-                    y_pred=y_pred,
-                    y_proba=y_proba,
-                    labels=labels,
-                    fold=fold,
-                    verbose=verbose,
-                    model=model,
-                    feature_names=feature_names,
-                )
-            else:
-                # Stay in single-task mode
-                return self._single_reporter.calculate_metrics(
-                    y_true=y_true,
-                    y_pred=y_pred,
-                    y_proba=y_proba,
-                    labels=labels,
-                    fold=fold,
-                    verbose=verbose,
-                    model=model,
-                    feature_names=feature_names,
-                )
-
-        # Multi-task mode
         if task is None:
-            # Use first available task
-            task = self.tasks[0]
+            if self._single_reporter is None:
+                raise ValueError("Specify task when recording metrics for named tasks")
+            reporter = self._single_reporter
         else:
-            # Task explicitly specified - create if doesn't exist
-            if task not in self.reporters:
-                if task not in self.tasks:
-                    self.tasks.append(task)
-                self._create_single_reporter(task)
+            reporter = self._reporter_for_task(task)
 
-        # Delegate to task-specific reporter
-        return self.reporters[task].calculate_metrics(
+        return reporter.calculate_metrics(
             y_true=y_true,
             y_pred=y_pred,
             y_proba=y_proba,
@@ -320,32 +293,13 @@ class ClassificationReporter(BaseClassificationReporter):
         >>> # Multi-task mode
         >>> reporter.save(results, "results.csv", task="binary", fold=0)
         """
-        # Single-task mode
-        if not self.tasks and self._single_reporter:
-            if task is not None:
-                # Convert to multi-task mode
-                self.tasks = [task]
-                self._single_reporter = None
-                self._create_single_reporter(task)
-                return self.reporters[task].save(data, relative_path, fold=fold)
-            else:
-                # Use single reporter's save
-                return self._single_reporter.save(data, relative_path, fold=fold)
-
-        # Multi-task mode
         if task is not None:
-            # Delegate to task-specific reporter
-            if task not in self.reporters:
-                # Create task if it doesn't exist
-                if task not in self.tasks:
-                    self.tasks.append(task)
-                self._create_single_reporter(task)
-            return self.reporters[task].save(data, relative_path, fold=fold)
-        else:
-            # Save to base output directory
-            if fold is not None:
-                relative_path = f"fold_{fold:02d}/{relative_path}"
-            return self.storage.save(data, relative_path)
+            return self._reporter_for_task(task).save(data, relative_path, fold=fold)
+        if self._single_reporter is not None:
+            return self._single_reporter.save(data, relative_path, fold=fold)
+        if fold is not None:
+            relative_path = f"fold_{fold:02d}/{relative_path}"
+        return self.storage.save(data, relative_path)
 
     def get_summary(self) -> Dict[str, Any]:
         """

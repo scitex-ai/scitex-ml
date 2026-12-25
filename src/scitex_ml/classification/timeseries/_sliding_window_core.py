@@ -91,6 +91,7 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
         self.expanding_window = expanding_window
         self.undersample = undersample
 
+        test_size = self.test_size
         # Handle step_size logic
         if not overlapping_tests:
             if step_size is not None and step_size < test_size:
@@ -138,7 +139,7 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
         ndarray
             Undersampled training indices (sorted by timestamp)
         """
-        train_labels = y[train_indices]
+        train_labels = np.asarray(y)[train_indices]
         unique_classes, class_counts = np.unique(train_labels, return_counts=True)
 
         if len(unique_classes) < 2:
@@ -160,41 +161,32 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
                 undersampled_indices.extend(cls_train_indices)
 
         undersampled_indices = np.array(undersampled_indices)
-        temporal_order = np.argsort(timestamps[undersampled_indices])
+        temporal_order = np.argsort(np.asarray(timestamps)[undersampled_indices])
         undersampled_indices = undersampled_indices[temporal_order]
 
         return undersampled_indices
 
-    def _calculate_auto_sizes(self, n_samples: int) -> None:
-        """Auto-calculate window and test sizes for n_splits mode."""
+    def _calculate_auto_sizes(self, n_samples: int, with_val: bool = False) -> int:
+        """Size adjacent test windows and return the end of the last one."""
+        # Each fold slides by test_size. The gaps shift the first test once.
+        if self._n_splits < 1:
+            raise ValueError("n_splits must be positive")
+        available = n_samples - self.gap
+        window = available // (self._n_splits + 1)
+        if with_val and int(window * self.val_ratio) > 0:
+            available -= self.gap
+        if available < self._n_splits + 1:
+            raise ValueError("Not enough samples for the requested splits and gap")
+
+        self.window_size = available // (self._n_splits + 1)
         if self.expanding_window:
-            min_window_size = max(1, n_samples // (self._n_splits + 1))
-            available_for_test = (
-                n_samples - min_window_size - (self._n_splits * self.gap)
-            )
-            calculated_test_size = max(1, available_for_test // self._n_splits)
-
-            self.window_size = min_window_size
-            self.test_size = calculated_test_size
-            self.step_size = calculated_test_size
-
-            logger.info(
-                f"n_splits={self._n_splits} with expanding_window: "
-                f"Calculated window_size={self.window_size}, test_size={self.test_size}"
-            )
+            self.test_size = (available - self.window_size) // self._n_splits
         else:
-            available = n_samples - (self._n_splits * self.gap)
-            calculated_test_size = max(1, available // (self._n_splits + 1))
-            calculated_window_size = calculated_test_size
-
-            self.window_size = calculated_window_size
-            self.test_size = calculated_test_size
-            self.step_size = calculated_test_size
-
-            logger.info(
-                f"n_splits={self._n_splits} with fixed window: "
-                f"Calculated window_size={self.window_size}, test_size={self.test_size}"
-            )
+            self.test_size = self.window_size
+        self.step_size = self.test_size
+        has_val = with_val and int(self.window_size * self.val_ratio) > 0
+        gap = 2 * self.gap if has_val else self.gap
+        return self.window_size + gap + self._n_splits * self.test_size
 
     def split(
         self,
@@ -232,7 +224,7 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
         sorted_indices = indices[time_order]
 
         if self.n_splits_mode:
-            self._calculate_auto_sizes(n_samples)
+            n_samples = self._calculate_auto_sizes(n_samples)
 
         if self.expanding_window:
             yield from self._split_expanding(n_samples, sorted_indices, y, timestamps)
@@ -340,7 +332,7 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
         sorted_indices = indices[time_order]
 
         if self.n_splits_mode:
-            self._calculate_auto_sizes(n_samples)
+            n_samples = self._calculate_auto_sizes(n_samples, with_val=True)
 
         val_size = int(self.window_size * self.val_ratio) if self.val_ratio > 0 else 0
         actual_train_size = self.window_size - val_size
@@ -363,7 +355,7 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
         val_size: int,
     ) -> Iterator[Tuple[np.ndarray, np.ndarray, np.ndarray]]:
         """Generate expanding window splits with validation."""
-        min_train_size = self.window_size
+        min_train_size = self.window_size + (self.gap if val_size > 0 else 0)
         total_min = min_train_size + self.gap + self.test_size
 
         if n_samples < total_min:
@@ -380,10 +372,11 @@ class TimeSeriesSlidingWindowSplitCore(BaseCrossValidator):
             train_val_end_pos = test_start_pos - self.gap
 
             if val_size > 0:
-                current_val_size = int(train_val_end_pos * self.val_ratio)
-                train_end_pos = train_val_end_pos - current_val_size
+                current_val_size = int((train_val_end_pos - self.gap) * self.val_ratio)
+                val_start = train_val_end_pos - current_val_size
+                train_end_pos = val_start - self.gap
                 train_indices = sorted_indices[0:train_end_pos]
-                val_indices = sorted_indices[train_end_pos:train_val_end_pos]
+                val_indices = sorted_indices[val_start:train_val_end_pos]
             else:
                 train_indices = sorted_indices[0:train_val_end_pos]
                 val_indices = np.array([])
