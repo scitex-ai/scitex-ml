@@ -141,7 +141,7 @@ def generate_report_cmd(predictions, output_dir, labels, as_json, dry_run, yes):
     help="Dimensionality-reduction method.",
 )
 @click.option("--label-col", default=None, help="Column to colour points by.")
-@click.option("--supervised", is_flag=True, help="UMAP only — fit using the labels.")
+@click.option("--supervised", is_flag=True, help="UMAP only — fit using the labels (needs --label-col).")
 @click.option("--json", "as_json", is_flag=True, help="Emit result as JSON.")
 @click.option(
     "--dry-run", is_flag=True, help="Print what would be written, do nothing."

@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `scitex-ml reduce-dimensions -o pca.png` writes the figure to that path. With a relative path it
+  reported this path but wrote the figure into the installed `click` package (`click/core_out/`).
+- `--supervised` without `--label-col` is an error. Before, it was fitted as if all labels were the same.
 - A date without a time ("2023-01-15", "2023/01/15") is read as its midnight. Before,
   `TimeSeriesCalendarSplit` and `normalize_timestamp()` refused it.
 - The example on the first page of the documentation runs. It called a method that does not exist.
