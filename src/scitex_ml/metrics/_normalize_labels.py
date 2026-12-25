@@ -7,10 +7,29 @@
 
 __FILE__ = __file__
 
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from sklearn.preprocessing import LabelEncoder
+
+
+def integer_codes_to_positions(codes: Sequence, n_classes: int) -> Dict[int, int]:
+    """Return the class position (0, 1, 2, ...) of each integer label.
+
+    Labels inside ``0 .. n_classes - 1`` are positions already, also when a
+    class does not occur. Other labels (for example 1, 2, 3) are taken in
+    sorted order, and only when every class occurs: with a class missing,
+    nothing says which one, so this is an error and not a guess.
+    """
+    observed = [int(code) for code in np.unique(codes)]
+    if all(0 <= code < n_classes for code in observed):
+        return {code: code for code in range(n_classes)}
+    if len(observed) == n_classes:
+        return {code: position for position, code in enumerate(observed)}
+    raise ValueError(
+        f"the integer labels {observed} cannot be matched to {n_classes} classes: "
+        f"use the labels 0 to {n_classes - 1}, or labels of which each one occurs"
+    )
 
 
 def normalize_labels(
@@ -61,8 +80,9 @@ def normalize_labels(
 
         if data_is_int and labels_are_str:
             # Data: [0, 1], labels: ['Negative', 'Positive']
-            # Fit encoder on the integer data
-            le.fit(all_data_labels)
+            # The integers are positions in ``labels``: a class that does not
+            # occur keeps its place, so the names do not slide.
+            le.fit(sorted(integer_codes_to_positions(all_data_labels, len(labels))))
             # But use provided labels as names for display
             label_names = labels
         else:

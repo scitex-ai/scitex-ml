@@ -12,6 +12,19 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from sklearn.metrics import average_precision_score, precision_recall_curve
 
+from ._normalize_labels import integer_codes_to_positions
+
+
+def _integers_to_columns(y_true: np.ndarray, y_proba: np.ndarray) -> np.ndarray:
+    """Return the probability column (0, 1, 2, ...) of each integer label.
+
+    scikit-learn takes the label 1 as the positive class and drops a label
+    without a column, so the labels 1, 2 or 1, 2, 3 gave a wrong PR AUC.
+    """
+    n_classes = y_proba.shape[1] if y_proba.ndim == 2 and y_proba.shape[1] > 1 else 2
+    positions = integer_codes_to_positions(y_true, n_classes)
+    return np.array([positions[int(label)] for label in y_true])
+
 
 def calc_pre_rec_auc(
     y_true: np.ndarray,
@@ -48,7 +61,7 @@ def calc_pre_rec_auc(
             label_names = labels
             # If data contains integers, assume they map to label indices
             if isinstance(unique_labels[0], (int, np.integer)):
-                y_true_norm = y_true.astype(int)
+                y_true_norm = _integers_to_columns(y_true, y_proba)
             else:
                 # Data contains label names
                 label_map = {label: idx for idx, label in enumerate(labels)}
@@ -57,7 +70,7 @@ def calc_pre_rec_auc(
             unique_labels = sorted(np.unique(y_true))
             label_names = unique_labels
             if isinstance(unique_labels[0], (int, np.integer)):
-                y_true_norm = y_true.astype(int)
+                y_true_norm = _integers_to_columns(y_true, y_proba)
             else:
                 label_map = {label: idx for idx, label in enumerate(unique_labels)}
                 y_true_norm = np.array([label_map[y] for y in y_true])
