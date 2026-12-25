@@ -252,7 +252,6 @@ def test_pca_visual_parameters_returns_non_null_figure(sample_data):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skipif(True, reason="Source code has bug with use_independent_legend=True on single dataset (axes not iterable)")
 def test_pca_independent_legend_returns_non_null_figure(sample_data):
     """Test PCA with independent legend returns a non-null figure."""
     # Arrange
@@ -549,3 +548,14 @@ if __name__ == "__main__":
     import pytest
 
     pytest.main([os.path.abspath(__file__)])
+
+
+def test_pca_independent_legend_names_every_class(sample_data):
+    # Arrange
+    data, labels = sample_data["single"]
+    # Act
+    fig, legend_figs, _ = pca(data_all=[data], labels_all=[labels], use_independent_legend=True)
+    names = {t.get_text() for t in legend_figs[0].legends[0].get_texts()}
+    plt.close("all")
+    # Assert
+    assert names == {str(label) for label in labels}

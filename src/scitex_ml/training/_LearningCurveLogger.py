@@ -303,9 +303,15 @@ class LearningCurveLogger:
             if pivot_column is None:
                 df = pd.DataFrame(logged_dict[step_k])
             else:
+                df = pd.DataFrame(logged_dict[step_k])
+                # Arrays per batch (e.g. pred_proba) have no mean per epoch
+                for column in df.columns[df.dtypes == object]:
+                    if all(np.ndim(value) == 0 for value in df[column]):
+                        df[column] = df[column].astype(float)
+                    else:
+                        df = df.drop(columns=column)
                 df = (
-                    pd.DataFrame(logged_dict[step_k])
-                    .groupby(pivot_column)
+                    df.groupby(pivot_column)
                     .mean()
                     .reset_index()
                     .set_index(pivot_column)

@@ -41,10 +41,14 @@ both paths, install both: `pip install scitex scitex-ml` (or
 
 Heavy / format-specific dependencies are imported lazily via
 `scitex_dev.try_import_optional`. A missing dep does not crash
-`import scitex_ml`; the feature becomes unavailable at use-site and a
-clear `ImportError` (with `pip install ...` hint) fires only when
-called. Each gated dep exposes a `<NAME>_AVAILABLE` boolean for code
-that wants to feature-flag without raising.
+`import scitex_ml`. What you see instead depends on the feature:
+
+- The torch-backed names of the top-level package (`MultiTaskLoss`,
+  `get_optimizer`, `set_optimizer`, `EarlyStopping`, `LearningCurveLogger`)
+  are `None`. Test for `is None`; `scitex_dev.last_install_hint` names the
+  package to install.
+- `undersample()` and the `"ranger"` optimizer raise `ImportError` with a
+  `pip install ...` hint when called.
 
 Install extras as needed:
 

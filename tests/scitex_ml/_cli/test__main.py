@@ -120,3 +120,21 @@ def test_skills_list_includes_quick_start_leaf(runner):
 
 
 # EOF
+
+
+def test_json_flag_before_the_subcommand_gives_json(runner, predictions_csv):
+    # Arrange
+    after = runner.invoke(main, ["compute-metrics", predictions_csv, "--json"])
+    # Act
+    before = runner.invoke(main, ["--json", "compute-metrics", predictions_csv])
+    # Assert
+    assert json.loads(before.output) == json.loads(after.output)
+
+
+def test_json_flag_reaches_nested_subcommands(runner):
+    # Arrange
+    args = ["--json", "skills", "list"]
+    # Act
+    result = runner.invoke(main, args)
+    # Assert
+    assert json.loads(result.output)

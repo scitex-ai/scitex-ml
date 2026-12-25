@@ -51,8 +51,8 @@ Precision-Recall AUC score.
 
 ```python
 # Block-based (efficient for large datasets)
-calc_silhouette_score_block(X, labels, block_size=1000)
-calc_silhouette_samples_block(X, labels, block_size=1000)
+calc_silhouette_score_block(X, labels, metric="euclidean", n_jobs=1)
+calc_silhouette_samples_block(X, labels, metric="euclidean", n_jobs=1)
 
 # Exact (slow for large datasets)
 calc_silhouette_score_slow(X, labels)
@@ -69,19 +69,24 @@ All return float (score) or array (samples).
 # From model attributes (tree or linear)
 calc_feature_importance(
     model,
-    feature_names: List[str],
-    method: str = "auto",  # "auto", "tree", "coef"
-) -> Optional[Dict[str, float]]
+    feature_names: Optional[List[str]] = None,
+    top_n: Optional[int] = None,
+) -> Tuple[Dict[str, float], np.ndarray]  # by name, all values
 
 # Permutation-based
 calc_permutation_importance(
     model,
-    X_val: np.ndarray,
-    y_val: np.ndarray,
-    feature_names: List[str],
+    X: np.ndarray,
+    y: np.ndarray,
+    feature_names: Optional[List[str]] = None,
     n_repeats: int = 10,
-) -> Dict[str, float]
+    random_state: Optional[int] = None,
+    scoring: Optional[str] = None,
+) -> Tuple[Dict[str, float], Dict[str, float]]  # mean, std
 ```
+
+`calc_feature_importance` raises `ValueError` for a model with neither
+importances nor coefficients.
 
 See [19_feature-selection.md](19_feature-selection.md) for the higher-level `extract_feature_importance()` helper.
 

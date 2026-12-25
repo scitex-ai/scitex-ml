@@ -95,7 +95,7 @@ def calc_clf_report(
 ) -> Dict[str, Any]
 ```
 
-Wraps `sklearn.metrics.classification_report`. The `"value"` is the formatted report string.
+Wraps `sklearn.metrics.classification_report`. The `"value"` is a `pd.DataFrame` with one row per class and average, and the columns `precision`, `recall`, `f1-score` and `support`.
 
 ---
 
@@ -103,7 +103,7 @@ Wraps `sklearn.metrics.classification_report`. The `"value"` is the formatted re
 
 ```python
 def calc_bacc_from_conf_mat(
-    conf_mat: np.ndarray,
+    cm: np.ndarray,
 ) -> float
 ```
 

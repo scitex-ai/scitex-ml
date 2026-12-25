@@ -1,21 +1,21 @@
-"""Smoke test for scitex_ml.classification.examples.timeseries_cv_demo.
+"""The time series demonstration runs to its end with the current classes."""
 
-The test imports the target module and asserts the returned module
-matches its dotted name. Renames, broken peer deps, or missing
-optional deps all surface here as red, not as a silent skip.
-
-If a module legitimately requires an optional dep, that dep should
-be lazy-imported inside the function bodies — not at module top.
-"""
-
-import importlib
+from scitex_ml.classification.examples import timeseries_cv_demo as demo
 
 
-def test_module_imports_under_expected_dotted_name():
-    """Imported module's `__name__` matches the dotted target."""
+def test_demo_runs_and_writes_its_figure(tmp_path):
     # Arrange
-    target = "scitex_ml.classification.examples.timeseries_cv_demo"
+    figure = tmp_path / "sliding_window_splits.png"
     # Act
-    mod = importlib.import_module(target)
+    demo.main(str(tmp_path))
     # Assert
-    assert mod.__name__ == target
+    assert figure.stat().st_size > 1000
+
+
+def test_classifier_demo_scores_every_fold():
+    # Arrange
+    n_folds = 5
+    # Act
+    scores = demo.demo_classifier()
+    # Assert
+    assert len(scores) == n_folds

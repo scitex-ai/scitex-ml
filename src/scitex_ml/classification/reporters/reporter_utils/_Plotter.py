@@ -29,7 +29,7 @@ Features:
 
 import warnings
 from pathlib import Path
-from typing import Any, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 import scitex_logging as slogging
@@ -133,7 +133,7 @@ class Plotter:
 
         try:
             # Delegate to centralized conf_mat function from stx.ml.plt
-            fig = conf_mat(
+            fig, _ = conf_mat(
                 cm=confusion_matrix,
                 labels=labels,
                 title=title,

@@ -9,6 +9,8 @@ from natsort import natsorted
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import LabelEncoder
 
+from ._legends import detach_legends
+
 
 
 def pca(
@@ -91,24 +93,4 @@ def pca(
     if not use_independent_legend:
         return fig, None, pca_model
 
-    elif use_independent_legend:
-        legend_figs = []
-        for i, ax in enumerate(axes):
-            legend = ax.get_legend()
-            if legend:
-                legend_fig = plt.figure(figsize=(3, 2))
-                new_legend = legend_fig.gca().legend(
-                    handles=legend.legendHandles,
-                    labels=legend.texts,
-                    loc="center",
-                )
-                legend_fig.canvas.draw()
-                legend_filename = f"legend_{i}.png"
-                legend_fig.savefig(legend_filename, bbox_inches="tight")
-                legend_figs.append(legend_fig)
-                plt.close(legend_fig)
-
-        for ax in axes:
-            ax.legend_ = None
-            # ax.remove_legend()
-            return fig, legend_figs, pca_model
+    return fig, detach_legends(axes), pca_model

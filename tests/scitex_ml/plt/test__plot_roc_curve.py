@@ -10,6 +10,11 @@ be lazy-imported inside the function bodies — not at module top.
 
 import importlib
 
+import matplotlib.pyplot as plt
+import numpy as np
+
+from scitex_ml.plt import plot_roc_curve
+
 
 def test_module_imports_under_expected_dotted_name():
     """Imported module's `__name__` matches the dotted target."""
@@ -19,3 +24,14 @@ def test_module_imports_under_expected_dotted_name():
     mod = importlib.import_module(target)
     # Assert
     assert mod.__name__ == target
+
+
+def test_perfect_scores_give_an_area_of_one():
+    # Arrange
+    y_true = np.array([0, 0, 1, 1])
+    y_proba = np.array([0.1, 0.2, 0.8, 0.9])
+    # Act
+    _, metrics = plot_roc_curve(y_true, y_proba, labels=["Neg", "Pos"])
+    plt.close("all")
+    # Assert
+    assert metrics["roc_auc"][1] == 1.0

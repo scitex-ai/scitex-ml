@@ -24,7 +24,7 @@ class MultiTaskLoss(nn.Module):
 
 ### Parameters
 - `are_regression` — Boolean list, one per task. `True` = regression task, `False` = classification task. Length determines number of tasks
-- `reduction` — PyTorch reduction mode. Default: `"none"`
+- `reduction` — `"none"` (default) returns the list of scaled losses, `"sum"` and `"mean"` return one scalar over all tasks
 
 ### How it works
 
@@ -35,7 +35,7 @@ coeff_i = 1 / ((is_regression_i + 1) * var_i)
 scaled_loss_i = coeff_i * loss_i + log(std_i)
 ```
 
-Classification tasks (regression=False) use coefficient `1/(2*var)`, regression uses `1/var`.
+Classification tasks (regression=False) use coefficient `1/var`, regression uses `1/(2*var)`.
 
 ### forward()
 
@@ -45,7 +45,7 @@ def forward(self, losses: List[Tensor]) -> List[Tensor]
 
 - `losses` — List of per-task loss tensors, one per task
 
-Returns list of scaled loss tensors (same length as input).
+Returns the list of scaled loss tensors (same length as input), or one scalar with `reduction="sum"` or `"mean"`.
 
 ### Example
 
@@ -83,20 +83,20 @@ The `log_vars` are `nn.Parameter` instances — include `mtl.parameters()` in yo
 Module-level regularization helpers in `scitex_ml.loss._L1L2Losses`.
 
 ```python
-def l1(model, lambda_l1: float = 0.01) -> Tensor
-def l2(model, lambda_l2: float = 0.01) -> Tensor
+def l1(model, lambda_l1: float = 1.0) -> Tensor
+def l2(model, lambda_l2: float = 1.0) -> Tensor
 def elastic(model, alpha: float = 1.0, l1_ratio: float = 0.5) -> Tensor
 ```
 
 ### Parameters
 - `model` — PyTorch `nn.Module`
-- `lambda_l1` / `lambda_l2` — Regularization strength coefficient
+- `lambda_l1` / `lambda_l2` — Regularization strength; the penalty is multiplied by it. Up to version 0.2.0 it was ignored
 - `alpha` — Total regularization strength for elastic net
 - `l1_ratio` — Balance between L1 and L2 (0 = pure L2, 1 = pure L1)
 
 ### Note
 
-These functions allocate on CUDA (`.cuda()` call inside). Intended for GPU training contexts. `elastic` combines L1 and L2:
+The result is on the device of the model. `l2` adds up the L2 norm of each parameter tensor (not squared). `elastic` combines L1 and L2:
 
 ```
 elastic = alpha * (l1_ratio * L1 + (1 - l1_ratio) * L2)

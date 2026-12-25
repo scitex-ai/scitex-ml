@@ -26,10 +26,15 @@ class MultiTaskLoss(nn.Module):
         loss = mtl(losses)
         print(loss)
         # [tensor([0.4215], grad_fn=<AddBackward0>), tensor([0.6190], grad_fn=<AddBackward0>)]
+
+    reduction: "none" returns the list of scaled losses, "sum" and "mean" return
+    one scalar over all tasks.
     """
 
     def __init__(self, are_regression=[False, False], reduction="none"):
         super().__init__()
+        if reduction not in ("none", "sum", "mean"):
+            raise ValueError(f"reduction must be none, sum or mean, not {reduction!r}")
         fix_seeds(np=np, torch=torch, show=False)
         n_tasks = len(are_regression)
 
@@ -46,7 +51,10 @@ class MultiTaskLoss(nn.Module):
         scaled_losses = [
             coeffs[i] * losses[i] + torch.log(stds[i]) for i in range(len(losses))
         ]
-        return scaled_losses
+        if self.reduction == "none":
+            return scaled_losses
+        stacked = torch.stack(scaled_losses)
+        return stacked.sum() if self.reduction == "sum" else stacked.mean()
 
 
 # EOF

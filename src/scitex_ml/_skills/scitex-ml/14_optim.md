@@ -23,11 +23,11 @@ Optimizer class (e.g. `torch.optim.Adam`).
 
 ### Raises
 - `ValueError` — If name is not in the supported list
-- `ImportError` — If `"ranger"` is requested but `pytorch-optimizer` is not installed
+- `ImportError` — If `"ranger"` is requested and neither `pytorch-optimizer` nor the copy inside this package can be imported
 
 ### Ranger availability
 
-`"ranger"` uses `pytorch_optimizer.Ranger21` if available, falling back to a vendored `Ranger` implementation. Install with:
+`"ranger"` uses `pytorch_optimizer.Ranger21` if available, otherwise the `Ranger` copy inside this package, so it works without a further install. For Ranger21:
 
 ```bash
 pip install pytorch-optimizer
@@ -70,16 +70,6 @@ optimizer = scitex.ml.set_optimizer(
     lr=1e-4,
 )
 
-# Ranger optimizer (requires pytorch-optimizer)
+# Ranger optimizer
 optimizer = scitex.ml.set_optimizer(model, "ranger", lr=1e-3)
-```
-
----
-
-## get_set.py (advanced)
-
-`scitex_ml.optim._get_set` provides lower-level helpers for getting/setting optimizer state. Import directly if needed:
-
-```python
-from scitex_ml.optim._get_set import get_lr, set_lr
 ```

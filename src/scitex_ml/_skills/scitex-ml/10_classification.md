@@ -75,7 +75,7 @@ class ClassificationReporter:
 - `output_dir` — Base directory for all outputs (created automatically)
 - `tasks` — List of task names for multi-task mode; `None` for single-task mode
 - `precision` — Decimal places for numerical outputs. Default: `3`
-- `required_metrics` — Metrics to calculate. Default includes: `"balanced_accuracy"`, `"mcc"`, `"confusion_matrix"`, `"classification_report"`, `"roc_auc"`, `"roc_curve"`, `"pre_rec_auc"`, `"pre_rec_curve"`
+- `required_metrics` — Recorded in `config.json`. It does not select what is calculated: `calculate_metrics()` always calculates the same metrics. Default: `"balanced_accuracy"`, `"mcc"`, `"confusion_matrix"`, `"classification_report"`, `"roc_auc"`, `"roc_curve"`, `"pre_rec_auc"`, `"pre_rec_curve"`
 - `verbose` — Print initialization messages. Default: `True`
 
 ### calculate_metrics()
@@ -114,7 +114,10 @@ def save_summary(
 ) -> Path
 ```
 
-Saves metrics summary and triggers CV aggregation plots (with faded fold lines) if folds were tracked.
+Saves the metrics summary and returns its path.
+
+- Single-task mode, or exactly one task: the file is `cv_summary/summary.json` below the output directory of the task, whatever `filename` says. The CV aggregation plots (with faded fold lines) and the reports are created too.
+- Two or more tasks: only the summary of all tasks is written, to `filename`. No plots or reports are created.
 
 ### save_feature_importance()
 
