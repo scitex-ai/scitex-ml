@@ -15,6 +15,7 @@ import pandas as pd
 
 from scitex_logging import getLogger
 
+from ._storage import _remove_previous_scores
 from ._constants import FILENAME_PATTERNS
 
 logger = getLogger(__name__)
@@ -29,7 +30,14 @@ class CVSummaryMixin:
             logger.warning("No predictions stored for CV summary curves")
             return
 
-        all_y_true = np.concatenate([p["y_true"] for p in self.all_predictions])
+        if all("columns" in p for p in self.all_predictions):
+            all_y_true = np.concatenate([p["columns"] for p in self.all_predictions])
+        else:
+            # Predictions stored by earlier reporters have only the raw labels.
+            from scitex_ml.metrics import _normalize_labels
+
+            raw = np.concatenate([p["y_true"] for p in self.all_predictions])
+            all_y_true, _, _, _ = _normalize_labels(raw, raw)
         all_y_proba = np.concatenate([p["y_proba"] for p in self.all_predictions])
 
         roc_values = []
@@ -76,39 +84,35 @@ class CVSummaryMixin:
             all_y_true, all_y_proba, roc_mean, roc_std, pr_mean, pr_std, n_folds
         )
 
-        from scitex_ml.metrics import _normalize_labels
-
-        all_y_true_norm, _, label_names, _ = _normalize_labels(all_y_true, all_y_true)
-
         roc_title = f"ROC Curve (CV Summary) - AUC: {roc_mean:.3f} ± {roc_std:.3f} (n={n_folds})"
         roc_filename = FILENAME_PATTERNS["cv_summary_roc_curve_jpg"].format(
             mean=roc_mean, std=roc_std, n_folds=n_folds
         )
         self.plotter.create_overall_roc_curve(
-            all_y_true_norm,
+            all_y_true,
             all_y_proba,
-            labels=label_names,
             save_path=cv_summary_dir / roc_filename,
             title=roc_title,
             auc_mean=roc_mean,
             auc_std=roc_std,
             verbose=True,
         )
+        _remove_previous_scores(cv_summary_dir / roc_filename)
 
         pr_title = f"Precision-Recall Curve (CV Summary) - AP: {pr_mean:.3f} ± {pr_std:.3f} (n={n_folds})"
         pr_filename = FILENAME_PATTERNS["cv_summary_pr_curve_jpg"].format(
             mean=pr_mean, std=pr_std, n_folds=n_folds
         )
         self.plotter.create_overall_pr_curve(
-            all_y_true_norm,
+            all_y_true,
             all_y_proba,
-            labels=label_names,
             save_path=cv_summary_dir / pr_filename,
             title=pr_title,
             ap_mean=pr_mean,
             ap_std=pr_std,
             verbose=True,
         )
+        _remove_previous_scores(cv_summary_dir / pr_filename)
 
         logger.info(
             f"Created CV summary ROC curve: AUC = {roc_mean:.3f} ± {roc_std:.3f} (n={n_folds})"
@@ -143,25 +147,23 @@ class CVSummaryMixin:
             else:
                 y_proba_pos = y_proba
 
-            from scitex_ml.metrics import _normalize_labels
-
-            y_true_norm, _, _, _ = _normalize_labels(y_true, y_true)
-
-            fpr, tpr, _ = roc_curve(y_true_norm, y_proba_pos)
+            fpr, tpr, _ = roc_curve(y_true, y_proba_pos)
             roc_auc = auc(fpr, tpr)
             roc_df = pd.DataFrame({"FPR": fpr, "TPR": tpr})
             roc_filename = FILENAME_PATTERNS["cv_summary_roc_curve_csv"].format(
                 mean=roc_mean, std=roc_std, n_folds=n_folds
             )
-            self.storage.save(roc_df, f"{cv_summary_dir}/{roc_filename}")
+            path = self.storage.save(roc_df, f"{cv_summary_dir}/{roc_filename}")
+            _remove_previous_scores(path)
 
-            precision, recall, _ = precision_recall_curve(y_true_norm, y_proba_pos)
-            avg_precision = average_precision_score(y_true_norm, y_proba_pos)
+            precision, recall, _ = precision_recall_curve(y_true, y_proba_pos)
+            avg_precision = average_precision_score(y_true, y_proba_pos)
             pr_df = pd.DataFrame({"Recall": recall, "Precision": precision})
             pr_filename = FILENAME_PATTERNS["cv_summary_pr_curve_csv"].format(
                 mean=pr_mean, std=pr_std, n_folds=n_folds
             )
-            self.storage.save(pr_df, f"{cv_summary_dir}/{pr_filename}")
+            path = self.storage.save(pr_df, f"{cv_summary_dir}/{pr_filename}")
+            _remove_previous_scores(path)
 
     def save_cv_summary_confusion_matrix(self, summary: Dict[str, Any]) -> None:
         """Save and plot the CV summary confusion matrix."""
@@ -220,7 +222,8 @@ class CVSummaryMixin:
         else:
             cm_df = pd.DataFrame(overall_cm)
 
-        self.storage.save(cm_df, f"cv_summary/{cm_filename}", index=True)
+        path = self.storage.save(cm_df, f"cv_summary/{cm_filename}", index=True)
+        _remove_previous_scores(path)
 
         cv_summary_dir = self._create_subdir_if_needed("cv_summary")
         cv_summary_dir.mkdir(parents=True, exist_ok=True)
@@ -251,6 +254,7 @@ class CVSummaryMixin:
             save_path=cv_summary_dir / filename,
             title=title,
         )
+        _remove_previous_scores(cv_summary_dir / filename)
 
     def _save_cv_summary_metrics(self, summary: Dict[str, Any]) -> None:
         """Save individual CV summary metrics with mean/std/n_folds in filenames."""
@@ -272,7 +276,8 @@ class CVSummaryMixin:
                     n_folds=n_folds,
                 )
 
-                self.storage.save(stats, f"{cv_summary_dir}/{filename}")
+                path = self.storage.save(stats, f"{cv_summary_dir}/{filename}")
+                _remove_previous_scores(path)
 
     def _save_cv_summary_classification_report(self, summary: Dict[str, Any]) -> None:
         """Save CV summary classification report with mean ± std (n_folds=X) format."""

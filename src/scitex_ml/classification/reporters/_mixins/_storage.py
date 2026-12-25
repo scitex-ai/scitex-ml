@@ -8,6 +8,7 @@ Storage mixin for classification reporter.
 """
 
 
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
@@ -23,6 +24,25 @@ from ._constants import (
 )
 
 logger = getLogger(__name__)
+
+
+def _remove_previous_scores(path: Path) -> None:
+    """Retire only matching score files once the replacement exists."""
+    if not path.is_file():
+        return
+    score = r"-?(?:\d+\.\d{3}|nan|inf)"
+    suffix = score
+    if path.name.startswith("cv-summary_"):
+        # A summary over another number of folds is another result: keep it.
+        folds = re.search(r"_n-\d+$", path.stem)
+        suffix += rf"(?:_std-|_){score}{folds[0] if folds else ''}"
+    match = re.fullmatch(rf"(.+?-){suffix}", path.stem)
+    if match:
+        prefix = match[1]
+        for old in path.parent.glob(f"{prefix}*{path.suffix}"):
+            if old != path and re.fullmatch(suffix, old.stem[len(prefix):]):
+                if old.is_file() and not old.is_symlink():
+                    old.unlink()
 
 
 class StorageMixin:
@@ -94,7 +114,8 @@ class StorageMixin:
                 fold=fold
             )
 
-        self.storage.save(cm_df, f"{fold_dir}/{cm_filename}", index=True)
+        path = self.storage.save(cm_df, f"{fold_dir}/{cm_filename}", index=True)
+        _remove_previous_scores(path)
 
     def _save_classification_report(self, actual_value, fold, fold_dir):
         """Save classification report."""
@@ -124,12 +145,13 @@ class StorageMixin:
         filename = FILENAME_PATTERNS["fold_metric_with_value"].format(
             fold=fold, metric_name=metric_name, value=value
         )
-        save_metric(
+        path = save_metric(
             actual_value,
             self.output_dir / f"{fold_dir}/{filename}",
             fold=fold,
             precision=self.precision,
         )
+        _remove_previous_scores(path)
 
     def save(
         self,

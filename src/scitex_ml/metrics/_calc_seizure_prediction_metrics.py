@@ -29,6 +29,15 @@ from typing import Dict
 import numpy as np
 import pandas as pd
 
+from ._normalize_labels import LabelError
+
+
+def _seizure_mask(values, field):
+    values = np.asarray(values)
+    if not pd.Series(values).isin(["seizure", "interictal_control"]).all():
+        raise LabelError(f"{field} must contain only 'seizure' or 'interictal_control'")
+    return values == "seizure"
+
 
 def calc_seizure_window_prediction_metrics(
     y_true: np.ndarray,
@@ -88,13 +97,10 @@ def calc_seizure_window_prediction_metrics(
     ----------
     FDA guidance on seizure prediction devices
     """
-    # Create masks for seizure and interictal periods
-    seizure_mask = metadata["seizure_type"] == "seizure"
-    interictal_mask = metadata["seizure_type"] == "interictal_control"
-
-    # Convert string labels to binary for calculations
-    y_true_bin = (y_true == "seizure").astype(int)
-    y_pred_bin = (y_pred == "seizure").astype(int)
+    seizure_mask = _seizure_mask(metadata["seizure_type"], "seizure_type")
+    interictal_mask = ~seizure_mask
+    y_true_bin = _seizure_mask(y_true, "y_true")
+    y_pred_bin = _seizure_mask(y_pred, "y_pred")
 
     # True positives (seizure windows correctly identified)
     tp = np.sum((y_true_bin == 1) & (y_pred_bin == 1) & seizure_mask)
@@ -216,13 +222,10 @@ def calc_seizure_event_prediction_metrics(
             "Use calc_seizure_window_prediction_metrics for window-based metrics."
         )
 
-    # Create masks
-    seizure_mask = metadata["seizure_type"] == "seizure"
-    interictal_mask = metadata["seizure_type"] == "interictal_control"
-
-    # Convert string labels to binary
-    y_true_bin = (y_true == "seizure").astype(int)
-    y_pred_bin = (y_pred == "seizure").astype(int)
+    seizure_mask = _seizure_mask(metadata["seizure_type"], "seizure_type")
+    interictal_mask = ~seizure_mask
+    y_true_bin = _seizure_mask(y_true, "y_true")
+    y_pred_bin = _seizure_mask(y_pred, "y_pred")
 
     # Event-based sensitivity calculation
     # Group by seizure_id and check if any window in that event was predicted

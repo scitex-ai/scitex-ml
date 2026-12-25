@@ -91,20 +91,17 @@ def extract_feature_importance(
         else:
             raise ValueError(f"Unknown method: {method}")
 
-        # Normalize to sum to 1
-        importances = importances / importances.sum()
-
-        # Create dictionary sorted by importance
-        importance_dict = dict(zip(feature_names, importances))
-        importance_dict = dict(
-            sorted(importance_dict.items(), key=lambda x: x[1], reverse=True)
-        )
-
-        return importance_dict
-
     except Exception as e:
         warnings.warn(f"Failed to extract feature importance: {e}")
         return None
+
+    if len(feature_names) != len(importances):
+        raise ValueError(
+            f"Number of feature names ({len(feature_names)}) "
+            f"does not match number of importances ({len(importances)})"
+        )
+    importances = importances / importances.sum()
+    return dict(sorted(zip(feature_names, importances), key=lambda x: x[1], reverse=True))
 
 
 def select_features_univariate(
@@ -158,7 +155,7 @@ def select_features_univariate(
     score_func_callable = score_func_map[score_func]
 
     # Impute NaN values
-    imputer = SimpleImputer(strategy=impute_strategy)
+    imputer = SimpleImputer(strategy=impute_strategy, keep_empty_features=True)
     X_train_imputed = imputer.fit_transform(X_train)
     X_val_imputed = imputer.transform(X_val)
 

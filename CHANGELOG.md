@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Classification reports reject mixed named and unnamed tasks and require a fold number after the first call per task.
+- Saved settings retain their full precision, and rounding metrics preserves integer counts and boolean flags.
+- Calendar splits convert timezone-aware timestamps to UTC before sorting and grouping them.
+- Univariate feature selection keeps the original feature indices and names when a training column is entirely missing.
+- Incremental label encoding keeps existing codes stable and returns integer labels as integers.
+- Seizure metrics raise `LabelError` for labels outside `seizure` and `interictal_control` in either calculation.
+- Sliding windows respect both validation gaps, balance by sample position and return the requested number of automatic splits.
+- `TimeSeriesStratifiedSplit` documentation and plot captions now explain that chronological windows can have different class proportions.
+- ROC and precision-recall plots follow the supplied probability column order for integer classes.
+- Each `Classifier` call returns an independent, unfitted model, including when a scaler is supplied.
+- Cross-validation reports flag non-finite scores and missing confusion matrices as incomplete.
+- Reporter saves raise an error when a write fails or leaves no output.
+- Summary tables and fold statistics include NumPy scalar scores such as `float32`.
+- Feature importance calculations reject a different number of feature names and model inputs.
+- Rerunning a fold replaces its predictions and removes superseded score files after the replacement is saved.
+
 ## [0.4.0] — 2026-12-25
 
 ### Fixed

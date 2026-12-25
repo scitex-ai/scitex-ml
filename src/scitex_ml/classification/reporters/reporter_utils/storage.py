@@ -36,7 +36,7 @@ class MetricStorage:
 
     Features:
     - Creates directories only when actually needed
-    - Rounds numerical values to specified precision
+    - Rounds floating-point metrics to specified precision
     - Graceful error handling with informative messages
     - Supports all standard data formats
     """
@@ -63,7 +63,9 @@ class MetricStorage:
 
     def _round_numeric(self, data: Any) -> Any:
         """Round numeric values to specified precision."""
-        if isinstance(data, (int, float, np.integer, np.floating)):
+        if isinstance(data, (np.bool_, np.integer)):
+            return data.item()
+        if isinstance(data, (float, np.floating)):
             return round(float(data), self.precision)
         elif isinstance(data, dict):
             return {k: self._round_numeric(v) for k, v in data.items()}
@@ -77,7 +79,13 @@ class MetricStorage:
             return data
 
     def save(
-        self, data: Any, relative_path: Union[str, Path], verbose=True, **kwargs
+        self,
+        data: Any,
+        relative_path: Union[str, Path],
+        verbose=True,
+        *,
+        metric: bool = False,
+        **kwargs,
     ) -> Path:
         """
         Save data with lazy directory creation and precision control.
@@ -92,6 +100,8 @@ class MetricStorage:
             Path relative to base_dir
         verbose : bool, optional
             Print save confirmation
+        metric : bool, optional
+            Round floating-point metric values to the configured precision.
         **kwargs : dict
             Additional keyword arguments passed to scitex_io.save (e.g., index=True for CSV)
 
@@ -100,8 +110,8 @@ class MetricStorage:
         Path
             Absolute path to saved file
         """
-        # Round numerical values for precision control
-        data = self._round_numeric(data)
+        if metric:
+            data = self._round_numeric(data)
 
         # Construct full path and resolve to absolute
         full_path = (self.base_dir / relative_path).resolve()
@@ -110,25 +120,17 @@ class MetricStorage:
         full_path.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            # Use scitex_io.save for all file types (handles json, csv, figures, text, etc.)
-            # IMPORTANT: use_caller_path=False to avoid nested directory issues
-            # IMPORTANT: full_path must be absolute to prevent _out directory creation
             stx_io_save(data, str(full_path), use_caller_path=False, **kwargs)
-
-            if verbose or self.verbose:
-                import scitex_logging as logging
-
-                logger = logging.getLogger(__name__)
-                logger.info(f"Saved to: {full_path}")
-
-            return full_path.absolute()
-
         except Exception as e:
+            raise OSError(f"Failed to save {full_path}: {e}") from e
+        if not full_path.exists():
+            raise OSError(f"Save did not create {full_path}")
+
+        if verbose or self.verbose:
             import scitex_logging as logging
 
-            logger = logging.getLogger(__name__)
-            logger.warning(f"Failed to save {relative_path}: {e}")
-            return full_path.absolute()
+            logging.getLogger(__name__).info(f"Saved to: {full_path}")
+        return full_path
 
 
 def save_metric(
@@ -158,36 +160,17 @@ def save_metric(
     """
     # Resolve to absolute path to prevent _out directory creation
     path = Path(path).resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-
-    # Round numerical values recursively
-    def round_value(val, prec):
-        if isinstance(val, (int, float, np.integer, np.floating)):
-            return round(float(val), prec)
-        elif isinstance(val, dict):
-            return {k: round_value(v, prec) for k, v in val.items()}
-        elif isinstance(val, (list, tuple)):
-            return type(val)(round_value(v, prec) for v in val)
-        else:
-            return val
-
-    metric_value = round_value(metric_value, precision)
-
-    # Prepare data structure
+    storage = MetricStorage(path.parent, precision=precision, verbose=False)
     if isinstance(metric_value, dict):
-        data = metric_value
+        data = metric_value.copy()
     else:
-        metric_name = path.stem  # Use filename as metric name
-        data = {"metric": metric_name, "value": metric_value}
+        data = {"metric": path.stem, "value": metric_value}
 
     # Add fold information if provided
     if fold is not None:
         data["fold"] = fold
 
-    # IMPORTANT: use_caller_path=False and absolute path to avoid nested directory issues
-    stx_io_save(data, str(path), use_caller_path=False)
-
-    return path
+    return storage.save(data, path.name, metric=True, verbose=False)
 
 
 def create_directory_structure_lazy(

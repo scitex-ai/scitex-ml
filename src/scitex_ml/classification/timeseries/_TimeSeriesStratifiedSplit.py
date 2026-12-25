@@ -9,7 +9,7 @@ __FILE__ = "_TimeSeriesStratifiedSplit.py"
 
 """
 Functionalities:
-  - Implements time series cross-validation with stratification support
+  - Implements chronological time series cross-validation
   - Ensures chronological order (test data always after training data)
   - Supports optional validation set between train and test
   - Maintains temporal gaps to prevent data leakage
@@ -48,13 +48,12 @@ logger = logging.getLogger(__name__)
 
 class TimeSeriesStratifiedSplit(BaseCrossValidator):
     """
-    Time series cross-validation with stratification support.
+    Chronological time series cross-validation.
 
     This splitter ensures:
     1. Test data is always chronologically after training data
     2. Optional validation set between train and test
-    3. Class balance preservation in splits
-    4. Gap period between train and test to avoid leakage
+    3. Gap period between train and test to avoid leakage
 
     Parameters
     ----------
@@ -67,7 +66,8 @@ class TimeSeriesStratifiedSplit(BaseCrossValidator):
     gap : int
         Number of samples to exclude between train and test (default: 0)
     stratify : bool
-        Whether to maintain class proportions (default: True)
+        Accepted for compatibility. Neither split method rebalances classes.
+        A class that occurs only later can be absent from early windows.
     random_state : int, optional
         Random seed for reproducibility (default: None)
 
@@ -328,7 +328,7 @@ class TimeSeriesStratifiedSplit(BaseCrossValidator):
 
     def plot_splits(self, X, y=None, timestamps=None, figsize=(12, 6), save_path=None):
         """
-        Visualize the stratified time series splits.
+        Visualize the chronological time series splits.
 
         Shows train (blue), validation (green), and test (red) sets.
         When val_ratio=0, only shows train and test.
@@ -569,8 +569,6 @@ class TimeSeriesStratifiedSplit(BaseCrossValidator):
         ax.set_ylabel("Fold")
 
         title = f"Time Series Stratified Split Visualization ({split_type})"
-        if self.stratify:
-            title += "\nMaintains class balance across splits"
         if self.gap > 0:
             title += f", Gap: {self.gap} samples"
         title += "\nRectangles show ranges, dots show actual data points"

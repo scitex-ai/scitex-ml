@@ -19,7 +19,7 @@ class TimeSeriesStrategy(Enum):
     Attributes
     ----------
     STRATIFIED : str
-        Single time series with class balance preservation
+        Chronological splits of one time series
     BLOCKING : str
         Multiple independent time series (e.g., different patients)
     SLIDING : str
@@ -30,7 +30,7 @@ class TimeSeriesStrategy(Enum):
         Fixed train/test split at specific time point
     """
 
-    STRATIFIED = "stratified"  # Single time series with class balance
+    STRATIFIED = "stratified"  # Single time series
     BLOCKING = "blocking"  # Multiple time series (e.g., patients)
     SLIDING = "sliding"  # Sliding window approach
     EXPANDING = "expanding"  # Expanding window (train grows)
@@ -74,7 +74,7 @@ class TimeSeriesStrategy(Enum):
             Description of the strategy
         """
         descriptions = {
-            self.STRATIFIED: "Maintains class balance while respecting time order",
+            self.STRATIFIED: "Preserves time order without rebalancing classes",
             self.BLOCKING: "Handles multiple independent time series",
             self.SLIDING: "Uses fixed-size sliding windows through time",
             self.EXPANDING: "Training set expands while test moves forward",

@@ -291,6 +291,7 @@ class SlidingWindowPlottingMixin:
         }
 
         if y is not None:
+            y = np.asarray(y)
             class_colors = {
                 "train": (
                     COLORS["RGBA_NORM"]["blue"],

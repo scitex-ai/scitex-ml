@@ -28,6 +28,7 @@ Prerequisites:
 from typing import Dict, List, Optional, Union
 
 from sklearn.base import BaseEstimator as _BaseEstimator
+from sklearn.base import clone as _clone
 from sklearn.discriminant_analysis import (
     QuadraticDiscriminantAnalysis as _QuadraticDiscriminantAnalysis,
 )
@@ -115,10 +116,9 @@ class Classifier:
                 f"Unknown classifier: {clf_str}. Available options: {self.list}"
             )
 
+        clf = _clone(self.clf_candi[clf_str])
         if scaler is not None:
-            clf = _make_pipeline(scaler, self.clf_candi[clf_str])
-        else:
-            clf = self.clf_candi[clf_str]
+            return _make_pipeline(_clone(scaler, safe=False), clf)
         return clf
 
     @property

@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 import scitex_logging as slogging
+from scitex_ml.metrics._normalize_labels import labels_to_columns
 
 logger = slogging.getLogger(__name__)
 
@@ -297,12 +298,8 @@ class Plotter:
                 else:
                     y_proba_pos = y_proba
 
-                # Determine pos_label for string labels
-                pos_label = None
-                if labels and len(labels) >= 2:
-                    pos_label = labels[1]  # Second label is positive class
-
-                fpr, tpr, _ = roc_curve(y_true, y_proba_pos, pos_label=pos_label)
+                y_true, _ = labels_to_columns(y_true, y_proba, labels)
+                fpr, tpr, _ = roc_curve(y_true, y_proba_pos)
                 roc_auc = auc(fpr, tpr)
 
                 fig, ax = plt.subplots(figsize=(8, 8))  # Square figure
@@ -403,6 +400,7 @@ class Plotter:
                 else:
                     y_proba_pos = y_proba
 
+                y_true, _ = labels_to_columns(y_true, y_proba, labels)
                 precision, recall, _ = precision_recall_curve(y_true, y_proba_pos)
                 avg_precision = average_precision_score(y_true, y_proba_pos)
 
@@ -584,6 +582,7 @@ class Plotter:
 
             # Plot 2: ROC Curve
             if has_roc:
+                y_true, _ = labels_to_columns(y_true, y_proba, labels)
                 ax = fig.add_subplot(gs[positions[plot_idx]])
                 plot_idx += 1
 
@@ -597,12 +596,7 @@ class Plotter:
                     else:
                         y_proba_pos = y_proba
 
-                    # Determine pos_label for string labels
-                    pos_label = None
-                    if labels and len(labels) >= 2:
-                        pos_label = labels[1]  # Second label is positive class
-
-                    fpr, tpr, _ = roc_curve(y_true, y_proba_pos, pos_label=pos_label)
+                    fpr, tpr, _ = roc_curve(y_true, y_proba_pos)
                     roc_auc = auc(fpr, tpr)
 
                     ax.plot(fpr, tpr, label=f"AUC = {roc_auc:.3f}", linewidth=2)
@@ -641,27 +635,8 @@ class Plotter:
                 else:
                     y_proba_pos = y_proba
 
-                # Convert string labels to integer indices if needed
-                y_true_for_pr = y_true
-                if y_true.dtype.kind in (
-                    "U",
-                    "S",
-                    "O",
-                ):  # Unicode, bytes, or object (string)
-                    if labels:
-                        label_to_idx = {label: idx for idx, label in enumerate(labels)}
-                        y_true_for_pr = np.array([label_to_idx[yt] for yt in y_true])
-                    else:
-                        unique_labels = np.unique(y_true)
-                        label_to_idx = {
-                            label: idx for idx, label in enumerate(unique_labels)
-                        }
-                        y_true_for_pr = np.array([label_to_idx[yt] for yt in y_true])
-
-                precision, recall, _ = precision_recall_curve(
-                    y_true_for_pr, y_proba_pos
-                )
-                avg_precision = average_precision_score(y_true_for_pr, y_proba_pos)
+                precision, recall, _ = precision_recall_curve(y_true, y_proba_pos)
+                avg_precision = average_precision_score(y_true, y_proba_pos)
 
                 ax.plot(
                     recall, precision, label=f"AP = {avg_precision:.3f}", linewidth=2
@@ -703,7 +678,7 @@ class Plotter:
                         value = value["value"]
                     if value is not None:
                         metric_names.append(display_name)
-                        if isinstance(value, (int, float)):
+                        if isinstance(value, (int, float, np.integer, np.floating)):
                             metric_values.append(f"{value:.4f}")
                         else:
                             metric_values.append(str(value))
@@ -925,27 +900,9 @@ class Plotter:
                 y_proba = fold_data["y_proba"]
                 fold_idx = fold_data.get("fold", 0)
 
-                # Convert string labels to integer indices if needed
-                y_true_numeric = y_true
-                if y_true.dtype.kind in (
-                    "U",
-                    "S",
-                    "O",
-                ):  # Unicode, bytes, or object (string)
-                    if class_labels and len(class_labels) >= 2:
-                        label_to_idx = {
-                            label: idx for idx, label in enumerate(class_labels)
-                        }
-                        y_true_numeric = np.array(
-                            [label_to_idx.get(yt, 0) for yt in y_true]
-                        )
-                    else:
-                        # Infer labels from unique values
-                        unique_labels = np.unique(y_true)
-                        label_to_idx = {
-                            label: idx for idx, label in enumerate(unique_labels)
-                        }
-                        y_true_numeric = np.array([label_to_idx[yt] for yt in y_true])
+                y_true_numeric = fold_data.get("columns")
+                if y_true_numeric is None:
+                    y_true_numeric, _ = labels_to_columns(y_true, y_proba, class_labels)
 
                 # Handle binary classification
                 if y_proba.ndim == 2 and y_proba.shape[1] == 2:
