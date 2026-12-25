@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `calc_conf_mat()` keeps each class name on its class when the data are integers, `labels` are
+  names and a class does not occur. Before, `calc_conf_mat([1, 1, 2, 2, 2], ...,
+  labels=["Wake", "NREM", "REM"])` counted the NREM rows under Wake and the REM rows under NREM,
+  without an error. This reached the reporter in every fold without one of the classes, and the
+  summed matrix. Please compute such tables again. `calc_bacc()`, `calc_mcc()` and
+  `calc_clf_report()` read the labels in the same way.
+- `calc_pre_rec_auc()` gives the right PR AUC for integer labels that do not start at 0. Before,
+  a perfect classifier with the labels 1 and 2 had 0.5, and with 1, 2 and 3 had 0.333, without
+  an error, while ROC AUC was 1.0. `metrics`, `report` and the cross-validation reporter gave
+  these values. Please compute such values again.
+
+### Changed
+
+- Integer labels are the positions 0, 1, 2, ... of the classes. Labels that do not start at 0
+  (for example 1, 2, 3) are taken in sorted order, and only when each class occurs. Otherwise
+  nothing says which class is missing, and the labels are refused: `normalize_labels()` raises
+  `ValueError`, and `calc_pre_rec_auc()` gives `nan` with the reason under `error`.
+
 ## [0.3.2] — 2026-12-25
 
 ### Fixed
