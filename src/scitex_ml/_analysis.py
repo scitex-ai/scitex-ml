@@ -97,8 +97,7 @@ def _load_predictions(
         n_empty = int(df[column].isna().sum())
         if n_empty:
             raise AnalysisError(
-                f"{path}: {n_empty} row(s) have no label in {column!r}. A class "
-                "called 'None', 'NA' or 'null' is read as an empty cell: rename it"
+                f"{path}: {n_empty} row(s) have no label in {column!r}: the cell is empty"
             )
     y_true = df["y_true"].to_numpy()
     y_pred = df["y_pred"].to_numpy()
@@ -152,6 +151,7 @@ def compute_metrics(
     and ``pr_auc`` are added too.
     """
     from scitex_ml import metrics as _m
+    from scitex_ml.metrics import LabelError
 
     out: Dict[str, Any] = {
         "n_samples": int(len(y_true)),
@@ -159,7 +159,10 @@ def compute_metrics(
         "mcc": float(_m.calc_mcc(y_true, y_pred)["value"]),
     }
 
-    cm = _m.calc_conf_mat(y_true, y_pred, labels=labels)["value"]
+    try:
+        cm = _m.calc_conf_mat(y_true, y_pred, labels=labels)["value"]
+    except LabelError as error:
+        raise AnalysisError(str(error)) from error
     # calc_conf_mat returns a labelled DataFrame; serialise it JSON-safe.
     out["confusion_matrix"] = cm.to_numpy().astype(int).tolist()
     out["labels"] = [str(c) for c in cm.columns.tolist()]

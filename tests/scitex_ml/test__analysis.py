@@ -177,12 +177,35 @@ def test_run_metrics_refuses_a_missing_probability_column(tmp_path):
         call()
 
 
-def test_run_metrics_says_when_a_class_name_is_read_as_empty(tmp_path):
+def test_run_metrics_counts_a_class_called_none(tmp_path):
     # Arrange
     path = tmp_path / "none.csv"
     path.write_text("y_true,y_pred\nNone,None\nlow,low\nhigh,low\n")
     # Act
+    out = _analysis.run_metrics(str(path))
+    # Assert
+    assert out["metrics"]["balanced_accuracy"] == pytest.approx(2 / 3)
+
+
+def test_run_metrics_refuses_an_empty_label(tmp_path):
+    # Arrange
+    path = tmp_path / "empty.csv"
+    path.write_text("y_true,y_pred\n,low\nlow,low\nhigh,low\n")
+    # Act
     call = lambda: _analysis.run_metrics(str(path))
     # Assert
-    with pytest.raises(_analysis.AnalysisError, match="rename it"):
+    with pytest.raises(_analysis.AnalysisError, match="1 row"):
         call()
+
+
+def test_run_metrics_gives_the_right_pr_auc_for_classes_from_one(tmp_path):
+    # Arrange
+    y = np.repeat([1, 2, 3], 4)
+    table = {"y_true": y, "y_pred": y}
+    table.update({f"y_proba_{c}": np.where(y == c, 0.9, 0.05) for c in (1, 2, 3)})
+    path = tmp_path / "from_one.csv"
+    pd.DataFrame(table).to_csv(path, index=False)
+    # Act
+    out = _analysis.run_metrics(str(path))
+    # Assert
+    assert out["metrics"]["pr_auc"] == pytest.approx(1.0)

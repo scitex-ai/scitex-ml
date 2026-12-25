@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from sklearn.metrics import matthews_corrcoef
 
-from ._normalize_labels import normalize_labels
+from ._normalize_labels import LabelError, normalize_labels
 
 
 def calc_mcc(
@@ -51,6 +51,8 @@ def calc_mcc(
             "fold": fold,
             "labels": label_names,
         }
+    except LabelError:
+        raise
     except Exception as e:
         return {
             "metric": "mcc",

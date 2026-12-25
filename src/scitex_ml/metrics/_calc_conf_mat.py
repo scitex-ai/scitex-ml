@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix as sklearn_confusion_matrix
 
-from ._normalize_labels import normalize_labels
+from ._normalize_labels import LabelError, normalize_labels
 import scitex_logging as slogging
 
 logger = slogging.getLogger(__name__)
@@ -82,6 +82,8 @@ def calc_conf_mat(
             "labels": label_names,
             "normalize": normalize,
         }
+    except LabelError:
+        raise
     except Exception as e:
         logger.exception(f"calc_conf_mat failed: {e}")
         return {

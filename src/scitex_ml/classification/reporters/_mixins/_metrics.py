@@ -58,16 +58,22 @@ class MetricsMixin:
 
         if labels is None:
             unique_labels = sorted(np.unique(np.concatenate([y_true, y_pred])))
-            labels = [f"Class_{i}" for i in unique_labels]
+            label_map = {i: f"Class_{i}" for i in unique_labels}
+            labels = list(label_map.values())
+        elif isinstance(labels, dict):
+            label_map = labels
+            labels = [label_map[code] for code in sorted(label_map)]
+        else:
+            label_map = labels
 
         metrics = {}
         metrics["balanced-accuracy"] = calc_bacc(y_true, y_pred, fold=fold)
         metrics["mcc"] = calc_mcc(y_true, y_pred, fold=fold)
         metrics["confusion_matrix"] = calc_conf_mat(
-            y_true=y_true, y_pred=y_pred, labels=labels, fold=fold
+            y_true=y_true, y_pred=y_pred, labels=label_map, fold=fold
         )
         metrics["classification_report"] = calc_clf_report(
-            y_true, y_pred, labels, fold=fold
+            y_true, y_pred, label_map, fold=fold
         )
 
         if y_proba is not None:
@@ -75,10 +81,10 @@ class MetricsMixin:
                 from scitex_ml.metrics import calc_pre_rec_auc, calc_roc_auc
 
                 metrics["roc-auc"] = calc_roc_auc(
-                    y_true, y_proba, labels=labels, fold=fold, return_curve=False
+                    y_true, y_proba, labels=label_map, fold=fold, return_curve=False
                 )
                 metrics["pr-auc"] = calc_pre_rec_auc(
-                    y_true, y_proba, labels=labels, fold=fold, return_curve=False
+                    y_true, y_proba, labels=label_map, fold=fold, return_curve=False
                 )
             except Exception as e:
                 logger.warning(f"Could not calculate AUC metrics: {e}")

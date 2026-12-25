@@ -32,6 +32,7 @@ from ._calc_silhouette_score import (
 )
 
 # Modern standardized calc_* functions
+from ._normalize_labels import LabelError
 from ._normalize_labels import normalize_labels as _normalize_labels
 
 __all__ = [
