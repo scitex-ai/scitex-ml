@@ -186,3 +186,16 @@ def test_run_metrics_says_when_a_class_name_is_read_as_empty(tmp_path):
     # Assert
     with pytest.raises(_analysis.AnalysisError, match="rename it"):
         call()
+
+
+def test_run_metrics_gives_the_right_pr_auc_for_classes_from_one(tmp_path):
+    # Arrange
+    y = np.repeat([1, 2, 3], 4)
+    table = {"y_true": y, "y_pred": y}
+    table.update({f"y_proba_{c}": np.where(y == c, 0.9, 0.05) for c in (1, 2, 3)})
+    path = tmp_path / "from_one.csv"
+    pd.DataFrame(table).to_csv(path, index=False)
+    # Act
+    out = _analysis.run_metrics(str(path))
+    # Assert
+    assert out["metrics"]["pr_auc"] == pytest.approx(1.0)
