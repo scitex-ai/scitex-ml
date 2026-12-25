@@ -32,7 +32,8 @@ class EarlyStopping:
 - `best_score` — Best score seen so far
 - `counter` — Steps without improvement
 - `best_i_global` — Global step index of the best score
-- `models_spaths_dict` — Dict of `{model: save_path}` at the best checkpoint
+- `models_spaths_dict` — Dict of `{model: save_path}` at the best checkpoint; the full path of the file
+  (a relative path is saved under `<script>_out/`)
 
 ### Calling `__call__`
 
