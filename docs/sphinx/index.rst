@@ -11,8 +11,9 @@ loss / metrics / optim, clustering, sampling, and sklearn integration.
 
    clf = scitex_ml.Classifier()("LogisticRegression")
    clf.fit(X_tr, y_tr)
-   reporter = scitex_ml.ClassificationReporter("./results")
-   reporter.calc_metrics(y_te, clf.predict(X_te), clf.predict_proba(X_te))
+   reporter = scitex_ml.ClassificationReporter(output_dir="./results")
+   reporter.calculate_metrics(y_te, clf.predict(X_te), clf.predict_proba(X_te))
+   reporter.save_summary()
 
 The umbrella ``scitex-python`` exposes this package as ``scitex.ml``.
 Generative-AI utilities (``GenAI``, agents, image / audio / video) live in
