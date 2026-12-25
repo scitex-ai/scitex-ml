@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-25
+
 ### Fixed
 
 - A date without a time ("2023-01-15", "2023/01/15") is read as its midnight. Before,
