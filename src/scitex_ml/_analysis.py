@@ -97,8 +97,7 @@ def _load_predictions(
         n_empty = int(df[column].isna().sum())
         if n_empty:
             raise AnalysisError(
-                f"{path}: {n_empty} row(s) have no label in {column!r}. A class "
-                "called 'None', 'NA' or 'null' is read as an empty cell: rename it"
+                f"{path}: {n_empty} row(s) have no label in {column!r}: the cell is empty"
             )
     y_true = df["y_true"].to_numpy()
     y_pred = df["y_pred"].to_numpy()
