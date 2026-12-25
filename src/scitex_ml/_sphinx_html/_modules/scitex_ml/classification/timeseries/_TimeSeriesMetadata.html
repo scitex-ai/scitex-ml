@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.timeseries._TimeSeriesMetadata &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.classification.timeseries._TimeSeriesMetadata &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,15 +329,15 @@
   <h1>Source code for scitex_ml.classification.timeseries._TimeSeriesMetadata</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-09-21 20:48:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-09-21 20:48:00 (ywatanabe)"</span>
 <span class="c1"># File: _TimeSeriesMetadata.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Time series metadata dataclass.</span>
 
 <span class="sd">Stores comprehensive metadata about time series datasets for informed</span>
 <span class="sd">cross-validation strategy selection.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
@@ -343,7 +347,7 @@
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">TimeSeriesMetadata</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Metadata about the time series data.</span>
 
 <span class="sd">    This dataclass captures essential characteristics of time series data</span>
@@ -394,9 +398,9 @@
 <span class="sd">    ...     class_distribution={0: 0.5, 1: 0.5}</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt;</span>
-<span class="sd">    &gt;&gt;&gt; print(f&quot;Dataset has {metadata.n_samples} samples&quot;)</span>
-<span class="sd">    &gt;&gt;&gt; print(f&quot;Number of groups: {len(metadata.group_sizes) if metadata.group_sizes else 0}&quot;)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; print(f"Dataset has {metadata.n_samples} samples")</span>
+<span class="sd">    &gt;&gt;&gt; print(f"Number of groups: {len(metadata.group_sizes) if metadata.group_sizes else 0}")</span>
+<span class="sd">    """</span>
 
     <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">n_features</span><span class="p">:</span> <span class="nb">int</span>
@@ -413,62 +417,62 @@
 <div class="viewcode-block" id="TimeSeriesMetadata.get_summary">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.get_summary">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Generate human-readable summary of the metadata.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        str</span>
 <span class="sd">            Formatted summary string</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="sa">f</span><span class="s2">&quot;Time Series Dataset Metadata:&quot;</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">&quot;  Samples: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">&quot;  Features: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_features</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"Time Series Dataset Metadata:"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"  Samples: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_samples</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"  Features: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_features</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="p">]</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_classes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Classes: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_classes</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Classes: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_classes</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">class_distribution</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Class balance: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">class_distribution</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Class balance: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">class_distribution</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_groups</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">group_sizes</span><span class="p">:</span>
             <span class="n">n_groups</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group_sizes</span><span class="p">)</span>
             <span class="n">avg_size</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group_sizes</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">/</span> <span class="n">n_groups</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Groups: </span><span class="si">{</span><span class="n">n_groups</span><span class="si">}</span><span class="s2"> (avg size: </span><span class="si">{</span><span class="n">avg_size</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Groups: </span><span class="si">{</span><span class="n">n_groups</span><span class="si">}</span><span class="s2"> (avg size: </span><span class="si">{</span><span class="n">avg_size</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_range</span><span class="p">:</span>
             <span class="n">duration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_range</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_range</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Time range: </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> units&quot;</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Time range: </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> units"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Sampling rate: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> Hz&quot;</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Sampling rate: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> Hz"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_gaps</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Has gaps: Yes (max: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_gap_size</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Has gaps: Yes (max: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_gap_size</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="TimeSeriesMetadata.suggest_strategy">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesMetadata.suggest_strategy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">suggest_strategy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Suggest appropriate CV strategy based on metadata.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        str</span>
 <span class="sd">            Suggested strategy name</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_groups</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;blocking&quot;</span>
+            <span class="k">return</span> <span class="s2">"blocking"</span>
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_classes</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_balanced</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;stratified&quot;</span>
+            <span class="k">return</span> <span class="s2">"stratified"</span>
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">sampling_rate</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;sliding&quot;</span>  <span class="c1"># High frequency data</span>
+            <span class="k">return</span> <span class="s2">"sliding"</span>  <span class="c1"># High frequency data</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;expanding&quot;</span>  <span class="c1"># Default for simple time series</span></div>
+            <span class="k">return</span> <span class="s2">"expanding"</span>  <span class="c1"># Default for simple time series</span></div>
 </div>
 
 </pre></div>

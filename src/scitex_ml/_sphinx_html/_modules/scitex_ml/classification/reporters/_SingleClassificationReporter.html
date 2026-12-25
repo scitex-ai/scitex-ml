@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.reporters._SingleClassificationReporter &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.classification.reporters._SingleClassificationReporter &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -324,11 +328,11 @@
              
   <h1>Source code for scitex_ml.classification.reporters._SingleClassificationReporter</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2026-01-24 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2026-01-24 (ywatanabe)"</span>
 <span class="c1"># File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_SingleClassificationReporter.py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Improved Single Classification Reporter with unified API.</span>
 
 <span class="sd">This module provides a comprehensive classification reporter that:</span>
@@ -345,11 +349,10 @@
 <span class="sd">- FeatureImportanceMixin: Feature importance analysis</span>
 <span class="sd">- CVSummaryMixin: Cross-validation summary generation</span>
 <span class="sd">- ReportsMixin: Multi-format report generation</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
@@ -365,6 +368,7 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.reporter_utils._Plotter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plotter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.reporter_utils.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricStorage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pformat</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -380,7 +384,7 @@
     <span class="n">ReportsMixin</span><span class="p">,</span>
     <span class="n">BaseClassificationReporter</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Improved single-task classification reporter with unified API.</span>
 
 <span class="sd">    Key improvements:</span>
@@ -415,8 +419,8 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; # Basic usage</span>
-<span class="sd">    &gt;&gt;&gt; reporter = SingleTaskClassificationReporter(&quot;./results&quot;)</span>
-<span class="sd">    &gt;&gt;&gt; metrics = reporter.calculate_metrics(y_true, y_pred, y_proba, labels=[&#39;A&#39;, &#39;B&#39;])</span>
+<span class="sd">    &gt;&gt;&gt; reporter = SingleTaskClassificationReporter("./results")</span>
+<span class="sd">    &gt;&gt;&gt; metrics = reporter.calculate_metrics(y_true, y_pred, y_proba, labels=['A', 'B'])</span>
 <span class="sd">    &gt;&gt;&gt; reporter.save_summary()</span>
 
 <span class="sd">    &gt;&gt;&gt; # Cross-validation with automatic CV aggregation plots</span>
@@ -430,9 +434,9 @@
 <span class="sd">    &gt;&gt;&gt; reporter.plotter.create_feature_importance_plot(</span>
 <span class="sd">    ...     feature_importance=importances,</span>
 <span class="sd">    ...     feature_names=feature_names,</span>
-<span class="sd">    ...     save_path=output_dir / &quot;feature_importance.png&quot;</span>
+<span class="sd">    ...     save_path=output_dir / "feature_importance.png"</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="SingleTaskClassificationReporter.__init__">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter.__init__">[docs]</a>
@@ -462,35 +466,35 @@
 
         <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> initialized with output directory: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> initialized with output directory: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SingleTaskClassificationReporter.set_session_config">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter.set_session_config">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_session_config</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Set the SciTeX session CONFIG object for inclusion in reports.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        config : Any</span>
 <span class="sd">            The SciTeX session CONFIG object</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">session_config</span> <span class="o">=</span> <span class="n">config</span></div>
 
 
 <div class="viewcode-block" id="SingleTaskClassificationReporter.save_summary">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.SingleTaskClassificationReporter.save_summary">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_summary</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;cv_summary/summary.json&quot;</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cv_summary/summary.json"</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Save summary to file, create CV summary visualizations, and generate reports.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        filename : str, default &quot;cv_summary/summary.json&quot;</span>
+<span class="sd">        filename : str, default "cv_summary/summary.json"</span>
 <span class="sd">            Filename for summary (now in cv_summary directory)</span>
 <span class="sd">        verbose : bool, default True</span>
 <span class="sd">            Print summary to console</span>
@@ -499,14 +503,14 @@
 <span class="sd">        -------</span>
 <span class="sd">        Path</span>
 <span class="sd">            Path to saved summary file</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">summary</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_summary</span><span class="p">()</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">possible_paths</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;CONFIGS&quot;</span> <span class="o">/</span> <span class="s2">&quot;CONFIG.yaml&quot;</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;CONFIGS&quot;</span> <span class="o">/</span> <span class="s2">&quot;CONFIG.yaml&quot;</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">&quot;CONFIGS&quot;</span> <span class="o">/</span> <span class="s2">&quot;CONFIG.yaml&quot;</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"CONFIGS"</span> <span class="o">/</span> <span class="s2">"CONFIG.yaml"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"CONFIGS"</span> <span class="o">/</span> <span class="s2">"CONFIG.yaml"</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"CONFIGS"</span> <span class="o">/</span> <span class="s2">"CONFIG.yaml"</span><span class="p">,</span>
             <span class="p">]</span>
 
             <span class="n">config_path</span> <span class="o">=</span> <span class="kc">None</span>
@@ -520,9 +524,9 @@
 
                 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">config_file</span><span class="p">:</span>
                     <span class="n">config_data</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">config_file</span><span class="p">)</span>
-                    <span class="n">summary</span><span class="p">[</span><span class="s2">&quot;experiment_configuration&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">config_data</span>
+                    <span class="n">summary</span><span class="p">[</span><span class="s2">"experiment_configuration"</span><span class="p">]</span> <span class="o">=</span> <span class="n">config_data</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Could not load CONFIG.yaml: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not load CONFIG.yaml: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_cv_summary_metrics</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_cv_summary_confusion_matrix</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
@@ -533,23 +537,22 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_cv_summary_classification_report</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">generate_reports</span><span class="p">()</span>
 
-        <span class="n">cv_summary_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_subdir_if_needed</span><span class="p">(</span><span class="s2">&quot;cv_summary&quot;</span><span class="p">)</span>
+        <span class="n">cv_summary_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_subdir_if_needed</span><span class="p">(</span><span class="s2">"cv_summary"</span><span class="p">)</span>
         <span class="n">cv_summary_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">()</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Summary:&quot;</span><span class="p">)</span>
-            <span class="n">pprint</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Summary:"</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">pformat</span><span class="p">(</span><span class="n">summary</span><span class="p">))</span>
 
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">summary</span><span class="p">,</span> <span class="s2">&quot;cv_summary/summary.json&quot;</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">summary</span><span class="p">,</span> <span class="s2">"cv_summary/summary.json"</span><span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="n">fold_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fold_metrics</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;SingleTaskClassificationReporter(&quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;folds=</span><span class="si">{</span><span class="n">fold_count</span><span class="si">}</span><span class="s2">, &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;output_dir=&#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">&#39;)&quot;</span>
+            <span class="sa">f</span><span class="s2">"SingleTaskClassificationReporter("</span>
+            <span class="sa">f</span><span class="s2">"folds=</span><span class="si">{</span><span class="n">fold_count</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"output_dir='</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">')"</span>
         <span class="p">)</span></div>
 
 

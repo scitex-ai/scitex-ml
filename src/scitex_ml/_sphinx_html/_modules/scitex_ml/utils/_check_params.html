@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.utils._check_params &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.utils._check_params &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -324,24 +328,27 @@
              
   <h1>Source code for scitex_ml.utils._check_params</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Time-stamp: &quot;2024-02-17 12:38:40 (ywatanabe)&quot;</span>
+<span class="c1"># Time-stamp: "2024-02-17 12:38:40 (ywatanabe)"</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span> <span class="k">as</span> <span class="n">_pprint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">sleep</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
+
+<span class="n">_console</span> <span class="o">=</span> <span class="n">slogging</span><span class="o">.</span><span class="n">getConsole</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">slogging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
 
 <span class="c1"># def get_params(model, tgt_name=None, sleep_sec=2, show=False):</span>
 
 <span class="c1">#     name_shape_dict = {}</span>
 <span class="c1">#     for name, param in model.named_parameters():</span>
-<span class="c1">#         learnable = &quot;Learnable&quot; if param.requires_grad else &quot;Freezed&quot;</span>
+<span class="c1">#         learnable = "Learnable" if param.requires_grad else "Freezed"</span>
 
 <span class="c1">#         if (tgt_name is not None) &amp; (name == tgt_name):</span>
 <span class="c1">#             return param</span>
 <span class="c1">#         if tgt_name is None:</span>
-<span class="c1">#             # print(f&quot;\n{param}\n{param.shape}\nname: {name}\n&quot;)</span>
+<span class="c1">#             # print(f"\n{param}\n{param.shape}\nname: {name}\n")</span>
 <span class="c1">#             if show is True:</span>
 <span class="c1">#                 print(</span>
-<span class="c1">#                     f&quot;\n{param}: {param.shape}\nname: {name}\nStatus: {learnable}\n&quot;</span>
+<span class="c1">#                     f"\n{param}: {param.shape}\nname: {name}\nStatus: {learnable}\n"</span>
 <span class="c1">#                 )</span>
 <span class="c1">#                 sleep(sleep_sec)</span>
 <span class="c1">#             name_shape_dict[name] = list(param.shape)</span>
@@ -358,7 +365,7 @@
     <span class="n">out_dict</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
-        <span class="n">learnable</span> <span class="o">=</span> <span class="s2">&quot;Learnable&quot;</span> <span class="k">if</span> <span class="n">param</span><span class="o">.</span><span class="n">requires_grad</span> <span class="k">else</span> <span class="s2">&quot;Freezed&quot;</span>
+        <span class="n">learnable</span> <span class="o">=</span> <span class="s2">"Learnable"</span> <span class="k">if</span> <span class="n">param</span><span class="o">.</span><span class="n">requires_grad</span> <span class="k">else</span> <span class="s2">"Freezed"</span>
 
         <span class="k">if</span> <span class="n">tgt_name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">out_dict</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">param</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">learnable</span><span class="p">)</span>
@@ -371,7 +378,7 @@
 
     <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">_console</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">out_dict</span></div>
 

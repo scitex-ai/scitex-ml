@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.plt._stx_conf_mat &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.plt._stx_conf_mat &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -325,21 +329,13 @@
   <h1>Source code for scitex_ml.plt._stx_conf_mat</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-10-02 07:15:10 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-02 07:15:10 (ywatanabe)"</span>
 <span class="c1"># File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/plt/stx_conf_mat.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_context</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_io</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_plt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dev</span><span class="w"> </span><span class="kn">import</span> <span class="n">try_import_optional</span>
-
-<span class="c1"># `figrecipe` is the underlying impl that the umbrella exposes as</span>
-<span class="c1"># `scitex.plt` — `ax`, `configure_mpl`, `_subplots`, etc. live there.</span>
-<span class="c1"># Use the peer standalone directly (PA304-clean); fall back to None</span>
-<span class="c1"># when the optional plotting layer isn&#39;t installed.</span>
-<span class="n">_umbrella_plt</span> <span class="o">=</span> <span class="n">try_import_optional</span><span class="p">(</span><span class="s2">&quot;figrecipe&quot;</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">&quot;plt&quot;</span><span class="p">,</span> <span class="n">pkg</span><span class="o">=</span><span class="s2">&quot;scitex-ml&quot;</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
@@ -366,6 +362,18 @@
 <span class="n">calc_bACC_from_conf_mat</span> <span class="o">=</span> <span class="n">calc_bacc_from_conf_mat</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_classes_of</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The classes to count, in the order of ``labels``."""</span>
+    <span class="k">if</span> <span class="n">labels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_true</span><span class="p">))</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_pred</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">found</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">labels</span>
+    <span class="k">if</span> <span class="n">found</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">))):</span>  <span class="c1"># labels are the names of 0, 1, ...</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)))</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"labels </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span><span class="si">}</span><span class="s2"> do not cover the classes </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="stx_conf_mat">
 <a class="viewcode-back" href="../../../_generated/scitex_ml.plt.html#scitex_ml.plt.stx_conf_mat">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">stx_conf_mat</span><span class="p">(</span>
@@ -380,14 +388,14 @@
     <span class="n">true_labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">sorted_true_labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">label_rotation_xy</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
-    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Confusion Matrix&quot;</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Confusion Matrix"</span><span class="p">,</span>
     <span class="n">colorbar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">x_extend_ratio</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
     <span class="n">y_extend_ratio</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
     <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">spath</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Plot confusion matrix as a heatmap with inverted y-axis.</span>
 
 <span class="sd">    Parameters</span>
@@ -401,41 +409,8 @@
 <span class="sd">    y_pred_proba : array-like, optional</span>
 <span class="sd">        Predicted probabilities</span>
 <span class="sd">    labels : list, optional</span>
-<span class="sd">        List of labels</span>
-<span class="sd">    sorted_labels : list, optional</span>
-<span class="sd">        Sorted list of labels</span>
-<span class="sd">    pred_labels : list, optional</span>
-<span class="sd">        Predicted label names</span>
-<span class="sd">    sorted_pred_labels : list, optional</span>
-<span class="sd">        Sorted predicted label names</span>
-<span class="sd">    true_labels : list, optional</span>
-<span class="sd">        True label names</span>
-<span class="sd">    sorted_true_labels : list, optional</span>
-<span class="sd">        Sorted true label names</span>
-<span class="sd">    label_rotation_xy : tuple, optional</span>
-<span class="sd">        Rotation angles for x and y labels</span>
-<span class="sd">    title : str, optional</span>
-<span class="sd">        Title of the plot</span>
-<span class="sd">    colorbar : bool, optional</span>
-<span class="sd">        Whether to include a colorbar</span>
-<span class="sd">    x_extend_ratio : float, optional</span>
-<span class="sd">        Ratio to extend x-axis</span>
-<span class="sd">    y_extend_ratio : float, optional</span>
-<span class="sd">        Ratio to extend y-axis</span>
-<span class="sd">    spath : str, optional</span>
-<span class="sd">        Path to save the figure</span>
-<span class="sd">    plt : deprecated</span>
-<span class="sd">        Kept for backward compatibility only</span>
-<span class="sd">    cm : array-like, optional</span>
-<span class="sd">        Pre-computed confusion matrix</span>
-<span class="sd">    y_true : array-like, optional</span>
-<span class="sd">        True labels</span>
-<span class="sd">    y_pred : array-like, optional</span>
-<span class="sd">        Predicted labels</span>
-<span class="sd">    y_pred_proba : array-like, optional</span>
-<span class="sd">        Predicted probabilities</span>
-<span class="sd">    labels : list, optional</span>
-<span class="sd">        List of labels</span>
+<span class="sd">        The classes in the order to draw them, or their names when y_true and</span>
+<span class="sd">        y_pred hold the class numbers 0, 1, ...</span>
 <span class="sd">    sorted_labels : list, optional</span>
 <span class="sd">        Sorted list of labels</span>
 <span class="sd">    pred_labels : list, optional</span>
@@ -470,10 +445,10 @@
 <span class="sd">    -------</span>
 <span class="sd">    y_true = [0, 1, 2, 0, 1, 2]</span>
 <span class="sd">    y_pred = [0, 2, 1, 0, 0, 1]</span>
-<span class="sd">    labels = [&#39;A&#39;, &#39;B&#39;, &#39;C&#39;]</span>
-<span class="sd">    fig, cm = conf_mat(plt, y_true=y_true, y_pred=y_pred, labels=labels)</span>
+<span class="sd">    labels = ['A', 'B', 'C']</span>
+<span class="sd">    fig, cm = conf_mat(y_true=y_true, y_pred=y_pred, labels=labels)</span>
 <span class="sd">    plt.show()</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">if</span> <span class="p">(</span><span class="n">y_pred_proba</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">y_pred</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
         <span class="n">y_pred</span> <span class="o">=</span> <span class="n">y_pred_proba</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
@@ -481,27 +456,15 @@
     <span class="k">assert</span> <span class="p">(</span><span class="n">cm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">((</span><span class="n">y_true</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">y_pred</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">cm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">with</span> <span class="n">scitex_context</span><span class="o">.</span><span class="n">suppress_output</span><span class="p">():</span>
-            <span class="n">cm</span> <span class="o">=</span> <span class="n">sklearn_confusion_matrix</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+        <span class="c1"># Rows and columns come in the order of the classes, also for a class</span>
+        <span class="c1"># that does not occur in y_true or y_pred</span>
+        <span class="n">cm</span> <span class="o">=</span> <span class="n">sklearn_confusion_matrix</span><span class="p">(</span>
+            <span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">_classes_of</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+        <span class="p">)</span>
 
     <span class="n">bacc</span> <span class="o">=</span> <span class="n">calc_bACC_from_conf_mat</span><span class="p">(</span><span class="n">cm</span><span class="p">)</span>
 
-    <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> (bACC = </span><span class="si">{</span><span class="n">bacc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)&quot;</span>
-
-    <span class="c1"># Only reconstruct full confusion matrix if we have y_true and y_pred</span>
-    <span class="c1"># When cm is passed directly, use it as-is</span>
-    <span class="k">if</span> <span class="n">labels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">y_true</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">y_pred</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">full_cm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)))</span>
-        <span class="n">unique_true</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span>
-        <span class="n">unique_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">idx_true</span><span class="p">,</span> <span class="n">true_label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">idx_pred</span><span class="p">,</span> <span class="n">pred_label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">true_label</span> <span class="ow">in</span> <span class="n">unique_true</span> <span class="ow">and</span> <span class="n">pred_label</span> <span class="ow">in</span> <span class="n">unique_pred</span><span class="p">:</span>
-                    <span class="n">full_cm</span><span class="p">[</span><span class="n">idx_true</span><span class="p">,</span> <span class="n">idx_pred</span><span class="p">]</span> <span class="o">=</span> <span class="n">cm</span><span class="p">[</span>
-                        <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">unique_true</span> <span class="o">==</span> <span class="n">true_label</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
-                        <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">unique_pred</span> <span class="o">==</span> <span class="n">pred_label</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
-                    <span class="p">]</span>
-        <span class="n">cm</span> <span class="o">=</span> <span class="n">full_cm</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> (bACC = </span><span class="si">{</span><span class="n">bacc</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)"</span>
 
     <span class="n">cm</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">cm</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
@@ -540,64 +503,65 @@
     <span class="n">res</span> <span class="o">=</span> <span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span>
         <span class="n">cm</span><span class="p">,</span>
         <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">annot_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;size&quot;</span><span class="p">:</span> <span class="n">mpl_plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;font.size&quot;</span><span class="p">]},</span>
-        <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.0f&quot;</span><span class="p">,</span>
-        <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Blues&quot;</span><span class="p">,</span>
+        <span class="n">annot_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">"size"</span><span class="p">:</span> <span class="n">mpl_plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">"font.size"</span><span class="p">]},</span>
+        <span class="n">fmt</span><span class="o">=</span><span class="s2">".0f"</span><span class="p">,</span>
+        <span class="n">cmap</span><span class="o">=</span><span class="s2">"Blues"</span><span class="p">,</span>
         <span class="n">cbar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">ax</span><span class="o">.</span><span class="n">texts</span><span class="p">:</span>
-        <span class="n">text</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{:,d}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">get_text</span><span class="p">())))</span>
+        <span class="n">text</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="s2">"</span><span class="si">{:,d}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">get_text</span><span class="p">())))</span>
 
     <span class="n">res</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
 
     <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">spine</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">spines</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">spine</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Predicted label&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;True label&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Predicted label"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"True label"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
 
-    <span class="n">ax</span> <span class="o">=</span> <span class="n">_umbrella_plt</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">x_extend_ratio</span><span class="p">,</span> <span class="n">y_extend_ratio</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">x_extend_ratio</span><span class="p">,</span> <span class="n">y_extend_ratio</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">):</span>
+        <span class="n">box</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_position</span><span class="p">()</span>
+        <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">box</span><span class="o">.</span><span class="n">width</span> <span class="o">*</span> <span class="n">x_extend_ratio</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">height</span> <span class="o">*</span> <span class="n">y_extend_ratio</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_position</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">box</span><span class="o">.</span><span class="n">x0</span> <span class="o">+</span> <span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">width</span> <span class="o">-</span> <span class="n">width</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+                <span class="n">box</span><span class="o">.</span><span class="n">y0</span> <span class="o">+</span> <span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">height</span> <span class="o">-</span> <span class="n">height</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+                <span class="n">width</span><span class="p">,</span>
+                <span class="n">height</span><span class="p">,</span>
+            <span class="p">]</span>
+        <span class="p">)</span>
     <span class="k">if</span> <span class="n">cm</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">cm</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_box_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">(</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">get_xticklabels</span><span class="p">(),</span>
             <span class="n">rotation</span><span class="o">=</span><span class="n">label_rotation_xy</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-            <span class="n">fontdict</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;verticalalignment&quot;</span><span class="p">:</span> <span class="s2">&quot;top&quot;</span><span class="p">},</span>
+            <span class="n">fontdict</span><span class="o">=</span><span class="p">{</span><span class="s2">"verticalalignment"</span><span class="p">:</span> <span class="s2">"top"</span><span class="p">},</span>
         <span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">(</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">get_yticklabels</span><span class="p">(),</span>
             <span class="n">rotation</span><span class="o">=</span><span class="n">label_rotation_xy</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-            <span class="n">fontdict</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;horizontalalignment&quot;</span><span class="p">:</span> <span class="s2">&quot;right&quot;</span><span class="p">},</span>
+            <span class="n">fontdict</span><span class="o">=</span><span class="p">{</span><span class="s2">"horizontalalignment"</span><span class="p">:</span> <span class="s2">"right"</span><span class="p">},</span>
         <span class="p">)</span>
 
-    <span class="n">bbox</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_position</span><span class="p">()</span>
-    <span class="n">left_orig</span> <span class="o">=</span> <span class="n">bbox</span><span class="o">.</span><span class="n">x0</span>
-    <span class="n">width_orig</span> <span class="o">=</span> <span class="n">bbox</span><span class="o">.</span><span class="n">x1</span> <span class="o">-</span> <span class="n">bbox</span><span class="o">.</span><span class="n">x0</span>
-    <span class="n">width_tgt</span> <span class="o">=</span> <span class="n">width_orig</span> <span class="o">*</span> <span class="n">x_extend_ratio</span>
-    <span class="n">dx</span> <span class="o">=</span> <span class="n">width_orig</span> <span class="o">-</span> <span class="n">width_tgt</span>
-
     <span class="k">if</span> <span class="n">colorbar</span><span class="p">:</span>
-        <span class="c1"># Extract underlying matplotlib axes if wrapped by SciTeX</span>
-        <span class="n">ax_mpl</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">_axis_mpl</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="s2">&quot;_axis_mpl&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="n">ax</span>
+        <span class="c1"># The plain matplotlib axes, also when `ax` is a wrapper around them</span>
+        <span class="n">ax_mpl</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">axes</span>
 
         <span class="n">divider</span> <span class="o">=</span> <span class="n">make_axes_locatable</span><span class="p">(</span><span class="n">ax_mpl</span><span class="p">)</span>
-        <span class="n">cax</span> <span class="o">=</span> <span class="n">divider</span><span class="o">.</span><span class="n">append_axes</span><span class="p">(</span><span class="s2">&quot;right&quot;</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="s2">&quot;5%&quot;</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
-
-        <span class="c1"># Get the underlying figure</span>
-        <span class="n">fig_mpl</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">_fig_mpl</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">&quot;_fig_mpl&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="n">fig</span>
+        <span class="n">cax</span> <span class="o">=</span> <span class="n">divider</span><span class="o">.</span><span class="n">append_axes</span><span class="p">(</span><span class="s2">"right"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="s2">"5%"</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
 
         <span class="n">vmax</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">cm</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
         <span class="n">norm</span> <span class="o">=</span> <span class="n">matplotlib</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">)</span>
-        <span class="n">cbar</span> <span class="o">=</span> <span class="n">fig_mpl</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
-            <span class="n">matplotlib</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">norm</span><span class="o">=</span><span class="n">norm</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Blues&quot;</span><span class="p">),</span>
+        <span class="n">cbar</span> <span class="o">=</span> <span class="n">ax_mpl</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span>
+            <span class="n">matplotlib</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">norm</span><span class="o">=</span><span class="n">norm</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Blues"</span><span class="p">),</span>
             <span class="n">cax</span><span class="o">=</span><span class="n">cax</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">cbar</span><span class="o">.</span><span class="n">locator</span> <span class="o">=</span> <span class="n">ticker</span><span class="o">.</span><span class="n">MaxNLocator</span><span class="p">(</span><span class="n">nbins</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
         <span class="n">cbar</span><span class="o">.</span><span class="n">update_ticks</span><span class="p">()</span>
-        <span class="n">cbar</span><span class="o">.</span><span class="n">outline</span><span class="o">.</span><span class="n">set_edgecolor</span><span class="p">(</span><span class="s2">&quot;white&quot;</span><span class="p">)</span>
+        <span class="n">cbar</span><span class="o">.</span><span class="n">outline</span><span class="o">.</span><span class="n">set_edgecolor</span><span class="p">(</span><span class="s2">"white"</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">spath</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -620,7 +584,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demo confusion matrix plotting with Iris dataset.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Demo confusion matrix plotting with Iris dataset."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">sklearn</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">datasets</span><span class="p">,</span> <span class="n">svm</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
@@ -632,7 +596,7 @@
 
     <span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 
-    <span class="n">classifier</span> <span class="o">=</span> <span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">&quot;linear&quot;</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">classifier</span> <span class="o">=</span> <span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
 
     <span class="n">y_pred</span> <span class="o">=</span> <span class="n">classifier</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
     <span class="n">cm_data</span> <span class="o">=</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
@@ -640,33 +604,27 @@
 
     <span class="n">fig</span><span class="p">,</span> <span class="n">cm_result</span> <span class="o">=</span> <span class="n">conf_mat</span><span class="p">(</span>
         <span class="n">cm</span><span class="o">=</span><span class="n">cm_data</span><span class="p">,</span>
-        <span class="n">pred_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="s2">&quot;C&quot;</span><span class="p">],</span>
-        <span class="n">true_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">,</span> <span class="s2">&quot;c&quot;</span><span class="p">],</span>
+        <span class="n">pred_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span>
+        <span class="n">true_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">],</span>
         <span class="n">label_rotation_xy</span><span class="o">=</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
         <span class="n">x_extend_ratio</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
         <span class="n">colorbar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">fig</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">_umbrella_plt</span><span class="o">.</span><span class="n">ax</span><span class="o">.</span><span class="n">sci_note</span><span class="p">(</span>
-        <span class="n">fig</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="n">fformat</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">%3.1f</span><span class="s2">&quot;</span><span class="p">,</span>
-        <span class="n">y</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">&quot;plot_conf_mat_demo.jpg&quot;</span><span class="p">)</span>
+    <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="s2">"plot_conf_mat_demo.jpg"</span><span class="p">)</span>
     <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 
-    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Demo confusion matrix plotting&quot;</span><span class="p">)</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Demo confusion matrix plotting"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize scitex framework, run main function, and cleanup.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Initialize scitex framework, run main function, and cleanup."""</span>
     <span class="k">global</span> <span class="n">CONFIG</span><span class="p">,</span> <span class="n">CC</span><span class="p">,</span> <span class="n">sys</span><span class="p">,</span> <span class="n">plt</span><span class="p">,</span> <span class="n">rng</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -692,313 +650,13 @@
         <span class="n">CONFIG</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">notify</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">message</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="n">message</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
         <span class="n">exit_status</span><span class="o">=</span><span class="n">exit_status</span><span class="p">,</span>
     <span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">run_main</span><span class="p">()</span>
-
-    <span class="c1"># EOF</span>
-
-    <span class="c1"># #!/usr/bin/env python3</span>
-    <span class="c1"># import matplotlib</span>
-    <span class="c1"># import scitex</span>
-    <span class="c1"># import numpy as np</span>
-    <span class="c1"># import pandas as pd</span>
-    <span class="c1"># import seaborn as sns</span>
-    <span class="c1"># from matplotlib import ticker</span>
-    <span class="c1"># from mpl_toolkits.axes_grid1 import make_axes_locatable</span>
-    <span class="c1"># from sklearn.metrics import balanced_accuracy_score</span>
-    <span class="c1"># from sklearn.metrics import confusion_matrix as sklearn_confusion_matrix</span>
-
-    <span class="c1"># def conf_mat(</span>
-    <span class="c1">#     plt,</span>
-    <span class="c1">#     cm=None,</span>
-    <span class="c1">#     y_true=None,</span>
-    <span class="c1">#     y_pred=None,</span>
-    <span class="c1">#     y_pred_proba=None,</span>
-    <span class="c1">#     labels=None,</span>
-    <span class="c1">#     sorted_labels=None,</span>
-    <span class="c1">#     pred_labels=None,</span>
-    <span class="c1">#     sorted_pred_labels=None,</span>
-    <span class="c1">#     true_labels=None,</span>
-    <span class="c1">#     sorted_true_labels=None,</span>
-    <span class="c1">#     label_rotation_xy=(15, 15),</span>
-    <span class="c1">#     title=&quot;Confuxion Matrix&quot;,</span>
-    <span class="c1">#     colorbar=True,</span>
-    <span class="c1">#     x_extend_ratio=1.0,</span>
-    <span class="c1">#     y_extend_ratio=1.0,</span>
-    <span class="c1">#     spath=None,</span>
-    <span class="c1"># ):</span>
-    <span class="c1">#     &quot;&quot;&quot;</span>
-    <span class="c1">#     Inverse the y-axis and plot the confusion matrix as a heatmap.</span>
-    <span class="c1">#     The predicted labels (in x-axis) is symboled with hat (^).</span>
-    <span class="c1">#     The plt object is passed to adjust the figure size</span>
-
-    <span class="c1">#     cm = sklearn.metrics.confusion_matrix(y_test, y_pred)</span>
-
-    <span class="c1">#     cm = np.random.randint(low=0, high=10, size=[3,4])</span>
-    <span class="c1">#     x: predicted labels</span>
-    <span class="c1">#     y: true_labels</span>
-
-    <span class="c1">#     kwargs:</span>
-
-    <span class="c1">#         &quot;extend_ratio&quot;:</span>
-    <span class="c1">#             Determines how much the axes objects (not the fig object) are extended</span>
-    <span class="c1">#             in the vertical direction.</span>
-
-    <span class="c1">#     &quot;&quot;&quot;</span>
-
-    <span class="c1">#     if (y_pred_proba is not None) and (y_pred is None):</span>
-    <span class="c1">#         y_pred = y_pred_proba.argmax(axis=-1)</span>
-
-    <span class="c1">#     assert (cm is not None) or ((y_true is not None) and (y_pred is not None))</span>
-
-    <span class="c1">#     if cm is None:</span>
-    <span class="c1">#         with scitex_context.suppress_output():</span>
-    <span class="c1">#             cm = sklearn_confusion_matrix(y_true, y_pred, labels=labels)</span>
-    <span class="c1">#             # cm = sklearn_confusion_matrix(y_true, y_pred)</span>
-
-    <span class="c1">#     bacc = calc_bACC_from_conf_mat(cm)</span>
-
-    <span class="c1">#     title = f&quot;{title} (bACC = {bacc})&quot;</span>
-
-    <span class="c1">#     # Ensure all labels are present in the confusion matrix</span>
-    <span class="c1">#     if labels is not None:</span>
-    <span class="c1">#         full_cm = np.zeros((len(labels), len(labels)))</span>
-    <span class="c1">#         unique_true = np.unique(y_true)</span>
-    <span class="c1">#         unique_pred = np.unique(y_pred)</span>
-    <span class="c1">#         for i, true_label in enumerate(labels):</span>
-    <span class="c1">#             for j, pred_label in enumerate(labels):</span>
-    <span class="c1">#                 if true_label in unique_true and pred_label in unique_pred:</span>
-    <span class="c1">#                     full_cm[i, j] = cm[</span>
-    <span class="c1">#                         np.where(unique_true == true_label)[0][0],</span>
-    <span class="c1">#                         np.where(unique_pred == pred_label)[0][0],</span>
-    <span class="c1">#                     ]</span>
-    <span class="c1">#         cm = full_cm</span>
-
-    <span class="c1">#     # Dataframe</span>
-    <span class="c1">#     cm = pd.DataFrame(</span>
-    <span class="c1">#         data=cm,</span>
-    <span class="c1">#     ).copy()</span>
-
-    <span class="c1">#     # To LaTeX styles</span>
-    <span class="c1">#     if pred_labels is not None:</span>
-    <span class="c1">#         pred_labels = [scitex_str.to_latex_style(l) for l in pred_labels]</span>
-    <span class="c1">#     if true_labels is not None:</span>
-    <span class="c1">#         true_labels = [scitex_str.to_latex_style(l) for l in true_labels]</span>
-    <span class="c1">#     if labels is not None:</span>
-    <span class="c1">#         labels = [scitex_str.to_latex_style(l) for l in labels]</span>
-    <span class="c1">#     if sorted_labels is not None:</span>
-    <span class="c1">#         sorted_labels = [scitex_str.to_latex_style(l) for l in sorted_labels]</span>
-
-    <span class="c1">#     # Prediction Labels: columns</span>
-    <span class="c1">#     if pred_labels is not None:</span>
-    <span class="c1">#         cm.columns = pred_labels</span>
-    <span class="c1">#     elif (pred_labels is None) and (labels is not None):</span>
-    <span class="c1">#         cm.columns = labels</span>
-
-    <span class="c1">#     # Ground Truth Labels: index</span>
-    <span class="c1">#     if true_labels is not None:</span>
-    <span class="c1">#         cm.index = true_labels</span>
-    <span class="c1">#     elif (true_labels is None) and (labels is not None):</span>
-    <span class="c1">#         cm.index = labels</span>
-
-    <span class="c1">#     # Sort based on sorted_labels here</span>
-    <span class="c1">#     if sorted_labels is not None:</span>
-    <span class="c1">#         assert set(sorted_labels) == set(labels)</span>
-    <span class="c1">#         cm = cm.reindex(index=sorted_labels, columns=sorted_labels)</span>
-
-    <span class="c1">#     # Main</span>
-    <span class="c1">#     # Use scitex_plt.subplots for advanced CSV export and SciTeX Viz integration</span>
-
-
-    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">scitex_plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-<span class="c1">#     res = sns.heatmap(</span>
-<span class="c1">#         cm,</span>
-<span class="c1">#         annot=True,</span>
-<span class="c1">#         annot_kws={&quot;size&quot;: mpl_plt.rcParams[&quot;font.size&quot;]},</span>
-<span class="c1">#         fmt=&quot;.0f&quot;,</span>
-<span class="c1">#         cmap=&quot;Blues&quot;,</span>
-<span class="c1">#         cbar=False,</span>
-<span class="c1">#         vmin=0,</span>
-<span class="c1">#     )  # Here, don&#39;t plot color bar.</span>
-
-<span class="c1">#     # Adds comma separator for the annotated int texts</span>
-<span class="c1">#     for t in ax.texts:</span>
-<span class="c1">#         t.set_text(&quot;{:,d}&quot;.format(int(t.get_text())))</span>
-
-<span class="c1">#     # Inverts the y-axis</span>
-<span class="c1">#     res.invert_yaxis()</span>
-
-<span class="c1">#     # Makes the frame visible</span>
-<span class="c1">#     for _, spine in res.spines.items():</span>
-<span class="c1">#         spine.set_visible(False)</span>
-
-<span class="c1">#     # Labels</span>
-<span class="c1">#     ax.set_xlabel(&quot;Predicted label&quot;)</span>
-<span class="c1">#     ax.set_ylabel(&quot;True label&quot;)</span>
-<span class="c1">#     ax.set_title(title)</span>
-
-<span class="c1">#     # Appearances</span>
-<span class="c1">#     ax = _umbrella_plt.ax.extend(ax, x_extend_ratio, y_extend_ratio)</span>
-<span class="c1">#     if cm.shape[0] == cm.shape[1]:</span>
-<span class="c1">#         ax.set_box_aspect(1)</span>
-<span class="c1">#         ax.set_xticklabels(</span>
-<span class="c1">#             ax.get_xticklabels(),</span>
-<span class="c1">#             rotation=label_rotation_xy[0],</span>
-<span class="c1">#             fontdict={&quot;verticalalignment&quot;: &quot;top&quot;},</span>
-<span class="c1">#         )</span>
-<span class="c1">#         ax.set_yticklabels(</span>
-<span class="c1">#             ax.get_yticklabels(),</span>
-<span class="c1">#             rotation=label_rotation_xy[1],</span>
-<span class="c1">#             fontdict={&quot;horizontalalignment&quot;: &quot;right&quot;},</span>
-<span class="c1">#         )</span>
-<span class="c1">#         # The size</span>
-<span class="c1">#     bbox = ax.get_position()</span>
-<span class="c1">#     left_orig = bbox.x0</span>
-<span class="c1">#     width_orig = bbox.x1 - bbox.x0</span>
-<span class="c1">#     g_x_orig = left_orig + width_orig / 2.0</span>
-<span class="c1">#     width_tgt = width_orig * x_extend_ratio  # x_extend_ratio</span>
-<span class="c1">#     dx = width_orig - width_tgt</span>
-
-<span class="c1">#     # Adjusts the sizes of the confusion matrix and colorbar</span>
-<span class="c1">#     if colorbar:</span>
-<span class="c1">#         divider = make_axes_locatable(ax)  # Gets region from the ax</span>
-<span class="c1">#         cax = divider.append_axes(&quot;right&quot;, size=&quot;5%&quot;, pad=0.1)</span>
-<span class="c1">#         # cax = divider.new_horizontal(size=&quot;5%&quot;, pad=1, pack_start=True)</span>
-<span class="c1">#         cax = _umbrella_plt.ax.shift(cax, dx=-dx * 2.54, dy=0)</span>
-<span class="c1">#         fig.add_axes(cax)</span>
-
-<span class="c1">#         &quot;&quot;&quot;</span>
-<span class="c1">#         axpos = ax.get_position()</span>
-<span class="c1">#         caxpos = cax.get_position()</span>
-
-<span class="c1">#         AddAxesBBoxRect(fig, ax, ec=&quot;r&quot;)</span>
-<span class="c1">#         AddAxesBBoxRect(fig, cax, ec=&quot;b&quot;)</span>
-
-<span class="c1">#         fig.text(</span>
-<span class="c1">#             axpos.x0 + 0.01, axpos.y0 + 0.01, &quot;after colorbar&quot;, weight=&quot;bold&quot;, color=&quot;r&quot;</span>
-<span class="c1">#         )</span>
-
-<span class="c1">#         fig.text(</span>
-<span class="c1">#             caxpos.x1 + 0.01,</span>
-<span class="c1">#             caxpos.y1 - 0.01,</span>
-<span class="c1">#             &quot;cax position&quot;,</span>
-<span class="c1">#             va=&quot;top&quot;,</span>
-<span class="c1">#             weight=&quot;bold&quot;,</span>
-<span class="c1">#             color=&quot;b&quot;,</span>
-<span class="c1">#             rotation=&quot;vertical&quot;,</span>
-<span class="c1">#         )</span>
-<span class="c1">#         &quot;&quot;&quot;</span>
-
-<span class="c1">#         # Plots colorbar and adjusts the size</span>
-<span class="c1">#         vmax = np.array(cm).max().astype(int)</span>
-<span class="c1">#         norm = matplotlib.colors.Normalize(vmin=0, vmax=vmax)</span>
-<span class="c1">#         cbar = fig.colorbar(</span>
-<span class="c1">#             plt.cm.ScalarMappable(norm=norm, cmap=&quot;Blues&quot;),</span>
-<span class="c1">#             cax=cax,</span>
-<span class="c1">#             # shrink=0.68,</span>
-<span class="c1">#         )</span>
-<span class="c1">#         cbar.locator = ticker.MaxNLocator(nbins=4)  # tick_locator</span>
-<span class="c1">#         cbar.update_ticks()</span>
-<span class="c1">#         # cbar.outline.set_edgecolor(&quot;#f9f2d7&quot;)</span>
-<span class="c1">#         cbar.outline.set_edgecolor(&quot;white&quot;)</span>
-
-<span class="c1">#     if spath is not None:</span>
-<span class="c1">#         scitex_io.save(fig, spath)</span>
-
-<span class="c1">#     return fig, cm</span>
-
-
-<span class="c1"># def calc_bACC_from_conf_mat(cm):</span>
-<span class="c1">#     with scitex_context.suppress_output():</span>
-<span class="c1">#         try:</span>
-<span class="c1">#             per_class = np.diag(cm) / np.nansum(cm, axis=1)</span>
-<span class="c1">#             bacc = round(np.nanmean(per_class), 3)</span>
-<span class="c1">#         except:</span>
-<span class="c1">#             bacc = np.nan</span>
-<span class="c1">#         return bacc</span>
-
-
-<span class="c1"># # def AddAxesBBoxRect(fig, ax, ec=&quot;k&quot;):</span>
-<span class="c1"># #     from matplotlib.patches import Rectangle</span>
-
-<span class="c1"># #     axpos = ax.get_position()</span>
-<span class="c1"># #     rect = fig.patches.append(</span>
-<span class="c1"># #         Rectangle(</span>
-<span class="c1"># #             (axpos.x0, axpos.y0),</span>
-<span class="c1"># #             axpos.width,</span>
-<span class="c1"># #             axpos.height,</span>
-<span class="c1"># #             ls=&quot;solid&quot;,</span>
-<span class="c1"># #             lw=2,</span>
-<span class="c1"># #             ec=ec,</span>
-<span class="c1"># #             fill=False,</span>
-<span class="c1"># #             transform=fig.transFigure,</span>
-<span class="c1"># #         )</span>
-<span class="c1"># #     )</span>
-<span class="c1"># #     return rect</span>
-
-
-<span class="c1"># if __name__ == &quot;__main__&quot;:</span>
-
-<span class="c1">#     import sys</span>
-
-<span class="c1">#     import matplotlib.pyplot as plt</span>
-<span class="c1">#     import scitex</span>
-<span class="c1">#     import numpy as np</span>
-<span class="c1">#     import sklearn</span>
-<span class="c1">#     from sklearn import datasets, svm</span>
-<span class="c1">#     # from sklearn.metrics import plot_confusion_matrix</span>
-<span class="c1">#     from sklearn.model_selection import train_test_split</span>
-
-<span class="c1">#     sys.path.append(&quot;.&quot;)</span>
-<span class="c1">#     import scitex</span>
-
-<span class="c1">#     # https://scikit-learn.org/stable/auto_examples/model_selection/plot_confusion_matrix.html#sphx-glr-auto-examples-model-selection-plot-confusion-matrix-py</span>
-<span class="c1">#     # Imports some data to play with</span>
-<span class="c1">#     iris = datasets.load_iris()</span>
-<span class="c1">#     X = iris.data</span>
-<span class="c1">#     y = iris.target</span>
-<span class="c1">#     class_names = iris.target_names</span>
-
-<span class="c1">#     # Splits the data into a training set and a test set</span>
-<span class="c1">#     X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)</span>
-
-<span class="c1">#     # Runs classifier, using a model that is too regularized (C too low) to see</span>
-<span class="c1">#     # the impact on the results</span>
-<span class="c1">#     classifier = svm.SVC(kernel=&quot;linear&quot;, C=0.01).fit(X_train, y_train)</span>
-
-<span class="c1">#     ## Checks the confusion_matrix function</span>
-<span class="c1">#     y_pred = classifier.predict(X_test)</span>
-<span class="c1">#     cm = sklearn.metrics.confusion_matrix(y_test, y_pred)</span>
-<span class="c1">#     cm **= 3</span>
-
-<span class="c1">#     fig, cm = conf_mat(</span>
-<span class="c1">#         plt,</span>
-<span class="c1">#         # y_true=y_test,</span>
-<span class="c1">#         # y_pred=y_pred,</span>
-<span class="c1">#         cm,</span>
-<span class="c1">#         pred_labels=[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;],</span>
-<span class="c1">#         true_labels=[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;],</span>
-<span class="c1">#         label_rotation_xy=(60, 60),</span>
-<span class="c1">#         x_extend_ratio=1.0,</span>
-<span class="c1">#         colorbar=True,</span>
-<span class="c1">#     )</span>
-
-<span class="c1">#     fig.axes[-1] = _umbrella_plt.ax.sci_note(</span>
-<span class="c1">#         fig.axes[-1],</span>
-<span class="c1">#         fformat=&quot;%3.1f&quot;,</span>
-<span class="c1">#         y=True,</span>
-<span class="c1">#     )</span>
-
-<span class="c1">#     plt.show()</span>
-
-<span class="c1">#     ## EOF</span>
-
-<span class="c1"># EOF</span>
 </pre></div>
 
            </div>

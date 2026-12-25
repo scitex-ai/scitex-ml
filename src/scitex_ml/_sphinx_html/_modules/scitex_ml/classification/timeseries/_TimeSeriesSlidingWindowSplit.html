@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.timeseries._TimeSeriesSlidingWindowSplit &mdash; SciTeX ML v0.2.0</title>
+  <title>scitex_ml.classification.timeseries._TimeSeriesSlidingWindowSplit &mdash; SciTeX ML v0.3.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../../../_static/documentation_options.js?v=e259d695"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -253,7 +254,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.plt.html#scitex_ml.plt.calc_bacc_from_conf_mat"><code class="docutils literal notranslate"><span class="pre">calc_bacc_from_conf_mat()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html">scitex_ml.sampling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.sampling.html#scitex_ml.sampling.undersample"><code class="docutils literal notranslate"><span class="pre">undersample()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.sklearn.html">scitex_ml.sklearn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html">scitex_ml.training</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_generated/scitex_ml.training.html#scitex_ml.training.EarlyStopping"><code class="docutils literal notranslate"><span class="pre">EarlyStopping</span></code></a><ul>
@@ -324,18 +328,18 @@
              
   <h1>Source code for scitex_ml.classification.timeseries._TimeSeriesSlidingWindowSplit</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2026-01-24 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2026-01-24 (ywatanabe)"</span>
 <span class="c1"># File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/timeseries/_TimeSeriesSlidingWindowSplit.py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-<span class="sd">&quot;&quot;&quot;Sliding window cross-validation for time series.</span>
+<span class="sd">"""Sliding window cross-validation for time series.</span>
 
 <span class="sd">This module provides the TimeSeriesSlidingWindowSplit class which combines:</span>
 <span class="sd">- Core splitting functionality from _sliding_window_core</span>
 <span class="sd">- Visualization support from _sliding_window_plotting</span>
 
 <span class="sd">For demo/example usage, see examples/ai/classification/sliding_window_demo.py</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
@@ -343,7 +347,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._sliding_window_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeSeriesSlidingWindowSplitCore</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._sliding_window_plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">SlidingWindowPlottingMixin</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;TimeSeriesSlidingWindowSplit&quot;</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"TimeSeriesSlidingWindowSplit"</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="TimeSeriesSlidingWindowSplit">
@@ -351,7 +355,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">TimeSeriesSlidingWindowSplit</span><span class="p">(</span>
     <span class="n">SlidingWindowPlottingMixin</span><span class="p">,</span> <span class="n">TimeSeriesSlidingWindowSplitCore</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sliding window cross-validation for time series.</span>
+<span class="w">    </span><span class="sd">"""Sliding window cross-validation for time series.</span>
 
 <span class="sd">    Creates train/test windows that slide through time with configurable behavior.</span>
 
@@ -374,7 +378,7 @@
 <span class="sd">        If False, automatically sets step_size=test_size to ensure each sample</span>
 <span class="sd">        is tested exactly once (like K-fold for time series)</span>
 <span class="sd">    expanding_window : bool, default=False</span>
-<span class="sd">        If True, training window grows to include all past data (like sklearn&#39;s</span>
+<span class="sd">        If True, training window grows to include all past data (like sklearn's</span>
 <span class="sd">        TimeSeriesSplit). If False, uses fixed sliding window of size window_size.</span>
 <span class="sd">    undersample : bool, default=False</span>
 <span class="sd">        If True, balance classes in training sets by randomly undersampling</span>
@@ -397,25 +401,25 @@
 <span class="sd">    &gt;&gt;&gt; # Fixed window, non-overlapping tests (default)</span>
 <span class="sd">    &gt;&gt;&gt; swcv = TimeSeriesSlidingWindowSplit(window_size=50, test_size=10, gap=5)</span>
 <span class="sd">    &gt;&gt;&gt; for train_idx, test_idx in swcv.split(X, y, timestamps):</span>
-<span class="sd">    ...     print(f&quot;Train: {len(train_idx)}, Test: {len(test_idx)}&quot;)</span>
+<span class="sd">    ...     print(f"Train: {len(train_idx)}, Test: {len(test_idx)}")</span>
 <span class="sd">    &gt;&gt;&gt;</span>
 <span class="sd">    &gt;&gt;&gt; # Expanding window (use all past data)</span>
 <span class="sd">    &gt;&gt;&gt; swcv = TimeSeriesSlidingWindowSplit(</span>
 <span class="sd">    ...     window_size=50, test_size=10, gap=5, expanding_window=True</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; for train_idx, test_idx in swcv.split(X, y, timestamps):</span>
-<span class="sd">    ...     print(f&quot;Train: {len(train_idx)}, Test: {len(test_idx)}&quot;)  # Train grows!</span>
+<span class="sd">    ...     print(f"Train: {len(train_idx)}, Test: {len(test_idx)}")  # Train grows!</span>
 <span class="sd">    &gt;&gt;&gt;</span>
 <span class="sd">    &gt;&gt;&gt; # Using n_splits (automatically calculates window and test sizes)</span>
 <span class="sd">    &gt;&gt;&gt; swcv = TimeSeriesSlidingWindowSplit(</span>
 <span class="sd">    ...     n_splits=5, gap=0, expanding_window=True, undersample=True</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; for train_idx, test_idx in swcv.split(X, y, timestamps):</span>
-<span class="sd">    ...     print(f&quot;Train: {len(train_idx)}, Test: {len(test_idx)}&quot;)</span>
+<span class="sd">    ...     print(f"Train: {len(train_idx)}, Test: {len(test_idx)}")</span>
 <span class="sd">    &gt;&gt;&gt;</span>
 <span class="sd">    &gt;&gt;&gt; # Visualize splits</span>
 <span class="sd">    &gt;&gt;&gt; fig = swcv.plot_splits(X, y, timestamps)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
 <div class="viewcode-block" id="TimeSeriesSlidingWindowSplit.__init__">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.TimeSeriesSlidingWindowSplit.__init__">[docs]</a>
