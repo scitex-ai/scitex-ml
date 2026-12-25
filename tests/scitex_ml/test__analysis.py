@@ -143,3 +143,46 @@ def test_run_reduce_refuses_supervised_umap_without_labels(features_csv, tmp_pat
     # Assert
     with pytest.raises(_analysis.AnalysisError, match="label_col"):
         call()
+
+
+def _write_proba_table(folder: Path, classes) -> str:
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, len(classes), 600)
+    proba = rng.random((600, len(classes)))
+    proba[np.arange(600), y] += 1.5
+    proba /= proba.sum(axis=1, keepdims=True)
+    table = {"y_true": y, "y_pred": proba.argmax(axis=1)}
+    table.update({f"y_proba_{c}": proba[:, i] for i, c in enumerate(classes)})
+    path = folder / "many.csv"
+    pd.DataFrame(table).to_csv(path, index=False)
+    return str(path)
+
+
+def test_run_metrics_gives_the_right_auc_with_more_than_ten_classes(tmp_path):
+    # Arrange
+    predictions = _write_proba_table(tmp_path, range(12))
+    # Act
+    out = _analysis.run_metrics(predictions)
+    # Assert
+    assert out["metrics"]["roc_auc"] > 0.99
+
+
+def test_run_metrics_refuses_a_missing_probability_column(tmp_path):
+    # Arrange
+    predictions = _write_proba_table(tmp_path, [0, 1, 3])
+    # Act
+    call = lambda: _analysis.run_metrics(predictions)
+    # Assert
+    with pytest.raises(_analysis.AnalysisError, match="without a gap"):
+        call()
+
+
+def test_run_metrics_says_when_a_class_name_is_read_as_empty(tmp_path):
+    # Arrange
+    path = tmp_path / "none.csv"
+    path.write_text("y_true,y_pred\nNone,None\nlow,low\nhigh,low\n")
+    # Act
+    call = lambda: _analysis.run_metrics(str(path))
+    # Assert
+    with pytest.raises(_analysis.AnalysisError, match="rename it"):
+        call()
