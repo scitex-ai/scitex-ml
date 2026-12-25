@@ -56,6 +56,26 @@ def _load_table(path: str):
     return obj
 
 
+def _order_proba_columns(columns: List[Any], path: str) -> List[Any]:
+    """Return the ``y_proba_<class>`` columns in class order.
+
+    Numbers are ordered as numbers: as text, ``y_proba_10`` comes before
+    ``y_proba_2`` and every AUC with more than ten classes is wrong. Class
+    names keep the alphabetical order scikit-learn gives to labels.
+    """
+    found = [c for c in columns if str(c).startswith("y_proba_")]
+    names = [str(c)[len("y_proba_") :] for c in found]
+    if not all(n.isdecimal() for n in names):
+        return sorted(found)
+    numbers = sorted(int(n) for n in names)
+    if numbers and numbers != list(range(numbers[0], numbers[0] + len(numbers))):
+        raise AnalysisError(
+            f"{path}: the probability columns must be one per class without a "
+            f"gap; found {sorted(found, key=lambda c: int(str(c)[len("y_proba_") :]))}"
+        )
+    return sorted(found, key=lambda c: int(str(c)[len("y_proba_") :]))
+
+
 def _load_predictions(
     path: str,
 ) -> Tuple[np.ndarray, np.ndarray, Optional[np.ndarray]]:
@@ -72,10 +92,17 @@ def _load_predictions(
         raise AnalysisError(
             f"{path}: missing required column(s) {missing}; found {list(df.columns)}"
         )
+    for column in ("y_true", "y_pred"):
+        n_empty = int(df[column].isna().sum())
+        if n_empty:
+            raise AnalysisError(
+                f"{path}: {n_empty} row(s) have no label in {column!r}. A class "
+                "called 'None', 'NA' or 'null' is read as an empty cell: rename it"
+            )
     y_true = df["y_true"].to_numpy()
     y_pred = df["y_pred"].to_numpy()
 
-    proba_cols = sorted(c for c in df.columns if str(c).startswith("y_proba_"))
+    proba_cols = _order_proba_columns(list(df.columns), path)
     if proba_cols:
         y_proba: Optional[np.ndarray] = df[proba_cols].to_numpy()
     elif "y_proba" in df.columns:
