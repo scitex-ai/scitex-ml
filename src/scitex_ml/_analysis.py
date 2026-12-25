@@ -63,17 +63,18 @@ def _order_proba_columns(columns: List[Any], path: str) -> List[Any]:
     ``y_proba_2`` and every AUC with more than ten classes is wrong. Class
     names keep the alphabetical order scikit-learn gives to labels.
     """
-    found = [c for c in columns if str(c).startswith("y_proba_")]
-    names = [str(c)[len("y_proba_") :] for c in found]
-    if not all(n.isdecimal() for n in names):
-        return sorted(found)
-    numbers = sorted(int(n) for n in names)
+    prefix = "y_proba_"
+    found = sorted(c for c in columns if str(c).startswith(prefix))
+    if not all(str(c)[len(prefix) :].isdecimal() for c in found):
+        return found
+    found.sort(key=lambda c: int(c[len(prefix) :]))
+    numbers = [int(c[len(prefix) :]) for c in found]
     if numbers and numbers != list(range(numbers[0], numbers[0] + len(numbers))):
         raise AnalysisError(
             f"{path}: the probability columns must be one per class without a "
-            f"gap; found {sorted(found, key=lambda c: int(str(c)[len("y_proba_") :]))}"
+            f"gap; found {found}"
         )
-    return sorted(found, key=lambda c: int(str(c)[len("y_proba_") :]))
+    return found
 
 
 def _load_predictions(
