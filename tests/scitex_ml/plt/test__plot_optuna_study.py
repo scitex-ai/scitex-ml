@@ -26,12 +26,12 @@ def test_module_imports_under_expected_dotted_name():
     assert mod.__name__ == target
 
 
-@pytest.fixture(scope="module")
-def study_folder(tmp_path_factory):
+@pytest.fixture
+def study_folder(tmp_path):
     """Folder in which a study was made and plotted with relative paths."""
     optuna = pytest.importorskip("optuna")
     pytest.importorskip("plotly")
-    folder = tmp_path_factory.mktemp("study")
+    folder = tmp_path
     (folder / "trial_3").mkdir()
     with contextlib.chdir(folder):
         study = optuna.create_study(
@@ -46,24 +46,20 @@ def study_folder(tmp_path_factory):
     return folder
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
+def test_results_are_next_to_the_database_file(study_folder):
+    # Arrange
+    expected = {
         "study_history.csv",
         "optimization_history.html",
         "param_importances.html",
         "slice.html",
         "contour.html",
         "parallel_coordinate.html",
-    ],
-)
-def test_results_are_next_to_the_database_file(study_folder, name):
-    # Arrange
-    result = study_folder / "study" / name
+    }
     # Act
-    found = result.is_file()
+    found = {path.name for path in (study_folder / "study").iterdir()}
     # Assert
-    assert found
+    assert expected <= found
 
 
 def test_sorted_history_starts_with_the_best_trial(study_folder):
@@ -84,12 +80,22 @@ def test_best_trial_links_to_the_folder_of_the_best_trial(study_folder):
     assert target == (study_folder / "trial_3").resolve()
 
 
-def test_missing_database_file_is_refused_and_not_created(tmp_path):
+def test_missing_database_file_is_refused(tmp_path):
     # Arrange
     pytest.importorskip("optuna")
     fpath = tmp_path / "missing.db"
     # Act
+    # Assert
     with pytest.raises(FileNotFoundError, match="missing.db"):
+        plot_optuna_study(str(fpath), "score")
+
+
+def test_missing_database_file_is_not_created(tmp_path):
+    # Arrange
+    pytest.importorskip("optuna")
+    fpath = tmp_path / "missing.db"
+    # Act
+    with contextlib.suppress(FileNotFoundError):
         plot_optuna_study(str(fpath), "score")
     # Assert
     assert not fpath.exists()
