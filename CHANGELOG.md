@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Classifier()` gives a new, unfitted model on every call. Before, every call with the same name
+  returned one shared object, so fitting a second model changed the first one without an error
+  (accuracy 0.975 became 0.025). Please compute again any result that came from two models of the
+  same name made by one `Classifier`.
+
 ## [0.3.2] — 2026-12-25
 
 ### Fixed

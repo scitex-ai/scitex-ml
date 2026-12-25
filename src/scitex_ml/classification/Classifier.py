@@ -28,6 +28,7 @@ Prerequisites:
 from typing import Dict, List, Optional, Union
 
 from sklearn.base import BaseEstimator as _BaseEstimator
+from sklearn.base import clone as _clone
 from sklearn.discriminant_analysis import (
     QuadraticDiscriminantAnalysis as _QuadraticDiscriminantAnalysis,
 )
@@ -116,9 +117,9 @@ class Classifier:
             )
 
         if scaler is not None:
-            clf = _make_pipeline(scaler, self.clf_candi[clf_str])
+            clf = _make_pipeline(scaler, _clone(self.clf_candi[clf_str]))
         else:
-            clf = self.clf_candi[clf_str]
+            clf = _clone(self.clf_candi[clf_str])
         return clf
 
     @property
