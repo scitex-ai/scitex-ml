@@ -12,6 +12,8 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
+from ._normalize_labels import LabelError, labels_to_columns
+
 
 def calc_roc_auc(
     y_true: np.ndarray,
@@ -29,8 +31,9 @@ def calc_roc_auc(
         True labels (can be str or int)
     y_proba : np.ndarray
         Predicted probabilities
-    labels : List, optional
-        Expected label list
+    labels : List or mapping, optional
+        The class of each column: names, or ``{code: name}``. Needed when a
+        class does not occur in ``y_true``
     fold : int, optional
         Fold number for tracking
     return_curve : bool
@@ -42,25 +45,7 @@ def calc_roc_auc(
         {'metric': 'roc_auc', 'value': float, 'fold': int}
     """
     try:
-        # Normalize labels
-        if labels is not None:
-            unique_labels = np.unique(y_true)
-            label_names = labels
-            # If data contains integers, assume they map to label indices
-            if isinstance(unique_labels[0], (int, np.integer)):
-                y_true_norm = y_true.astype(int)
-            else:
-                # Data contains label names
-                label_map = {label: idx for idx, label in enumerate(labels)}
-                y_true_norm = np.array([label_map[y] for y in y_true])
-        else:
-            unique_labels = sorted(np.unique(y_true))
-            label_names = unique_labels
-            if isinstance(unique_labels[0], (int, np.integer)):
-                y_true_norm = y_true.astype(int)
-            else:
-                label_map = {label: idx for idx, label in enumerate(unique_labels)}
-                y_true_norm = np.array([label_map[y] for y in y_true])
+        y_true_norm, label_names = labels_to_columns(y_true, y_proba, labels)
 
         # Handle binary vs multiclass
         if y_proba.ndim == 2 and y_proba.shape[1] == 2:
@@ -97,10 +82,12 @@ def calc_roc_auc(
                     "tpr": tpr.tolist(),
                     "thresholds": thresholds.tolist(),
                 }
-            except:
+            except ValueError:
                 pass
 
         return result
+    except LabelError:
+        raise
     except Exception as e:
         return {
             "metric": "roc_auc",

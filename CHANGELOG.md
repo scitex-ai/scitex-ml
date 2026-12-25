@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A class that does not occur in a fold no longer moves the names of the other classes. Before,
+  `calc_conf_mat([1, 1, 2, 2, 2], ..., labels=["Wake", "NREM", "REM"])` counted the NREM rows
+  under Wake and the REM rows under NREM, without an error. This reached the cross-validation
+  reporter in every fold without one of the classes, and the summed matrix.
+- The reporter saves the confusion matrix with the right names when text labels are given in an
+  order that is not alphabetical. Before, the counts were in alphabetical order and the names in
+  the given order. `calc_conf_mat()` now keeps the given order.
+- `calc_pre_rec_auc()` gives the right PR AUC for integer labels that do not start at 0. Before,
+  a perfect classifier with the labels 1 and 2 had 0.5, without an error.
+- `calc_clf_report()` lists a class that does not occur, with support 0. Before, it returned no
+  report.
+
+Please compute tables and values of these kinds again.
+
+### Changed
+
+- With names in `labels`, whole numbers in the data are positions in `labels`, starting at 0, in
+  every fold alike. Other codes (for example 1, 2, 3) now raise `LabelError`, a `ValueError`;
+  before, they were taken in sorted order, which changed from fold to fold. Give the name of each
+  code instead: `labels={1: "Wake", 2: "NREM", 3: "REM"}`. The reporter takes this form too.
+- ROC AUC and PR AUC without `labels` need every class to occur; otherwise the value is `nan`, with
+  the reason under `error`.
+
 ## [0.3.2] — 2026-12-25
 
 ### Fixed
