@@ -48,6 +48,32 @@ Through the umbrella: `pip install scitex[ml]`. Requires Python ≥ 3.10.
 
 ## Quick Start
 
+### Try it first
+
+Train a classifier on four invented observations and predict the classes of two new observations.
+
+```bash
+pip install scitex-ml
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_ml import Classifier
+
+model = Classifier()("LogisticRegression")
+model.fit([[0], [1], [8], [9]], [0, 0, 1, 1])
+print(model.predict([[2], [7]]).tolist())
+```
+
+It prints:
+
+```text
+[0, 1]
+```
+
+Tested with 0.4.0.
+
 ```python
 import scitex_ml
 from sklearn.datasets import load_iris
