@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.utils &mdash; SciTeX ML v0.3.1</title>
+  <title>scitex_ml.utils &mdash; SciTeX ML v0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=4621528c"></script>
+      <script src="../_static/documentation_options.js?v=67b26ddf"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -288,6 +288,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_ml.utils.LabelEncoder.classes_"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.classes_</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_ml.utils.LabelEncoder.__init__"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_ml.utils.LabelEncoder.fit"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_ml.utils.LabelEncoder.fit_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit_transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_ml.utils.LabelEncoder.transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_ml.utils.LabelEncoder.inverse_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.inverse_transform()</span></code></a></li>
 </ul>
@@ -321,7 +322,7 @@
           <li class="breadcrumb-item"><a href="../api.html">API Reference</a></li>
       <li class="breadcrumb-item active">scitex_ml.utils</li>
       <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com/ywatanabe1989/scitex-ml/blob/main/docs/sphinx/_generated/scitex_ml.utils.rst" class="fa fa-github"> Edit on GitHub</a>
+              <a href="https://github.com/scitex-ai/scitex-ml/blob/main/docs/sphinx/_generated/scitex_ml.utils.rst" class="fa fa-github"> Edit on GitHub</a>
       </li>
   </ul>
   <hr/>
@@ -402,6 +403,12 @@ print(original_labels)  # This should print [‘apple’, ‘banana’]</p>
 <dd class="field-odd"><p>IncrementalLabelEncoder</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="scitex_ml.utils.LabelEncoder.fit_transform">
+<span class="sig-name descname"><span class="pre">fit_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_ml/utils/_label_encoder.html#LabelEncoder.fit_transform"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_ml.utils.LabelEncoder.fit_transform" title="Link to this definition"></a></dt>
+<dd><p>Add new classes and encode this batch using the accumulated codes.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -501,7 +508,7 @@ print(under_sample(t))
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2024-2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

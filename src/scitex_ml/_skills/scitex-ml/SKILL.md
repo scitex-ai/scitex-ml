@@ -39,7 +39,7 @@ interfaces:
 Classical / deep ML utilities for scientific research. Standalone home of
 what used to live in `scitex.ai` (the umbrella now exposes this package as
 `scitex.ml`). Generative-AI providers were factored out to
-[scitex-genai](https://github.com/ywatanabe1989/scitex-genai).
+[scitex-genai](https://github.com/scitex-ai/scitex-genai).
 
 ## Sub-skills
 

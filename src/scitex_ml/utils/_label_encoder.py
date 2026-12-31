@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-03-02 09:52:28 (ywatanabe)"
 
 import sys
 

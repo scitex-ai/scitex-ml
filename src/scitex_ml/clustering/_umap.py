@@ -1,6 +1,5 @@
 #!./env/bin/python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-09-12 05:37:55 (ywatanabe)"
 # _umap_dev.py
 
 

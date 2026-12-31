@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/timeseries/_sliding_window_core.py
 
 from __future__ import annotations
 """Core TimeSeriesSlidingWindowSplit class without visualization."""

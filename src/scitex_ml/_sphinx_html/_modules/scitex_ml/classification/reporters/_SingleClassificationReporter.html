@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.reporters._SingleClassificationReporter &mdash; SciTeX ML v0.3.1</title>
+  <title>scitex_ml.classification.reporters._SingleClassificationReporter &mdash; SciTeX ML v0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=4621528c"></script>
+      <script src="../../../../_static/documentation_options.js?v=67b26ddf"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -286,6 +286,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.classes_"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.classes_</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.__init__"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit_transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.inverse_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.inverse_transform()</span></code></a></li>
 </ul>
@@ -328,8 +329,6 @@
              
   <h1>Source code for scitex_ml.classification.reporters._SingleClassificationReporter</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: "2026-01-24 (ywatanabe)"</span>
-<span class="c1"># File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_SingleClassificationReporter.py</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 <span class="sd">"""</span>
@@ -506,28 +505,6 @@
 <span class="sd">        """</span>
         <span class="n">summary</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_summary</span><span class="p">()</span>
 
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">possible_paths</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"CONFIGS"</span> <span class="o">/</span> <span class="s2">"CONFIG.yaml"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"CONFIGS"</span> <span class="o">/</span> <span class="s2">"CONFIG.yaml"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"CONFIGS"</span> <span class="o">/</span> <span class="s2">"CONFIG.yaml"</span><span class="p">,</span>
-            <span class="p">]</span>
-
-            <span class="n">config_path</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">possible_paths</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                    <span class="n">config_path</span> <span class="o">=</span> <span class="n">path</span>
-                    <span class="k">break</span>
-
-            <span class="k">if</span> <span class="n">config_path</span> <span class="ow">and</span> <span class="n">config_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
-
-                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">config_file</span><span class="p">:</span>
-                    <span class="n">config_data</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">config_file</span><span class="p">)</span>
-                    <span class="n">summary</span><span class="p">[</span><span class="s2">"experiment_configuration"</span><span class="p">]</span> <span class="o">=</span> <span class="n">config_data</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not load CONFIG.yaml: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_cv_summary_metrics</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">save_cv_summary_confusion_matrix</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">create_cv_summary_curves</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
@@ -567,7 +544,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2024-2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

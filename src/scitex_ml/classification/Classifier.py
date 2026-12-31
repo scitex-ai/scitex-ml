@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-12-12 06:49:15 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/Classifier.py
 
-THIS_FILE = (
-    "/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/Classifier.py"
-)
+THIS_FILE = __file__
 
 """
 Functionality:

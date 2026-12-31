@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-22 00:54:37 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/classification/cross_validation.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -189,7 +187,7 @@ class CrossValidationExperiment:
         self._missing_matrices.clear()
         reporter.fold_metrics.clear()
         reporter.all_predictions.clear()
-        reporter.plotter.enabled &= calculate_curves
+        reporter.plotter.enabled = calculate_curves
 
         # Record start time
         self.metadata["start_time"] = datetime.now()

@@ -1,6 +1,0 @@
-﻿scitex\_ml.optim
-================
-
-.. automodule:: scitex_ml.optim
-
-   

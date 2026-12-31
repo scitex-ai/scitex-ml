@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-22 03:00:00 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ai/classification/reporter_utils/reporting.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -27,7 +25,6 @@ from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 import pandas as pd
-import yaml
 
 
 def generate_org_report(
@@ -103,72 +100,6 @@ def generate_org_report(
                         config_data[key] = str(value)
 
         logger.info(f"Using session CONFIG from memory with {len(config_data)} keys")
-
-    # Fallback to loading from file if not provided
-    if config_data is None:
-        try:
-            # Try different possible locations for CONFIG.yaml
-            # The report is generated in classification_results/reports/
-            # CONFIG.yaml is in the session directory under CONFIGS/
-
-            # Get the session directory from the output path
-            # output_path is like: /path/to/RUNNING/ID/classification_results/reports/report.org
-            # We need: /path/to/RUNNING/ID/CONFIGS/CONFIG.yaml
-
-            # output_path.parent = /path/to/RUNNING/ID/classification_results/reports/
-            # output_path.parent.parent = /path/to/RUNNING/ID/classification_results/
-            # output_path.parent.parent.parent = /path/to/RUNNING/ID/  <- Session root!
-
-            session_dir = output_path.parent.parent.parent
-            possible_paths = [
-                session_dir
-                / "CONFIGS"
-                / "CONFIG.yaml",  # This should be the correct path
-            ]
-
-            logger.info(f"Looking for CONFIG.yaml from: {output_path}")
-            logger.info(
-                f"Output path parent dirs: {output_path.parent}, {output_path.parent.parent}, {output_path.parent.parent.parent}"
-            )
-            config_path = None
-            for path in possible_paths:
-                logger.info(f"Checking path: {path}, exists: {path.exists()}")
-                if path.exists():
-                    config_path = path
-                    logger.info(f"Found CONFIG at path: {config_path}")
-                    break
-
-            # Try to get from session output directory if not found
-            if (
-                not config_path
-                and "config" in results
-                and "output_dir" in results["config"]
-            ):
-                # The output_dir is like /path/to/RUNNING/ID/classification_results
-                # We need to go to /path/to/RUNNING/ID/CONFIGS/CONFIG.yaml
-                output_dir = Path(results["config"]["output_dir"])
-                # Go up to session dir (from classification_results to session root)
-                session_dir = output_dir.parent
-                config_path = session_dir / "CONFIGS" / "CONFIG.yaml"
-                logger.info(
-                    f"Trying session path: {config_path}, exists: {config_path.exists()}"
-                )
-                if not config_path.exists():
-                    config_path = None
-
-            if config_path and config_path.exists():
-                logger.info(f"Found CONFIG at: {config_path}")
-                with open(config_path, "r") as config_file:
-                    config_data = yaml.safe_load(config_file)
-                logger.info(f"Successfully loaded CONFIG with {len(config_data)} keys")
-            else:
-                logger.warning(f"No CONFIG.yaml found in any expected location")
-        except Exception as e:
-            # Always log the error for debugging
-            logger.warning(f"Could not load CONFIG.yaml: {e}")
-            import traceback
-
-            logger.warning(f"Traceback: {traceback.format_exc()}")
 
     with open(output_path, "w") as f:
         # Header

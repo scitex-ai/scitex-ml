@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-22 17:10:00 (ywatanabe)"
 # File: _TimeSeriesBlockingSplit.py
 
 import scitex_io

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.classification.reporters._ClassificationReporter &mdash; SciTeX ML v0.3.1</title>
+  <title>scitex_ml.classification.reporters._ClassificationReporter &mdash; SciTeX ML v0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=4621528c"></script>
+      <script src="../../../../_static/documentation_options.js?v=67b26ddf"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -286,6 +286,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.classes_"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.classes_</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.__init__"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit_transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.inverse_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.inverse_transform()</span></code></a></li>
 </ul>
@@ -329,8 +330,6 @@
   <h1>Source code for scitex_ml.classification.reporters._ClassificationReporter</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: "2025-10-02 06:38:58 (ywatanabe)"</span>
-<span class="c1"># File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/classification/reporters/_ClassificationReporter.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_io</span>
@@ -476,7 +475,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">storage</span> <span class="o">=</span> <span class="n">MetricStorage</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">precision</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">)</span>
 
         <span class="c1"># Setup tasks</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span> <span class="k">if</span> <span class="n">tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">tasks</span><span class="p">)</span> <span class="k">if</span> <span class="n">tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">verbose</span>
 
         <span class="c1"># Create individual reporters for each task</span>
@@ -521,6 +520,16 @@
         <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_create_single_reporter</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reporter_for_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SingleTaskClassificationReporter</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Start named tasks only before any unnamed folds have been recorded."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span><span class="o">.</span><span class="n">fold_metrics</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cannot introduce a task after recording unnamed folds"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">task</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_create_single_reporter</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">[</span><span class="n">task</span><span class="p">]</span>
+
 <div class="viewcode-block" id="ClassificationReporter.calculate_metrics">
 <a class="viewcode-back" href="../../../../_generated/scitex_ml.classification.html#scitex_ml.classification.ClassificationReporter.calculate_metrics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">calculate_metrics</span><span class="p">(</span>
@@ -538,10 +547,8 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Calculate metrics for classification.</span>
 
-<span class="sd">        Automatically handles single vs multi-task scenarios:</span>
-<span class="sd">        - If no task specified and no tasks defined: creates "default" task</span>
-<span class="sd">        - If no task specified but tasks exist: uses first task</span>
-<span class="sd">        - If task specified: uses/creates that specific task</span>
+<span class="sd">        Use a task consistently from the first call, or omit it throughout.</span>
+<span class="sd">        Only the first call per task can omit the fold number.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -556,7 +563,7 @@
 <span class="sd">        fold : int, optional</span>
 <span class="sd">            Fold index for cross-validation</span>
 <span class="sd">        task : str, optional</span>
-<span class="sd">            Task identifier. If None and no tasks exist, creates "default" task.</span>
+<span class="sd">            Task identifier. Required when using named tasks.</span>
 <span class="sd">        verbose : bool, default True</span>
 <span class="sd">            Whether to print progress</span>
 <span class="sd">        model : object, optional</span>
@@ -569,49 +576,14 @@
 <span class="sd">        Dict[str, Any]</span>
 <span class="sd">            Dictionary of calculated metrics</span>
 <span class="sd">        """</span>
-        <span class="c1"># Single-task mode (tasks=None)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="c1"># Convert to multi-task mode on the fly</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">task</span><span class="p">]</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span> <span class="o">=</span> <span class="kc">None</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_create_single_reporter</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">[</span><span class="n">task</span><span class="p">]</span><span class="o">.</span><span class="n">calculate_metrics</span><span class="p">(</span>
-                    <span class="n">y_true</span><span class="o">=</span><span class="n">y_true</span><span class="p">,</span>
-                    <span class="n">y_pred</span><span class="o">=</span><span class="n">y_pred</span><span class="p">,</span>
-                    <span class="n">y_proba</span><span class="o">=</span><span class="n">y_proba</span><span class="p">,</span>
-                    <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
-                    <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">,</span>
-                    <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span>
-                    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-                    <span class="n">feature_names</span><span class="o">=</span><span class="n">feature_names</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Stay in single-task mode</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span><span class="o">.</span><span class="n">calculate_metrics</span><span class="p">(</span>
-                    <span class="n">y_true</span><span class="o">=</span><span class="n">y_true</span><span class="p">,</span>
-                    <span class="n">y_pred</span><span class="o">=</span><span class="n">y_pred</span><span class="p">,</span>
-                    <span class="n">y_proba</span><span class="o">=</span><span class="n">y_proba</span><span class="p">,</span>
-                    <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
-                    <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">,</span>
-                    <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span>
-                    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-                    <span class="n">feature_names</span><span class="o">=</span><span class="n">feature_names</span><span class="p">,</span>
-                <span class="p">)</span>
-
-        <span class="c1"># Multi-task mode</span>
         <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># Use first available task</span>
-            <span class="n">task</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Specify task when recording metrics for named tasks"</span><span class="p">)</span>
+            <span class="n">reporter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Task explicitly specified - create if doesn't exist</span>
-            <span class="k">if</span> <span class="n">task</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">task</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_create_single_reporter</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+            <span class="n">reporter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reporter_for_task</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
 
-        <span class="c1"># Delegate to task-specific reporter</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">[</span><span class="n">task</span><span class="p">]</span><span class="o">.</span><span class="n">calculate_metrics</span><span class="p">(</span>
+        <span class="k">return</span> <span class="n">reporter</span><span class="o">.</span><span class="n">calculate_metrics</span><span class="p">(</span>
             <span class="n">y_true</span><span class="o">=</span><span class="n">y_true</span><span class="p">,</span>
             <span class="n">y_pred</span><span class="o">=</span><span class="n">y_pred</span><span class="p">,</span>
             <span class="n">y_proba</span><span class="o">=</span><span class="n">y_proba</span><span class="p">,</span>
@@ -659,32 +631,13 @@
 <span class="sd">        &gt;&gt;&gt; # Multi-task mode</span>
 <span class="sd">        &gt;&gt;&gt; reporter.save(results, "results.csv", task="binary", fold=0)</span>
 <span class="sd">        """</span>
-        <span class="c1"># Single-task mode</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="c1"># Convert to multi-task mode</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">task</span><span class="p">]</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span> <span class="o">=</span> <span class="kc">None</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_create_single_reporter</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">[</span><span class="n">task</span><span class="p">]</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">,</span> <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Use single reporter's save</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">,</span> <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">)</span>
-
-        <span class="c1"># Multi-task mode</span>
         <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># Delegate to task-specific reporter</span>
-            <span class="k">if</span> <span class="n">task</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">:</span>
-                <span class="c1"># Create task if it doesn't exist</span>
-                <span class="k">if</span> <span class="n">task</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_create_single_reporter</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reporters</span><span class="p">[</span><span class="n">task</span><span class="p">]</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">,</span> <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># Save to base output directory</span>
-            <span class="k">if</span> <span class="n">fold</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">relative_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"fold_</span><span class="si">{</span><span class="n">fold</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">relative_path</span><span class="si">}</span><span class="s2">"</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">)</span></div>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reporter_for_task</span><span class="p">(</span><span class="n">task</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">,</span> <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_reporter</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">,</span> <span class="n">fold</span><span class="o">=</span><span class="n">fold</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">fold</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">relative_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"fold_</span><span class="si">{</span><span class="n">fold</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">relative_path</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">relative_path</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ClassificationReporter.get_summary">
@@ -1125,7 +1078,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2024-2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_SingleClassificationReporter.py
 
 from __future__ import annotations
 """
@@ -166,28 +164,6 @@ class SingleTaskClassificationReporter(
             Path to saved summary file
         """
         summary = self.get_summary()
-
-        try:
-            possible_paths = [
-                self.output_dir.parent / "CONFIGS" / "CONFIG.yaml",
-                self.output_dir.parent.parent / "CONFIGS" / "CONFIG.yaml",
-                self.output_dir / "CONFIGS" / "CONFIG.yaml",
-            ]
-
-            config_path = None
-            for path in possible_paths:
-                if path.exists():
-                    config_path = path
-                    break
-
-            if config_path and config_path.exists():
-                import yaml
-
-                with open(config_path) as config_file:
-                    config_data = yaml.safe_load(config_file)
-                    summary["experiment_configuration"] = config_data
-        except Exception as e:
-            logger.warning(f"Could not load CONFIG.yaml: {e}")
 
         self._save_cv_summary_metrics(summary)
         self.save_cv_summary_confusion_matrix(summary)

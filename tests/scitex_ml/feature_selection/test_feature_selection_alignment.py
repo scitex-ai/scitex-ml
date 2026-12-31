@@ -25,8 +25,7 @@ def test_empty_training_column_preserves_original_feature_index():
 
 
 @pytest.mark.parametrize("names", [["a", "b"], ["a", "b", "c", "d"]])
-@pytest.mark.parametrize("method", ["tree", "permutation"])
-def test_importance_requires_one_name_per_column(method, names):
+def test_tree_importance_requires_one_name_per_column(names):
     # Arrange
     X = np.arange(30).reshape(10, 3)
     y = X[:, 2] > 12
@@ -34,7 +33,16 @@ def test_importance_requires_one_name_per_column(method, names):
     # Act
     # Assert
     with pytest.raises(ValueError, match="feature names"):
-        if method == "tree":
-            extract_feature_importance(tree, names)
-        else:
-            calc_permutation_importance(tree, X, y, names, n_repeats=1)
+        extract_feature_importance(tree, names)
+
+
+@pytest.mark.parametrize("names", [["a", "b"], ["a", "b", "c", "d"]])
+def test_permutation_importance_requires_one_name_per_column(names):
+    # Arrange
+    X = np.arange(30).reshape(10, 3)
+    y = X[:, 2] > 12
+    tree = DecisionTreeClassifier(random_state=0).fit(X, y)
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="feature names"):
+        calc_permutation_importance(tree, X, y, names, n_repeats=1)

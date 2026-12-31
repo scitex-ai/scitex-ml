@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2026-05-25 00:00:00 (ywatanabe)"
 # File: ./tests/scitex_ml/utils/test__merge_labels.py
 
 """Tests for scitex_ml.utils._merge_labels module."""

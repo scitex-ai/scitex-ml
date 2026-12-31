@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-22 16:50:00 (ywatanabe)"
 # File: _TimeSeriesStratifiedSplit.py
 
 import scitex_io

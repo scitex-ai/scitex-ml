@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2025-06-01 13:05:00 (ywatanabe)"
 # File: ./tests/scitex/ai/clustering/test__pca.py
 
 """Tests for scitex_ml.clustering._pca module."""

@@ -19,4 +19,4 @@ reporter.calculate_metrics(y_te, clf.predict(X_te), clf.predict_proba(X_te))
 reporter.save_summary()
 ```
 
-For a runnable walk-through see [`examples/01_classification.ipynb`](https://github.com/ywatanabe1989/scitex-ml/blob/main/examples/01_classification.ipynb).
+For a runnable walk-through see [`examples/01_classification.ipynb`](https://github.com/scitex-ai/scitex-ml/blob/main/examples/01_classification.ipynb).
