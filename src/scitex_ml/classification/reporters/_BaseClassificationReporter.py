@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-22 15:00:10 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/classification/reporters/_BaseClassificationReporter.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -75,7 +73,9 @@ class BaseClassificationReporter(ABC):
 
     def _round_numeric(self, value: Any) -> Any:
         """Round numeric values to specified precision."""
-        if isinstance(value, (int, float, np.integer, np.floating)):
+        if isinstance(value, (np.bool_, np.integer)):
+            return value.item()
+        if isinstance(value, (float, np.floating)):
             return round(float(value), self.precision)
         elif isinstance(value, dict):
             return {k: self._round_numeric(v) for k, v in value.items()}

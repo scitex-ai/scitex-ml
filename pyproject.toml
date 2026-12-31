@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-ml"
-version = "0.4.0"
+version = "0.5.0"
 description = "SciTeX ML — machine learning, classification, training utilities"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.10"
 authors = [
-    { name = "Yusuke Watanabe", email = "noreply@scitex.ai" },
+    { name = "SciTeX" },
 ]
 keywords = [
     "machine-learning",
@@ -58,7 +58,7 @@ dependencies = [
     # rocket_pipeline / GB_pipeline). sktime 1.3.0 still declares
     # scikit-learn<1.10, so the resolver cannot avoid it on its own.
     # Lift this cap once an sktime release supports scikit-learn 1.9.
-    "scikit-learn<1.9",
+    "scikit-learn>=1.2,<1.9",
     "imbalanced-learn",
     "umap-learn",
     "sktime>=0.21.0",
@@ -141,10 +141,10 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ywatanabe1989/scitex-ml"
-Repository = "https://github.com/ywatanabe1989/scitex-ml"
+Homepage = "https://github.com/scitex-ai/scitex-ml"
+Repository = "https://github.com/scitex-ai/scitex-ml"
 Documentation = "https://scitex-ml.readthedocs.io"
-Issues = "https://github.com/ywatanabe1989/scitex-ml/issues"
+Issues = "https://github.com/scitex-ai/scitex-ml/issues"
 
 [project.scripts]
 scitex-ml = "scitex_ml._cli:main"

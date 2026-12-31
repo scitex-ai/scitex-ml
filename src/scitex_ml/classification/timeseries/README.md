@@ -16,7 +16,7 @@ This module provides specialized cross-validation strategies for time series dat
 
 ### TimeSeriesStratifiedSplit
 ```
-Maintains class balance while preserving temporal order
+Preserves temporal order without rebalancing classes
 Supports optional validation set between train and test
 
 Without validation:              With validation (val_ratio=0.15):
@@ -75,7 +75,8 @@ Legend: T=Train intervals, V=Validation intervals, S=teSt intervals
 ## Available Splitters
 
 ### TimeSeriesStratifiedSplit
-Single time series with stratification to maintain class balance and optional validation set.
+Single time series with an optional validation set. Both split methods use chronological windows.
+Class proportions can change over time, and a window can contain just one class.
 
 ```python
 from scitex_ml.classification.timeseries import TimeSeriesStratifiedSplit
@@ -85,7 +86,7 @@ splitter = TimeSeriesStratifiedSplit(
     test_ratio=0.2,
     val_ratio=0.15,  # Optional validation set
     gap=10,          # 10 samples gap between train/test
-    stratify=True    # Maintain class balance
+    stratify=True    # Accepted for compatibility, has no effect on the splits
 )
 
 # With validation set
@@ -293,7 +294,7 @@ reporter.save_summary()
 ### Best Practices
 1. Always validate temporal ordering before splitting
 2. Use appropriate gap parameters to prevent leakage
-3. Consider class imbalance when using stratification
+3. Check class counts in each chronological window
 4. For irregular sampling, consider aggregating to regular intervals
 
 ## Contributing

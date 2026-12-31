@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-02-17 12:38:40 (ywatanabe)"
 
 from pprint import pprint as _pprint
 from time import sleep

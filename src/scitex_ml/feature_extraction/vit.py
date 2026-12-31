@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-27 21:36:51 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/feature_extraction/vit.py
 
-THIS_FILE = "/home/ywatanabe/proj/scitex_repo/src/scitex/ai/feature_extraction/vit.py"
+THIS_FILE = __file__
 
 """
 Functionality:

@@ -34,8 +34,10 @@ class MetricResult:
         }
 
         # Handle different value types
-        if isinstance(self.value, (int, float)):
-            result["value"] = float(self.value)
+        if isinstance(self.value, (np.integer, np.floating, np.bool_)):
+            result["value"] = self.value.item()
+        elif isinstance(self.value, (int, float)):
+            result["value"] = self.value
         elif isinstance(self.value, np.ndarray):
             result["value"] = self.value.tolist()
         elif isinstance(self.value, pd.DataFrame):
@@ -220,7 +222,7 @@ class ExperimentResults:
         for fold_result in self.fold_results:
             for metric_name in metrics_data.keys():
                 metric = getattr(fold_result, metric_name)
-                if metric is not None and isinstance(metric.value, (int, float)):
+                if metric is not None and isinstance(metric.value, (int, float, np.integer, np.floating)):
                     metrics_data[metric_name].append(metric.value)
 
         # Calculate statistics
@@ -246,12 +248,12 @@ class ExperimentResults:
             # Add standard metrics
             for metric_name in ["balanced_accuracy", "mcc", "roc_auc", "pr_auc"]:
                 metric = getattr(fold_result, metric_name)
-                if metric is not None and isinstance(metric.value, (int, float)):
+                if metric is not None and isinstance(metric.value, (int, float, np.integer, np.floating)):
                     row[metric_name] = metric.value
 
             # Add custom metrics
             for name, metric in fold_result.custom_metrics.items():
-                if isinstance(metric.value, (int, float)):
+                if isinstance(metric.value, (int, float, np.integer, np.floating)):
                     row[name] = metric.value
 
             data.append(row)

@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-22 15:00:55 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/classification/reporters/_MultiClassificationReporter.py
 # ----------------------------------------
 from __future__ import annotations
 import scitex_io
@@ -83,7 +81,8 @@ class MultipleTasksClassificationReporter(BaseClassificationReporter):
         self.storage = MetricStorage(self.output_dir, precision=self.precision)
 
         # Setup tasks
-        self.tasks = tasks if tasks is not None else []
+        self.tasks = list(tasks) if tasks is not None else []
+        self._unnamed = False
         self.verbose = verbose
 
         # Create individual reporters for each target
@@ -144,7 +143,7 @@ class MultipleTasksClassificationReporter(BaseClassificationReporter):
         fold : int, optional
             Fold index for cross-validation
         task : str, optional
-            Task identifier. If None, uses first task.
+            Task identifier. Required for named tasks.
         verbose : bool, default True
             Whether to print progress
 
@@ -153,22 +152,17 @@ class MultipleTasksClassificationReporter(BaseClassificationReporter):
         Dict[str, Any]
             Dictionary of calculated metrics for the specified task
         """
-        # Handle task parameter
         if task is None:
-            # If no tasks defined yet, create a default task
-            if not self.tasks:
-                task = "default"
-                self.tasks = [task]
-                self._create_single_reporter(task)
-            else:
-                # Use first available task
-                task = self.tasks[0]
-        else:
-            # If task is provided but not in reporters, create it dynamically
-            if task not in self.reporters:
-                if task not in self.tasks:
-                    self.tasks.append(task)
-                self._create_single_reporter(task)
+            if self.tasks and not self._unnamed:
+                raise ValueError("Specify task when recording metrics for named tasks")
+            self._unnamed = True
+            task = "default"
+        elif self._unnamed:
+            raise ValueError("Cannot introduce a task after recording unnamed folds")
+
+        if task not in self.reporters:
+            self._create_single_reporter(task)
+            self.tasks.append(task)
 
         # Delegate to appropriate single-task reporter
         return self.reporters[task].calculate_metrics(

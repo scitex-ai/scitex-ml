@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-07 18:53:03 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/loss/_L1L2Losses.py
 
 from itertools import chain

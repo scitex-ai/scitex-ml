@@ -1,7 +1,6 @@
 #!./env/bin/python3
 # -*- coding: utf-8 -*-
 # Time-stamp: "2024-04-22 23:54:02"
-# Author: Yusuke Watanabe (ywatanabe@scitex.ai)
 
 """
 This script defines scitex_ml.utils.grid_search
@@ -146,7 +145,3 @@ if __name__ == "__main__":
     _scitex.session.close(CONFIG, verbose=False, notify=False)
 
 # EOF
-
-"""
-/home/ywatanabe/proj/entrance/_scitex/ml/utils/grid_search.py
-"""

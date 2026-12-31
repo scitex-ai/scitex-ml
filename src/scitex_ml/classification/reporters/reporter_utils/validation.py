@@ -124,6 +124,7 @@ class MetricValidator:
 
             is_valid, error_msg = self.validate_metric_value(metric_name, value)
             if not is_valid:
+                result["complete"] = False
                 result["invalid_metrics"].append(
                     {"metric": metric_name, "error": error_msg}
                 )

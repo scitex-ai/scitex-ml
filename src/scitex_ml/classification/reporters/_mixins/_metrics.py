@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_mixins/_metrics.py
 
 from __future__ import annotations
 """
@@ -54,6 +52,8 @@ class MetricsMixin:
             raise ValueError("y_true and y_proba must have same length")
 
         if fold is None:
+            if self.fold_metrics:
+                raise ValueError("Specify fold after the first call for this task")
             fold = 0
 
         if labels is None:
@@ -97,18 +97,28 @@ class MetricsMixin:
             logger.info(pformat(metrics))
 
         self.fold_metrics[fold] = metrics.copy()
+        self.all_predictions[:] = [
+            prediction for prediction in self.all_predictions if prediction["fold"] != fold
+        ]
 
+        plot_y = y_true
         if y_proba is not None:
+            from scitex_ml.metrics import _normalize_labels
+
+            columns, _, _, _ = _normalize_labels(y_true, y_pred, label_map)
+            if isinstance(label_map, dict):
+                plot_y = columns
             self.all_predictions.append(
                 {
                     "fold": fold,
                     "y_true": y_true.copy(),
+                    "columns": columns,
                     "y_proba": y_proba.copy(),
                 }
             )
 
         self._save_fold_metrics(metrics, fold, labels)
-        self._create_plots(y_true, y_pred, y_proba, labels, fold, metrics)
+        self._create_plots(plot_y, y_pred, y_proba, labels, fold, metrics)
 
         if model is not None and feature_names is not None:
             self._extract_and_save_feature_importance(
@@ -140,7 +150,7 @@ class MetricsMixin:
                 filename = FILENAME_PATTERNS["feature_importance_json"].format(
                     fold=fold
                 )
-                self.storage.save(importance_dict, f"{fold_dir}/{filename}")
+                self.storage.save(importance_dict, f"{fold_dir}/{filename}", metric=True)
 
                 if verbose:
                     logger.info("  Feature importance extracted and saved")

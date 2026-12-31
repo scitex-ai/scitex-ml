@@ -1,6 +1,0 @@
-﻿scitex\_ml.training
-===================
-
-.. automodule:: scitex_ml.training
-
-   

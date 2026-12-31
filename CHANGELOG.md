@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+### Changed
+
+- Give every call a task name when reporting named tasks. Give a fold number
+  after the first result per task. Seizure metrics require explicit class labels.
+
+### Fixed
+
+- ROC and precision-recall curves follow the probability columns. Cross-validation
+  reports identify incomplete folds and replace superseded fold results.
+- Classifiers return independent estimators. Feature selection preserves column
+  names and incremental label encoding keeps existing codes stable.
+- Sliding windows respect validation gaps, and calendar splits group aware
+  timestamps by UTC.
+- Report saves surface write errors and preserve settings at full precision.
+
 ## [0.4.0] — 2026-12-25
 
 ### Fixed

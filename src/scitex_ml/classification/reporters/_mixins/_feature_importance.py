@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_mixins/_feature_importance.py
 
 from __future__ import annotations
 """
@@ -45,7 +43,7 @@ class FeatureImportanceMixin:
             else "cv_summary"
         )
         json_filename = FILENAME_PATTERNS["feature_importance_json"].format(fold=fold)
-        self.storage.save(dict(sorted_importances), f"{fold_subdir}/{json_filename}")
+        self.storage.save(dict(sorted_importances), f"{fold_subdir}/{json_filename}", metric=True)
 
         jpg_filename = FILENAME_PATTERNS["feature_importance_jpg"].format(fold=fold)
         save_path = self.output_dir / fold_subdir / jpg_filename
@@ -98,7 +96,7 @@ class FeatureImportanceMixin:
         json_filename = FILENAME_PATTERNS["cv_summary_feature_importance_json"].format(
             n_folds=n_folds
         )
-        self.storage.save(dict(sorted_features), f"cv_summary/{json_filename}")
+        self.storage.save(dict(sorted_features), f"cv_summary/{json_filename}", metric=True)
 
         from scitex_ml.plt import plot_feature_importance_cv_summary
 

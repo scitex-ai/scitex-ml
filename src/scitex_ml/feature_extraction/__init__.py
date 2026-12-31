@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-20 10:53:22 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/feature_extraction/__init__.py
 
-THIS_FILE = (
-    "/home/ywatanabe/proj/scitex_repo/src/scitex/ai/feature_extraction/__init__.py"
-)
+THIS_FILE = __file__
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-10-22 19:51:47 (ywatanabe)"
 # File: __init__.py
 
 import importlib as __importlib

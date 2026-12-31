@@ -51,10 +51,10 @@ def aggregate_fold_metrics(
         for fold in fold_results:
             for key, value in fold.items():
                 # Check if value is numeric or contains numeric 'value' field
-                if isinstance(value, (int, float)):
+                if isinstance(value, (int, float, np.integer, np.floating)):
                     all_metrics.add(key)
                 elif isinstance(value, dict) and "value" in value:
-                    if isinstance(value["value"], (int, float)):
+                    if isinstance(value["value"], (int, float, np.integer, np.floating)):
                         all_metrics.add(key)
         metrics_to_aggregate = list(all_metrics)
 
@@ -71,7 +71,7 @@ def aggregate_fold_metrics(
                     else:
                         continue
 
-                if isinstance(value, (int, float)):
+                if isinstance(value, (int, float, np.integer, np.floating)):
                     aggregated[metric].append(float(value))
 
     # Convert lists to numpy arrays
@@ -157,10 +157,10 @@ def create_summary_table(
             for key, value in fold.items():
                 if key not in ["fold", "fold_id", "fold"]:
                     # Check if it's a numeric metric
-                    if isinstance(value, (int, float)):
+                    if isinstance(value, (int, float, np.integer, np.floating)):
                         metrics.add(key)
                     elif isinstance(value, dict) and "value" in value:
-                        if isinstance(value["value"], (int, float)):
+                        if isinstance(value["value"], (int, float, np.integer, np.floating)):
                             metrics.add(key)
         metrics = sorted(list(metrics))
 
@@ -176,7 +176,7 @@ def create_summary_table(
                 if isinstance(value, dict) and "value" in value:
                     value = value["value"]
 
-                if isinstance(value, (int, float)):
+                if isinstance(value, (int, float, np.integer, np.floating)):
                     row[metric.replace("_", " ").title()] = value
                 else:
                     row[metric.replace("_", " ").title()] = None

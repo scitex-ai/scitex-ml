@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-12-12 06:49:15 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/Classifier.py
 
-THIS_FILE = (
-    "/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/Classifier.py"
-)
+THIS_FILE = __file__
 
 """
 Functionality:
@@ -28,6 +25,7 @@ Prerequisites:
 from typing import Dict, List, Optional, Union
 
 from sklearn.base import BaseEstimator as _BaseEstimator
+from sklearn.base import clone as _clone
 from sklearn.discriminant_analysis import (
     QuadraticDiscriminantAnalysis as _QuadraticDiscriminantAnalysis,
 )
@@ -115,10 +113,9 @@ class Classifier:
                 f"Unknown classifier: {clf_str}. Available options: {self.list}"
             )
 
+        clf = _clone(self.clf_candi[clf_str])
         if scaler is not None:
-            clf = _make_pipeline(scaler, self.clf_candi[clf_str])
-        else:
-            clf = self.clf_candi[clf_str]
+            return _make_pipeline(_clone(scaler, safe=False), clf)
         return clf
 
     @property

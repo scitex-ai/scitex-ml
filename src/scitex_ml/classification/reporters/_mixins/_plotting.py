@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_mixins/_plotting.py
 
 from __future__ import annotations
 """
@@ -15,6 +13,7 @@ import numpy as np
 
 from scitex_logging import getLogger
 
+from ._storage import _remove_previous_scores
 from ._constants import FILENAME_PATTERNS, FOLD_DIR_PREFIX_PATTERN
 
 logger = getLogger(__name__)
@@ -93,6 +92,7 @@ class PlottingMixin:
         self.plotter.create_confusion_matrix_plot(
             cm_data, labels=labels, save_path=fold_dir / filename, title=title
         )
+        _remove_previous_scores(fold_dir / filename)
 
     def _create_roc_curve_plot(self, y_true, y_proba, labels, fold, fold_dir, metrics):
         """Create ROC curve plot."""
@@ -112,6 +112,7 @@ class PlottingMixin:
             save_path=fold_dir / roc_filename,
             title=f"ROC Curve (Fold {fold:02d})",
         )
+        _remove_previous_scores(fold_dir / roc_filename)
 
     def _create_pr_curve_plot(self, y_true, y_proba, labels, fold, fold_dir, metrics):
         """Create precision-recall curve plot."""
@@ -131,6 +132,7 @@ class PlottingMixin:
             save_path=fold_dir / pr_filename,
             title=f"Precision-Recall Curve (Fold {fold:02d})",
         )
+        _remove_previous_scores(fold_dir / pr_filename)
 
     def create_cv_aggregation_visualizations(
         self,

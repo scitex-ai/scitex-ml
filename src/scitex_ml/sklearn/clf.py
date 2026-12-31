@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-03-23 17:36:05 (ywatanabe)"
 
 import numpy as np
 from sklearn.decomposition import PCA

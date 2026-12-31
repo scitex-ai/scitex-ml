@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-10-02 19:50:54 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/plt/plot_learning_curve.py
 # ----------------------------------------
 from __future__ import annotations
 import scitex_io
@@ -13,7 +11,6 @@ import os
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
-# Time-stamp: "2024-03-12 19:52:48 (ywatanabe)"
 
 import argparse
 import re

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/timeseries/_sliding_window_plotting.py
 
 from __future__ import annotations
 """Plotting mixin for TimeSeriesSlidingWindowSplit visualization."""
@@ -291,6 +289,7 @@ class SlidingWindowPlottingMixin:
         }
 
         if y is not None:
+            y = np.asarray(y)
             class_colors = {
                 "train": (
                     COLORS["RGBA_NORM"]["blue"],
