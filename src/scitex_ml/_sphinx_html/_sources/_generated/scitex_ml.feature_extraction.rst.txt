@@ -1,6 +1,0 @@
-﻿scitex\_ml.feature\_extraction
-==============================
-
-.. automodule:: scitex_ml.feature_extraction
-
-   

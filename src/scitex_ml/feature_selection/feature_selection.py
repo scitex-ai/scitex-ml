@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-10-03 04:30:00 (ywatanabe)"
 # File: feature_selection.py
 
 from __future__ import annotations

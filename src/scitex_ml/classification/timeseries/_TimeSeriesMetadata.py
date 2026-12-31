@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-09-21 20:48:00 (ywatanabe)"
 # File: _TimeSeriesMetadata.py
 
 """

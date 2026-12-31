@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2024-09-07 01:09:38 (ywatanabe)"
 
 
 import numpy as np

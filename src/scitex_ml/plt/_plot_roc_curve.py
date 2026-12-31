@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-10-02 19:44:13 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/plt/plot_roc_curve.py
 # ----------------------------------------
 from __future__ import annotations
 import scitex_io

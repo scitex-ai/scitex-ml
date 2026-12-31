@@ -1,10 +1,12 @@
 """Sphinx configuration for scitex-ml documentation."""
 
 import logging as _stdlib_logging
-import os
+import re
 import sys
+from pathlib import Path
 
-sys.path.insert(0, os.path.abspath("../../src"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
 
 
 class _SuppressDuplicateObjectDescription(_stdlib_logging.Filter):
@@ -33,15 +35,12 @@ _stdlib_logging.getLogger("sphinx").addFilter(_SuppressDuplicateObjectDescriptio
 # -- Project information -----------------------------------------------------
 
 project = "SciTeX ML"
-copyright = "2024-2026, Yusuke Watanabe"
-author = "Yusuke Watanabe"
+copyright = "2024-2026, SciTeX"
+author = "SciTeX"
 
-try:
-    from importlib.metadata import version as _get_version
-
-    release = _get_version("scitex-ml")
-except Exception:
-    release = "0.1.0"
+release = re.search(
+    r'^version = "([^"]+)"$', (ROOT / "pyproject.toml").read_text(), re.MULTILINE
+)[1]
 
 # -- General configuration ---------------------------------------------------
 
@@ -125,12 +124,14 @@ html_theme_options = {
 }
 
 html_static_path = ["_static"]
+html_show_sourcelink = False
+html_copy_source = False
 html_title = f"{project} v{release}"
 html_short_title = project
 
 html_context = {
     "display_github": True,
-    "github_user": "ywatanabe1989",
+    "github_user": "scitex-ai",
     "github_repo": "scitex-ml",
     "github_version": "main",
     "conf_py_path": "/docs/sphinx/",

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_ml.training._EarlyStopping &mdash; SciTeX ML v0.3.1</title>
+  <title>scitex_ml.training._EarlyStopping &mdash; SciTeX ML v0.5.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=4621528c"></script>
+      <script src="../../../_static/documentation_options.js?v=67b26ddf"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -286,6 +286,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.classes_"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.classes_</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.__init__"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.__init__()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.fit_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.fit_transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.transform()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_generated/scitex_ml.utils.html#scitex_ml.utils.LabelEncoder.inverse_transform"><code class="docutils literal notranslate"><span class="pre">LabelEncoder.inverse_transform()</span></code></a></li>
 </ul>
@@ -328,7 +329,6 @@
              
   <h1>Source code for scitex_ml.training._EarlyStopping</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Time-stamp: "2024-09-07 01:09:38 (ywatanabe)"</span>
 
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -419,10 +419,11 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">best_score</span> <span class="o">=</span> <span class="n">current_score</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">best_i_global</span> <span class="o">=</span> <span class="n">i_global</span>
 
-        <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">spath</span> <span class="ow">in</span> <span class="n">models_spaths_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">(),</span> <span class="n">spath</span><span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">models_spaths_dict</span> <span class="o">=</span> <span class="n">models_spaths_dict</span></div>
+        <span class="c1"># Keep where the files are: a relative path is saved under "&lt;script&gt;_out/"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">models_spaths_dict</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">scitex_io</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">state_dict</span><span class="p">(),</span> <span class="n">spath</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">spath</span> <span class="ow">in</span> <span class="n">models_spaths_dict</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span></div>
 </div>
 
 
@@ -503,7 +504,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2024-2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

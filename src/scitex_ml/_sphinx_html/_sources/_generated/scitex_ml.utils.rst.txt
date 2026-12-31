@@ -1,6 +1,0 @@
-﻿scitex\_ml.utils
-================
-
-.. automodule:: scitex_ml.utils
-
-   

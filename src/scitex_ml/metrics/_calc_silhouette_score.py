@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-20 00:22:25 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/silhoute_score_block.py
 
-THIS_FILE = "/data/gpfs/projects/punim2354/ywatanabe/scitex_repo/src/scitex/ai/silhoute_score_block.py"
+THIS_FILE = __file__
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-11-03 03:03:13 (ywatanabe)"
 # File: ./scitex_repo/src/scitex/ai/silhoute_score_block.py
 
 # https://gist.github.com/AlexandreAbraham/5544803

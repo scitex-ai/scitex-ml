@@ -18,7 +18,7 @@ loss / metrics / optim, clustering, sampling, and sklearn integration.
 The umbrella ``scitex-python`` exposes this package as ``scitex.ml``.
 Generative-AI utilities (``GenAI``, agents, image / audio / video) live in
 the sibling package `scitex-genai
-<https://github.com/ywatanabe1989/scitex-genai>`_.
+<https://github.com/scitex-ai/scitex-genai>`_.
 
 .. list-table:: **Four interfaces, one package**
    :header-rows: 1

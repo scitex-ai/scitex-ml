@@ -1,6 +1,0 @@
-﻿scitex\_ml.plt
-==============
-
-.. automodule:: scitex_ml.plt
-
-   

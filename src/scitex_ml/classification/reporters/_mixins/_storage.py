@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/ai/classification/reporters/_mixins/_storage.py
 
 from __future__ import annotations
 """

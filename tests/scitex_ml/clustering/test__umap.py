@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2025-06-11 03:40:00 (ywatanabe)"
 # File: ./tests/scitex/ai/clustering/test__umap.py
 
 """Comprehensive test module for scitex_ml.clustering._umap functionality."""

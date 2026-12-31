@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-03-05 13:17:04 (ywatanabe)"
 
 # import warnings
 

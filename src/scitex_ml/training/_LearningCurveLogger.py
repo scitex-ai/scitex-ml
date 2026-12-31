@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2024-11-20 08:49:50 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/ml/training/_LearningCurveLogger.py
 # ----------------------------------------
 from __future__ import annotations
 

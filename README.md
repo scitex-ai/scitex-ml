@@ -19,10 +19,8 @@
   <a href="https://scitex-ml.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-ml?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-ml/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-ml/test.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-ml/actions/workflows/import-smoke-on-ubuntu-py3-12.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-ml/import-smoke-on-ubuntu-py3-12.yml?branch=develop&label=install-check" alt="install-check"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-ml/actions/workflows/scitex-dev-quality-audit-on-ubuntu-latest.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-ml/scitex-dev-quality-audit-on-ubuntu-latest.yml?branch=develop&label=quality" alt="quality"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-ml"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-ml/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-ml/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-ml/ci.yml?branch=develop&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-ml"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-ml/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -35,7 +33,7 @@
 | 1 | **Boilerplate around scikit-learn** — every paper re-implements `Classifier` factories, train/eval loops, classification reports, ROC/PR plots. | **`Classifier` + `ClassificationReporter`** — thin factory over scikit-learn estimators that snaps directly into a reporter for cross-validation aware metrics, confusion matrices, and figure export. |
 | 2 | **Time-series CV done by hand** — researchers re-derive blocking / sliding-window / calendar splitters per project, often with off-by-one bugs. | **Time-series CV splitters** — `TimeSeriesStratifiedSplit`, `TimeSeriesBlockingSplit`, `TimeSeriesSlidingWindowSplit`, `TimeSeriesCalendarSplit` ship with consistent APIs and tested edge cases. |
 | 3 | **Training-loop ergonomics** — `EarlyStopping`, learning-curve logging, optimiser shortcuts, multi-task losses are all glue code that drifts between repos. | **First-class training utilities** — `EarlyStopping`, `LearningCurveLogger`, `MultiTaskLoss`, `get_optimizer` / `set_optimizer`, vendored Ranger. |
-| 4 | **Heavy ML deps mixed with LLM SDKs** — installing one pulls all of `scikit-learn`, `torch`, `openai`, `anthropic`. | **Split package** — generative-AI lives in [`scitex-genai`](https://github.com/ywatanabe1989/scitex-genai); `scitex-ml` keeps the classical / deep-ML stack and nothing else. |
+| 4 | **Heavy ML deps mixed with LLM SDKs** — installing one pulls all of `scikit-learn`, `torch`, `openai`, `anthropic`. | **Split package** — generative-AI lives in [`scitex-genai`](https://github.com/scitex-ai/scitex-genai); `scitex-ml` keeps the classical / deep-ML stack and nothing else. |
 
 ## Installation
 
@@ -47,6 +45,31 @@ pip install "scitex-ml[all]"    # + torch / optuna / catboost / ViT / MCP server
 Through the umbrella: `pip install scitex[ml]`. Requires Python ≥ 3.10.
 
 ## Quick Start
+
+### Try it first
+
+Train a classifier on four invented observations and predict the classes of two new observations.
+
+```bash
+pip install scitex-ml
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_ml import Classifier
+
+model = Classifier()("LogisticRegression")
+model.fit([[0], [1], [8], [9]], [0, 0, 1, 1])
+print(model.predict([[2], [7]]).tolist())
+```
+
+It prints:
+
+```text
+[0, 1]
+```
+
 
 ```python
 import scitex_ml
@@ -183,7 +206,7 @@ Start with `scitex-ml mcp start` (requires `pip install "scitex-ml[all]"`).
 
 Skill index for AI agents lives at [`src/scitex_ml/_skills/scitex-ml/SKILL.md`](src/scitex_ml/_skills/scitex-ml/SKILL.md). Sub-skills cover classification, training, loss, optim, clustering, metrics, sampling, feature-selection.
 
-> **[Full skills directory](https://github.com/ywatanabe1989/scitex-ml/tree/develop/src/scitex_ml/_skills/scitex-ml)**
+> **[Full skills directory](https://github.com/scitex-ai/scitex-ml/tree/develop/src/scitex_ml/_skills/scitex-ml)**
 </details>
 
 ## Part of SciTeX

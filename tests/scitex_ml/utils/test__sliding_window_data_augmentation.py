@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Time-stamp: "2026-05-25 00:00:00 (ywatanabe)"
 # File: ./tests/scitex_ml/utils/test__sliding_window_data_augmentation.py
 
 """Tests for scitex_ml.utils._sliding_window_data_augmentation module.

@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2025-10-02 19:44:06 (ywatanabe)"
-# File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/ml/plt/plot_pre_rec_curve.py
 # ----------------------------------------
 from __future__ import annotations
 import scitex_io
